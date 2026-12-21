@@ -2,6 +2,7 @@ import {themeMask,isFree,supportsCoop} from './catalog.js'
 import {lookup} from './title-index.js'
 import {visualFor,visualIds,visualMatch,visualRequest} from './visuals.js'
 import {reviewedIds,bestReviewed,reviewFor,rank,compare,modes,verifiedFit} from './match.js'
+import {tally} from './voting.js'
 export const aliases={
  Horror:'scary|scarier|scariest|spooky|creepy|horror|terrifying|frightening|haunted',
  Relaxing:'relaxing|chill|cozy|cosy|laid back|calm|peaceful',
@@ -615,7 +616,10 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   }
   return true
  }
- const picks=(useCrew?pool:[]).filter(fits).sort((a,b)=>Number(b.ready)-Number(a.ready)||b.owned-a.owned||b.votes-a.votes||(a.cost??Infinity)-(b.cost??Infinity))
+ const picks=(useCrew?pool:[]).filter(fits)
+ for(const m of picks)Object.assign(m,tally(crew,m.id))
+ picks.sort((a,b)=>Number(b.ready)-Number(a.ready)||b.owned-a.owned||
+  a.vetoes-b.vetoes||b.points-a.points||b.votes-a.votes||(a.cost??Infinity)-(b.cost??Infinity))
  // A group budget cannot be converted into an individual store price.
  if(crewBudget&&size&&(crew.length<count||crew.length>upper))return clarify('The requested size differs from the crew. Specify a per-copy budget for catalog prices.')
  if(canBrowse&&!crewOnly&&!crewBudget&&!f.owned&&!f.missing&&(details||size)){

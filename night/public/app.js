@@ -9,7 +9,7 @@ import {tagIndex} from './tag-index.js'
 import {visualFor,visualRequest} from './visuals.js'
 import {capabilities,connections} from './connections.js'
 import {usesLocalTags,contentRequest,storyPlan,validOrder,correction,carryFilters,refine,parseLocal,search,safePrompt,aliases,similarityTarget} from './search.js'
-import {groupPricing,roomPlan,compare,rank,modes,sample,sources,libraryPage,uncheckedGames,picksForView,crewPoll,firstChoices,reviewFor,reviewedIds,bestReviewed,reviewMinimum,currentDeals,saleReviewFloor} from './match.js'
+import {groupPricing,roomPlan,compare,rank,modes,sample,sources,libraryPage,uncheckedGames,picksForView,crewPoll,firstChoices,reviewFor,reviewedIds,bestReviewed,reviewMinimum} from './match.js'
 import {declaredFull,evidenceMap,decode,encode,sourceNames,parseList,encodeList,addList,listChange,installedIds,listBytes} from './lists.js'
 import {sky} from './sky.js'
 import {ballot,vote,tally,compareVotes,pruneVotes} from './voting.js'
@@ -59,7 +59,7 @@ hideSoftware.onchange=()=>{
  if(answer){answer.page=0;answer.order=null;showAnswer(answer)}
 }
 const remoteArt=$('#remoteArt')
-remoteArt.checked=read('remoteArt',true)===true
+remoteArt.checked=read('remoteArt',false)===true
 remoteArt.onchange=()=>{
  write('remoteArt',remoteArt.checked)
  for(const cover of document.querySelectorAll('.cover[data-cover]')){
@@ -212,7 +212,7 @@ function reviewDetails(id){
  if(!r||r.source==='FronkonGames')return '<p class="sm">'+esc(reviewText(id))+' · <a href="https://store.steampowered.com/app/'+id+'/#app_reviews_hash" target="_blank" rel="noreferrer">Steam reviews ↗</a></p>'
  return '<p class="sm"><a href="'+r.url+'" target="_blank" rel="noreferrer">'+reviewText(id)+' ↗</a><br>Steam purchases · All languages · Retrieved '+r.at.slice(11,19)+' UTC</p>'
 }
-function reviewSort(standard,a){
+function reviewSort(a){
  const total=a.result.picks.length,eligible=a.result.sortPool?.eligible||0
  const rating='Best Reviewed ('+eligible.toLocaleString()+' of '+total.toLocaleString()+' rankable)'
  if(a.scope!=='crew'||a.result.ranked||a.result.similar||a.result.visual){
@@ -226,7 +226,7 @@ function reviewSort(standard,a){
   return line(a.result.showUnknown?'<h2>Close matches · Unknown</h2>':'<h2>Best picks</h2>',actions(sort,a.result.showUnknown?'':btn('pickSolo','⚄ Pick one','roll')))+
    '<small>App types may include demos or add-ons. '+(a.sort==='paid'?'US snapshot · paid first, then free, then unknown prices.':'')+'</small>'
  }
- return '<label>Sort results<select class="reviewSort"><option value="best" '+(!eligible?'disabled':'')+'>'+rating+'</option><option value="standard" '+(standard||!eligible?'selected':'')+'>Original order</option></select></label><small>Best Reviewed ranks cached Steam scores with '+reviewMinimum+'+ reviews first.</small>'
+ return '<label>Sort results<select class="reviewSort"><option value="best" '+(!eligible?'disabled':'')+'>'+rating+'</option><option value="standard" '+(a.sort!=='best'||!eligible?'selected':'')+'>Original order</option></select></label><small>Best Reviewed ranks cached Steam scores with '+reviewMinimum+'+ reviews first.</small>'
 }
 function game(id){
  const g=games.get(id);if(!g)return
@@ -419,19 +419,30 @@ async function loadDiscovery(){
  try{
   discovery=discoveryIndex(games,tags,await unpackFile('discovery.bin'))
   addDatasetReviews(discovery.reviews)
- }catch{
+ }catch(error){
+  console.error('Failed to load discovery.bin. Using base tags.',error)
   discovery=discoveryIndex(games,tags)
  }
  $('#coverage').textContent=rows.length.toLocaleString()+' catalog entries · '+reviewedIds.length.toLocaleString()+' with ratings. '+
   (discovery.revision?'FronkonGames v'+discovery.revision+' · '+discovery.terms.length+' extra tags.':'Extra dataset unavailable. Using base tags.')
  const status=$('#descriptionStatus')
+ if(!discovery.revision){
+  status.textContent='Local summaries require the discovery dataset.'
+  return
+ }
  status.textContent='Checking local descriptions…'
  unpackFile('descriptions.bin').then(data=>{
-  if(!discovery.revision||data.revision!==discovery.revision||!data.items)throw Error()
-  descriptions=data.items
-  status.textContent=Object.keys(descriptions).length.toLocaleString()+' local summaries'
+  if(data.revision!==discovery.revision)throw Error('Dataset revision mismatch')
+  if(!data.items||typeof data.items!=='object'||Array.isArray(data.items))throw Error('Invalid summary data')
+  return data.items
+ }).then(items=>{
+  descriptions=items
+  status.textContent=Object.keys(items).length.toLocaleString()+' local summaries'
   if(answer?.result&&!$('#reply').hidden)showAnswer(answer,true)
- }).catch(()=>{status.textContent='Local summaries unavailable. Open a game for the Steam listing.'})
+ },error=>{
+  console.error('Failed to load descriptions.bin',error)
+  status.textContent='Local summaries unavailable. Open a game for the Steam listing.'
+ })
 }
 function feedResult(feed){
  if(feed==='personal')return recommendations(games,discovery,identity.me,identity.minutes)
@@ -446,7 +457,7 @@ function showAnswer(a,reuse=false){
  if(!reuse){
   const options={rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
   const result=a.feed?feedResult(a.feed):discover(a.raw,options,discovery,a.intent)
-  a.defaultSort=a.feed==='popular'||(!result.ranked&&!result.similar&&!result.visual&&a.scope!=='crew')?'popular':'match'
+  a.defaultSort=a.feed==='popular'?'popular':'match'
   if(result.unknown?.length){result.picks=result.unknown;result.showUnknown=true}
   if(!a.standard&&!a.order){
    if(a.sort==='paid')result.picks.sort(paidFirst)
@@ -534,7 +545,7 @@ function showAnswer(a,reuse=false){
  }
  const tools=line('<strong id="resultCount" tabindex="-1">'+progress+'</strong>',picks.length>1&&!a.order&&a.reason!=='waiting'?btn('mixResults','Shuffle'):'')
  const source=a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search'
- reply.innerHTML=line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog','Crew + catalog'):summary):'')+'</p>'+(picks.length&&!a.order?reviewSort(a.standard,a):'')+coverage+tools+text+paging+(picks.length?'<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
+ reply.innerHTML=line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog','Crew + catalog'):summary):'')+'</p>'+(picks.length?reviewSort(a):'')+coverage+tools+text+paging+(picks.length?'<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
  if(a.scope==='solo'){
   const controls=a.result.needsCrew?actions(btn('profile','Add my games','primary'),btn('browse','Browse catalog')):''
   reply.insertAdjacentHTML('beforeend',controls)
@@ -557,7 +568,13 @@ function showAnswer(a,reuse=false){
   note.textContent=note.textContent.replace('shared themes first','shared themes').replace('shared tags weighted by rarity','shared tags')
  }
  const sort=reply.querySelector('select')
+ if(sort&&a.order){
+  const shuffled=new Option('Shuffled','shuffled',true,true)
+  shuffled.disabled=true
+  sort.add(shuffled,0)
+ }
  if(sort)sort.onchange=()=>{
+  a.order=null
   a.sort=sort.value
   a.standard=sort.value==='standard'
   a.page=0
@@ -665,27 +682,6 @@ function find(q){
  if(exact)out.push(exact)
  for(const g of rows){if(out.length>=40)break;if(g!==exact&&(!s||g[1].toLowerCase().includes(s)))out.push(g)}
  return out
-}
-function deals(){
- modal('Current Deals','<p>Steam · US · USD per copy · Quotes valid here for at most one hour.</p>'+
-  '<label>Rank deals<select id="dealSort"><option value="discount">Biggest Discount</option><option value="reviewed">Well-Reviewed on Sale</option></select></label>'+
-  '<div id="saleResults" role="status"></div>'+
-  actions(btn('browse','Back to catalog'),'<a class="soft" target="_blank" rel="noreferrer" href="https://store.steampowered.com/search/?specials=1">Check Steam specials ↗</a>'))
- const sort=$('#dealSort'),results=$('#saleResults')
- function show(){
-  if(!box.open||!results.isConnected)return
-  clearTimeout(expiry)
-  const items=currentDeals(games,sort.value)
-  const note=sort.value==='reviewed'?'<p class="sm">At least '+reviewMinimum+' Steam reviews and '+Math.round(saleReviewFloor*100)+'% positive. Only '+reviewedIds.length+' games have review snapshots.</p>':''
-  results.innerHTML=note+(items.length?items.map(d=>
-   '<p><b>'+esc(games.get(d.id)[1])+' · '+esc(d.edition)+'</b><br><s>'+money(d.baseCents)+'</s> '+money(d.currentCents)+' · '+(100*d.savings).toFixed(1)+'% off<br><small>'+reviewText(d.id)+'<br>Checked '+esc(d.fetchedAt)+(d.expiresAt?' · Ends '+esc(d.expiresAt):'')+'</small><br><a href="'+esc(d.url)+'" target="_blank" rel="noreferrer">Verify package on Steam ↗</a></p>'
-  ).join(''):'<p>No verified offers for this view. Live package prices are unavailable. Catalog estimates and Fest participation do not establish a discount.</p>')
-  if(items.length)expiry=setTimeout(show,Math.max(1,Math.min(...items.map(d=>d.until))-Date.now()))
- }
- let expiry
- sort.onchange=show
- box.addEventListener('close',()=>clearTimeout(expiry),{once:true})
- show();sort.focus()
 }
 let incomingList=null
 function swapLists(){
@@ -1222,7 +1218,6 @@ async function action(str){
  case 'sharePoll':sharePoll();break
  case 'library':memberLibrary(n);break
  case 'invite':invite();break
- case 'deals':deals();break
  case 'browse':box.close();switchView('browse');break
  case 'pending':{
   const ids=uncheckedGames(crew,games)
@@ -1344,7 +1339,7 @@ async function action(str){
   if(!confirm(a==='delete'?'Delete your server profile and sign out? Separate shared entries remain until you leave their rooms.':'Sign out? You will need your recovery code.'))break
   if(a==='delete')await api('deleteAccount')
   identity={me:blank(),groups:[],token:random(),account:false};acct();loadStatus();write('local',null);offline();break
- case 'privacy':modal('Privacy & data','<p>Independent project. Not affiliated with Valve. Game data and artwork belong to their respective owners. Catalog prices are a US snapshot, not live offers. Steam data is provided as is, without warranties. Verify prices, access and player counts before buying.</p><p>Local crews and account codes stay in this browser. Matching runs here. Opt-in Ask can send sanitized game wording to Google for filters. Solo story ranking can send two preferences and public evidence for up to eight catalog games. The host shares a limited request allowance. Free AI inputs may be reviewed or used to improve Google services. Never enter sensitive or personal information. Visible covers can request artwork from Steam, which can see the requested game and your network address. Turn off Load covers from Steam for local artwork only. The server uses short-lived counters keyed by a hash of the network address to limit abuse. Steam import sends the profile you enter to Valve through the Worker. The profile URL is not saved. My library saves positive playtime minutes locally for recommendations. The server processes the session code for authentication. Only a derived identifier is stored. Steam import returns visible game IDs and available minutes. Playtime is excluded from rooms, account saves and exported lists.</p><p>Members with a room link can see the names, selected game IDs, sources, copy declarations, list status and votes you share. Leave to remove your entry. Hosts can close rooms. Temporary rooms expire after '+roomHours+' hours. Permanent groups and accounts remain until removed. Saving an account stores your nickname, selected games, sources, copy declarations, list status and group links. Remove room entries separately before deleting an account. Cloudflare recovery backups may retain earlier data for up to 30 days.</p><p>Player limits use selected PC modes. Community tags alone cannot establish party size. A shared library, private game or special access may change what you actually need to buy.</p>'+actions(btn('wipe','Clear local data','danger')));break
+ case 'privacy':modal('Privacy & data','<p>Independent project. Not affiliated with Valve. Game data and artwork belong to their respective owners. Catalog prices are a US snapshot, not live offers. Steam data is provided as is, without warranties. Verify prices, access and player counts before buying.</p><p>Local crews and account codes stay in this browser. Matching runs here. Opt-in Ask can send sanitized game wording to Google for filters. Solo story ranking can send two preferences and public evidence for up to eight catalog games. The host shares a limited request allowance. Free AI inputs may be reviewed or used to improve Google services. Never enter sensitive or personal information. Visible covers can request artwork from Steam, which can see the requested game and your network address. Covers from Steam are off by default. The server uses short-lived counters keyed by a hash of the network address to limit abuse. Steam import sends the profile you enter to Valve through the Worker. The profile URL is not saved. My library saves positive playtime minutes locally for recommendations. The server processes the session code for authentication. Only a derived identifier is stored. Steam import returns visible game IDs and available minutes. Playtime is excluded from rooms, account saves and exported lists.</p><p>Members with a room link can see the names, selected game IDs, sources, copy declarations, list status and votes you share. Leave to remove your entry. Hosts can close rooms. Temporary rooms expire after '+roomHours+' hours. Permanent groups and accounts remain until removed. Saving an account stores your nickname, selected games, sources, copy declarations, list status and group links. Remove room entries separately before deleting an account. Cloudflare recovery backups may retain earlier data for up to 30 days.</p><p>Player limits use selected PC modes. Community tags alone cannot establish party size. A shared library, private game or special access may change what you actually need to buy.</p>'+actions(btn('wipe','Clear local data','danger')));break
  case 'wipe':if(confirm('Clear this browser’s saved crews, session and recovery code? Save any account code first. Server data is separate.')){
   for(const k of ['identity','groups','local','remoteArt'])localStorage.removeItem('hop:'+k)
   if(!disk)history.replaceState(null,'',location.pathname)

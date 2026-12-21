@@ -41,6 +41,19 @@ test('dataset phrases, selected tags, exclusions and unsupported constraints',()
  assert.equal(run('Portal 2').picks[0].id,620)
  assert.ok(run('story rich under $10').picks.every(m=>m.cost!==null&&m.cost<1000))
 })
+test('recorded tags support repeated exclusions, Beautiful and long phrases',()=>{
+ const games=new Map([1,2,3].map(id=>[id,[id,id===1?'Something Beautiful':'Game '+id,100,0]]))
+ const long='A Very Long Seven Word Dataset Tag'
+ const db=discoveryIndex(games,tags,{version:1,revision:1,published:'2026-12-20',
+  labels:['Cozy','Horror','Combat','Beautiful',long],
+  rows:[[0,1],[0,2,3],[0,4]].map((keys,i)=>[i+1,keys,null,null,null,'',0])})
+ const ids=q=>discover(q,{games,tags,browse:true,scope:'catalog',crew:[]},db).picks.map(m=>m.id)
+ assert.deepEqual(ids('cozy without horror and without combat'),[3])
+ assert.deepEqual(ids('beautiful'),[2])
+ assert.deepEqual(ids('something beautiful'),[2])
+ assert.deepEqual(ids(long),[3])
+})
+
 test('review volume before peak, peak before unknown, title sort independent',()=>{
  const reviewed=[...db.reviews.keys()][0]
  const peak=[...db.rows.values()].find(r=>r[6]&&!reviewFor(r[0]))[0]

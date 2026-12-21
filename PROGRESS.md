@@ -42,3 +42,5 @@ The M2 rerun reproduced all three relevance scores and zero-result rates on the 
 - Weighting lexical and vector ranks 60/40 gave the highest recall. Equal weights scored 18.89% Recall@20 and 11.72% NDCG@10. A 40/60 split scored 17.78% and 12.62%. All three had one empty result, “Give me goosebumps”. These comparisons used the same frozen queries for selection and evaluation.
 - All 27 probe runs passed across the three modes, including combined filters, multiple exclusions and nonsense queries. No hard-filter violations were observed.
 - Mean hybrid latency rose from 75.59 ms in the same-session M2 rerun to 162.42 ms. Full-catalog performance remains untested.
+
+M3 hybrid summary for the 10,000-game pilot — 20.00% Recall@20, 11.57% NDCG@10, 3.33% zero-result rate and 27/27 filter probes passed across all modes.

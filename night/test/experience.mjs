@@ -44,11 +44,12 @@ try{
   return route.fulfill({body,contentType:({'js':'text/javascript','css':'text/css','html':'text/html',
    'json':'application/json'})[file.split('.').pop()]||'application/octet-stream'})
  })
- await page.addInitScript(()=>localStorage.setItem('hop:remoteArt','false'))
  await page.goto(origin)
  await page.waitForSelector('body[data-catalog=ready]')
  assert.match(await page.innerText('#coverage'),/FronkonGames/)
+ assert.equal(await page.isChecked('#remoteArt'),false)
  const results=[]
+ let checkedShuffle=false
  for(const {query,relevant} of fixture.queries){
   // Clear the previous answer to prevent follow-up interpretation across cases.
   const close=page.locator('#reply [data-act="hide"]')
@@ -57,7 +58,7 @@ try{
   await page.press('#question','Enter')
   await page.waitForSelector('#reply #resultCount')
   const count=await page.innerText('#resultCount')
-  const total=Number(count.match(/^([\d,]+)/)?.[1].replaceAll(',',''))
+  const total=Number(count.match(/^(?:0 verified · Unknown · )?([\d,]+) (?:match(?:es)?|alternatives)\b/)?.[1].replaceAll(',',''))
   assert.ok(Number.isInteger(total),count)
   const picks=page.locator('#reply .pick')
   const readPage=()=>picks.evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.act.split(':')[1])))
@@ -73,9 +74,18 @@ try{
   assert.deepEqual(errors,[])
   const reason=total?undefined:(await page.locator('#reply p').allTextContents()).at(-1)
   const row={query,total,sort,ranked,reason,...score(ranked,relevant)}
+  if(!checkedShuffle&&total>1&&sort==='match'){
+   await page.click('#reply [data-act="mixResults"]')
+   const control=page.locator('#reply select.reviewSort')
+   assert.equal(await control.inputValue(),'shuffled')
+   await control.selectOption('match')
+   assert.deepEqual(await readPage(),ranked.slice(0,10))
+   checkedShuffle=true
+  }
   results.push(row)
   console.log(JSON.stringify(row))
  }
+ assert.ok(checkedShuffle,'Expected a sortable search result')
  const mean=k=>results.reduce((s,r)=>s+r[k],0)/results.length
  console.log(JSON.stringify({version:fixture.version,queries:results.length,empty:results.filter(r=>!r.total).length,
   withHit:results.filter(r=>r.recall>0).length,'Recall@20':mean('recall'),'NDCG@10':mean('ndcg')}))

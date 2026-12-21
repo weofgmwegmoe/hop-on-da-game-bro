@@ -28,6 +28,18 @@ test('horror results prioritize a ready crew over a formerly boosted game',()=>{
  assert.deepEqual(picks.map(m=>[m.id,m.ready]),[[548430,true],[739630,false]])
 })
 
+test('second choices can outweigh a first choice in Crew search',()=>{
+ const ids=[739630,548430,620]
+ const games=new Map(ids.map(id=>[id,[id,'Game '+id,1000,flag('Horror')]]))
+ const crew=[[739630,548430],[620,548430]].map((ranking,i)=>({
+  name:'Player '+i,ids,evidence:'sss',vote:ranking[0],ranking
+ }))
+ const {picks}=search('horror',{games,crew,tags,scope:'crew',browse:true})
+ assert.equal(picks[0].id,548430)
+ assert.equal(picks[0].points,4)
+ assert.equal(picks[0].votes,2)
+})
+
 test('profiles and exchange files agree on nickname and library limits',async()=>{
  const storage=new Map()
  storage.put=storage.set

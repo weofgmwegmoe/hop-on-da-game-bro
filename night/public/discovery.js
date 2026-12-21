@@ -48,7 +48,7 @@ const phrases=[
  [/\b(?:chill|cozy|cosy|unwind|relaxing)\b/g,['Relaxing','Cozy']],
  [/\b(?:spooky|scary|creepy|frightening)\b/g,['Horror','Psychological Horror']]
 ]
-const fillers=/\b(?:i|i'm|want|would|love|looking|look|can|you|me|my|to|play|please|recommend|suggest|find|show|give|some|something|a|an|the|games?|that|has|have|is|with|and|also|really|very|good|great|amazing|best|fun|strong|immersive|beautiful|nice|tonight|for me)\b/g
+const fillers=/\b(?:i|i'm|want|would|love|looking|look|can|you|me|my|to|play|please|recommend|suggest|find|show|give|some|something|a|an|the|games?|that|has|have|is|with|and|also|really|very|good|great|amazing|best|fun|strong|immersive|nice|tonight|for me)\b/g
 export function discover(raw,options,db,intent){
  const fallback=()=>{
   const result=search(raw,options,intent)
@@ -70,7 +70,7 @@ export function discover(raw,options,db,intent){
  const {games,tags,scope,selected=[]}=options
  if(!db||scope==='crew'||!raw.trim()||contentRequest(raw)||intent||options.omit||
    /(?:^|\s)like\s|\b(similar|except|nothing|never|but|or|we|our|crew|own|owned|together|friends|reviews?|positive|per|each|total)\b|[%+€£¥]/i.test(raw)||
-   parseLocal(raw).bad||!db.termsByName.has(normalize(raw))&&lookup(games,raw,false,true).length)return fallback()
+   parseLocal(raw).bad||!db.termsByName.has(normalize(raw).replace(/^something /,''))&&lookup(games,raw,false,true).length)return fallback()
  const groups=[],excluded=[],limits=[]
  let rest=raw.toLowerCase().replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim()
  rest=rest.replace(/\b(?:i['’]m|i am) looking for\b/g,' ').replace(/\bwith (?:a )?focus on\b/g,' ')
@@ -78,7 +78,7 @@ export function discover(raw,options,db,intent){
  const budget=rest.match(/\b(?:under|below|less than|up to|at most|cheaper than)\s*\$?\s*\d+(?:\.\d{1,2})?(?![\d.])/)
  if(budget){limits.push(budget[0]);rest=rest.replace(budget[0],' ').trim()}
  const termsByLength=[...new Set([...db.termsByName.keys(),...tags.map(normalize)])].sort((a,b)=>b.length-a.length)
- rest=rest.replace(/\b(?:without|not|no|avoid|exclude|excluding)\s+(.+)$/,(full,tail)=>{
+ rest=rest.replace(/\b(?:without|not|no|avoid|exclude|excluding)\s+(.+?)(?=\s+(?:without|not|no|avoid|exclude|excluding)\b|$)/g,(full,tail)=>{
   const name=termsByLength.find(t=>tail===t||tail.startsWith(t+' '))
   if(!name||/^(?:co op|free|multiplayer)/.test(name))return full
   excluded.push(db.termsByName.get(name)?.label||tags.find(t=>normalize(t)===name))
@@ -88,7 +88,8 @@ export function discover(raw,options,db,intent){
  rest=rest.replace(/\b(?:co[ -]?op|cooperative|multiplayer|free(?: to play)?|for \d+(?: players?)?|\d+[ -]players?)\b/g,token=>{
   limits.push(token);return ' '
  })
- const available=new Set([...db.termsByName.keys(),...tags.map(normalize)])
+ const available=new Set(termsByLength)
+ const maxWords=Math.max(1,...termsByLength.map(t=>t.split(' ').length))
  const add=names=>{
   const labels=names.filter(t=>available.has(normalize(t)))
   if(labels.length)groups.push(labels)
@@ -99,7 +100,7 @@ export function discover(raw,options,db,intent){
  const words=normalize(rest).split(' ')
  for(let i=0;i<words.length;i++){
   if(!words[i])continue
-  for(let end=Math.min(i+6,words.length);end>i;end--){
+  for(let end=Math.min(i+maxWords,words.length);end>i;end--){
    const name=words.slice(i,end).join(' ')
    const term=db.termsByName.get(name)
    const label=term?.label||tags.find(t=>normalize(t)===name)

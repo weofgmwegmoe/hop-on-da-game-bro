@@ -4,7 +4,7 @@
 
 Open `night/Start-Local.cmd` with Node 24. Browse by popularity, search by title or tags, or save a library for personal recommendations. Try “great visuals and a good story under $30” or “cozy farming”. My games limits searches to saved AppIDs. Crew keeps its own ownership and player-limit checks.
 
-The [FronkonGames Steam Games Dataset v66](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset/versions/66) adds recorded genres, tags, aggregate reviews, peak concurrent player counts and Steam image identifiers by AppID. It matches 155,015 of 215,492 entries. Missing data stays unknown. Steam cover requests are optional and reveal the requested AppID to Steam. Disable **Load covers from Steam** for local art only.
+The [FronkonGames Steam Games Dataset v66](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset/versions/66) adds recorded genres, tags, aggregate reviews, peak concurrent player counts and Steam image identifiers by AppID. It matches 155,015 of 215,492 entries. Missing data stays unknown. Steam cover requests are optional and reveal the requested AppID to Steam. Local art is the default. Enable **Load covers from Steam** to request covers.
 
 **Optional summaries** are local excerpts from the CSV. On Windows run `night/Import-Descriptions.cmd` once with Python 3.11+ and curl. It verifies a 542 MB download, builds a local file and discards the CSV. Keep that file out of deployments. For other platforms use `python tools/import-descriptions.py` inside `night`.
 
@@ -15,7 +15,7 @@ The [FronkonGames Steam Games Dataset v66](https://www.kaggle.com/datasets/fronk
 - Visual and story preferences match groups of recorded tags. The result explains the tags it matched. This is a local vocabulary search. It cannot judge artistic quality, verify missing labels or understand arbitrary prose. Exact party size still requires reviewed mode data. Genres and quoted prices are snapshots. Some entries are software, DLC or playtests.
 - To refresh from a compatible CSV, run `python tools/build-discovery.py games.csv --revision 66 --published 2026-12-20 --descriptions` in `night`, using the actual export revision and date. Rerun `npm test` and `node test/search-bench.mjs`. The pinned optional downloader must be updated for a new revision.
 
-Private Windows-first Steam discovery app. Search solo or use Crew to compare libraries and vote.
+Public Windows-first Steam discovery app. Search solo or use Crew to compare libraries and vote.
 
 On Windows, open night/Start-Local.cmd. Steam and Gemini are optional via night/Start-Private.cmd. Do not commit API keys, account data or local imports.
 
