@@ -12,3 +12,5 @@ fronkon-games.csv
 night/public/descriptions.bin
 night/tools/*.csv
 __pycache__/
+/night/semantic/.venv/
+/night/semantic/pilot.lancedb/
