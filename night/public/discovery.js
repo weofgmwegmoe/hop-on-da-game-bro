@@ -1,5 +1,5 @@
 import {adultTag,softwareTag} from './content-policy.js'
-import {catalogGame,search,contentRequest,parseLocal,aliases,storyPattern} from './search.js'
+import {catalogGame,search,contentRequest,parseLocal,aliases,storyPattern,hardRemainder,similarityTarget,normalizeParty} from './search.js'
 import {reviewFor} from './match.js'
 import {lookup} from './title-index.js'
 import {themeMask} from './catalog.js'
@@ -69,6 +69,11 @@ export function discoveryIndex(games,tags,data){
   for(const key of labelKeys(label)){
    if(!labelsByKey.has(key))labelsByKey.set(key,new Set())
    labelsByKey.get(key).add(label)
+   if(key.includes(' ')){
+    const compact=key.replaceAll(' ','')
+    if(!labelsByKey.has(compact))labelsByKey.set(compact,new Set())
+    labelsByKey.get(compact).add(label)
+   }
   }
  }
  const matching=name=>{
@@ -89,14 +94,21 @@ const phrases=[
  ...[['Relaxing','Cozy'],['Horror','Psychological Horror']].map(labels=>
   [new RegExp('\\b(?:'+aliases[labels[0]]+')\\b','g'),labels])
 ]
+const vocabulary=new Map([['quick','short'],['brief','short'],['town','city'],['make','build'],['create','build'],['construct','build']])
 const fillers=/\b(?:i|i'm|want|would|love|looking|look|can|you|me|my|to|play|please|recommend|suggest|find|show|give|some|something|a|an|the|games?|that|has|have|is|with|and|also|really|very|good|great|amazing|best|fun|strong|immersive|nice|tonight|for me)\b/g
 export function discover(raw,options,db,intent){
+ if(options.scope==='catalog')raw=normalizeParty(raw.toLowerCase())
  const fallback=()=>{
   const result=search(raw,options,intent)
+  if(result.popular&&db)result.picks.sort(db.popularity)
   if(result.similar&&!result.visual&&result.seedId&&db){
    const seed=options.games.get(result.seedId)
    const shared=new Set(db.names(seed))
    const weights=new Map(db.terms.map(t=>[t.label,Math.log1p(options.games.size/t.count)]))
+   result.picks=result.picks.filter(m=>{
+    const review=reviewFor(m.id)
+    return (!options.saved||options.saved.has(m.id))&&review?.total>=100&&review.rate>=0.7
+   })
    for(const m of result.picks){
     const labels=db.names(options.games.get(m.id))
     const overlap=labels.filter(t=>shared.has(t))
@@ -104,6 +116,9 @@ export function discover(raw,options,db,intent){
     m.reason='Shared tags · '+overlap.sort((a,b)=>(weights.get(b)||1)-(weights.get(a)||1)).slice(0,4).join(' · ')
    }
    result.picks.sort((a,b)=>b.affinity-a.affinity||db.popularity(a,b))
+   result.picks=result.picks.slice(0,20)
+   if(!result.picks.length)result.message='No similar games meet the filters and review minimum.'
+   result.summary+=' · Up to 20 games with 100+ reviews and 70%+ positive'
    result.summary=result.summary.replace('shared themes first','shared tags weighted by rarity')
   }
   return result
@@ -120,12 +135,14 @@ export function discover(raw,options,db,intent){
    return search('',{...options,selected:[...selected,filter]})
   }
  }
+ if(parseLocal(raw).owned)return fallback()
  if(!db||scope==='crew'||!raw.trim()||contentRequest(raw)||intent||options.omit||
-   /(?:^|\s)like\s|\b(similar|except|nothing|never|but|or|we|our|crew|own|owned|together|friends|reviews?|positive|per|each|total)\b|[%+€£¥]/i.test(raw)||
+   similarityTarget(raw)||/\b(similar|except|nothing|never|but|or|we|our|crew|owned|together|reviews?|positive|per|each|total)\b|[%+€£¥]/i.test(raw)||
    parseLocal(raw).bad||!db.matching(normalize(raw).replace(/^something /,'')).length&&lookup(games,raw,false,true).length)return fallback()
  const groups=[],excluded=[],limits=[]
  let rest=raw.toLowerCase().replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim()
  rest=rest.replace(/\b(?:i['’]m|i am) looking for\b/g,' ').replace(/\bwith (?:a )?focus on\b/g,' ')
+ if(scope==='catalog')rest=rest.replace(/\b(?:with )?(?:my )?(?:friends|mates)\b/g,'multiplayer')
  // Delegate price handling to the same strict budget parser as regular searches.
  const budget=rest.match(/\b(?:under|below|less than|up to|at most|cheaper than)\s*\$?\s*\d+(?:\.\d{1,2})?(?![\d.])/)
  if(budget){limits.push(budget[0]);rest=rest.replace(budget[0],' ').trim()}
@@ -153,18 +170,26 @@ export function discover(raw,options,db,intent){
   return labels.length?' ':' unmatched '
  }
  for(const [pattern,labels] of phrases)rest=rest.replace(pattern,()=>add(labels))
+ // Derive verb-object forms from compound occupation labels.
+ rest=rest.replace(/\b([a-z]+) (?:an? |the |my |our |own )+([a-z]+)\b/g,(full,verb,noun)=>{
+  verb=vocabulary.get(verb)||verb
+  noun=vocabulary.get(noun)||noun
+  const label=noun+' '+verb+'er'
+  return available.has(label)?add(db.matching(label)):full
+ })
  // Match the longest dataset phrases first. Never build regexes from CSV text.
  const words=normalize(rest).split(' ')
  for(let i=0;i<words.length;i++){
   if(!words[i])continue
   for(let end=Math.min(i+maxWords,words.length);end>i;end--){
    const name=words.slice(i,end).join(' ')
-   const labels=db.matching(name)
+   const labels=db.matching(available.has(name)?name:vocabulary.get(name)||name)
    if(!labels.length||['free to play','multiplayer','online co op','co op'].includes(name))continue
    groups.push(labels);words.fill('',i,end);i=end-1;break
   }
  }
- if(!groups.length||words.join(' ').replace(fillers,' ').trim()){
+ const unused=words.join(' ').replace(fillers,' ').replace(/\s+/g,' ').trim()
+ if((!groups.length&&!(excluded.length&&limits.length))||unused&&(hardRemainder.test(unused)||parseLocal(unused).understood)){
   const result=fallback()
   // Free text is only a last resort for plain keywords. Never relax a filter.
   if(!result.understood&&!result.suggestion&&options.descriptions&&/^[\p{L}]{4,}$/u.test(raw)&&
@@ -175,6 +200,14 @@ export function discover(raw,options,db,intent){
    const test=new RegExp('(?:^| )('+stems.map(k=>k.replace(/y$/,'(?:y|ie)')).join('|')+')(?:e?s)?(?: |$)')
    for(const [id,row] of games)if(test.test(normalize(row[1]))||options.descriptions[id]&&test.test(normalize(options.descriptions[id])))hits.add(id)
    if(hits.size)return search('',{...options,selected:[...selected,{description:'Title or summary mention',accept:id=>hits.has(id)}]})
+  }
+  // Only broaden an unparsed catalog request after title and keyword lookup.
+  if(scope==='catalog'&&result.unparsed&&
+    !limits.length&&!excluded.length&&!groups.length&&!selected.length&&!hardRemainder.test(raw)){
+   const popular=search('multiplayer',options)
+   popular.picks.sort(db.popularity)
+   popular.summary='Popular multiplayer games'+(unused?' · Not checked: “'+unused+'”':'')
+   return popular
   }
   return result
  }
@@ -196,9 +229,11 @@ export function discover(raw,options,db,intent){
  const result=search(limits.join(' '),{...options,featured:null,selected:[...selected,...filters]})
  for(const m of result.picks){
   const recorded=db.names(games.get(m.id))
-  m.reason='Matched · '+[...new Set(groups.flat().filter(t=>recorded.includes(t)))].join(' · ')
+  if(groups.length)m.reason='Matched · '+[...new Set(groups.flat().filter(t=>recorded.includes(t)))].join(' · ')
  }
  result.summary='Recorded tags · '+filters.map(t=>t.description).join(' + ')+(limits.length?' · '+limits.join(' '):'')+(excluded.length?' · absence unverified':'')
+ if(unused)result.summary+=' · Not checked: “'+unused+'”'
+ if(groups.flat().includes('Short'))result.summary+=' · Exact length unknown'
  return result
 }
 

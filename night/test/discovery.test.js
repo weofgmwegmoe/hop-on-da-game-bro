@@ -2,10 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
+import {supportsCoop} from '../public/catalog.js'
 import {steam} from '../logic.js'
 import {addDatasetReviews,reviewFor} from '../public/match.js'
 import {adultTag,softwareTag,mentions,discover,discoveryIndex,recommendations,sortDiscovery} from '../public/discovery.js'
-import {aliases} from '../public/search.js'
+import {aliases,refine} from '../public/search.js'
 import {tagIndex} from '../public/tag-index.js'
 
 const load=file=>JSON.parse(gunzipSync(readFileSync(new URL('../public/'+file,import.meta.url))))
@@ -100,4 +101,63 @@ test('one Steam request can supply minutes, with missing and invalid playtime le
  })
  assert.deepEqual(await r.json(),{ids:[1,2,3],minutes:{1:42}})
  assert.equal(calls,1)
+})
+
+test('player searches use catalog evidence and surface uncertainty',()=>{
+ const checked=(q,check)=>{
+  const r=run(q)
+  assert.ok(r.picks.length&&r.picks.every(check),q+' '+r.summary+' '+r.message)
+  return r
+ }
+ checked('something scary to play with three friends',m=>labels(m).includes('Horror')&&m.mode[0]<=4&&m.mode[1]>=4)
+ checked('something funny to play with friends',m=>labels(m).includes('Funny')&&m.flags&1)
+ const group=checked('what should we play',m=>m.flags&1)
+ assert.equal(group.picks[0],group.picks.slice().sort(db.popularity)[0])
+ assert.match(checked('2 player couch co-op',m=>m.mode[0]<=2&&m.mode[1]>=2).summary,/couch/i)
+ assert.match(checked('short game for tonight',m=>labels(m).includes('Short')).summary,/length.*unknown/i)
+ checked('I want to build a city',m=>labels(m).includes('City Builder'))
+ assert.ok(checked('soulslike',m=>labels(m).includes('Souls-like')).picks.some(m=>m.name==='ELDEN RING'))
+ assert.match(run('games like minecraft but cheaper').message,/minecraft.*catalog.*building.*survival/i)
+ const next='not horror co-op'
+ assert.equal(refine('action',next),'action '+next)
+ checked(next,m=>!labels(m).includes('Horror'))
+ const related=checked('games like Lethal Company',m=>reviewFor(m.id)?.total>=100)
+ assert.ok(related.picks.length<=20)
+})
+
+test('catalog rewordings preserve party size, evidence and ignored words',()=>{
+ const check=(query,predicate)=>{
+  const {picks,summary,message}=run(query)
+  assert.ok(picks.length&&picks.every(predicate),query+' '+summary+' '+message)
+  return summary
+ }
+ const fits=(m,n)=>m.mode&&m.mode[0]<=n&&m.mode[1]>=n
+ for(const q of ['horror for four friends','spooky game for me and 3 mates']){
+  check(q,m=>fits(m,4)&&labels(m).some(t=>t.includes('Horror')))
+ }
+ assert.match(check('couch co-op for two people',m=>fits(m,2)&&supportsCoop(m)),/Not checked.*couch/)
+ assert.match(check('quick game before bed',m=>labels(m).includes('Short')),/Not checked.*before bed.*length unknown/)
+ check('a game where I can make my own town',m=>labels(m).includes('City Builder'))
+ check('souls like games',m=>labels(m).includes('Souls-like'))
+ const missing=run('something like minecraft but free')
+ assert.match(missing.message,/minecraft.*not in this catalog.*free Building.*free Survival/i)
+ assert.deepEqual(missing.picks,[])
+ assert.match(check('got any good games',m=>m.flags&1),/Popular multiplayer.*Not checked.*got any/)
+ check('unusual co-op under $15 no horror',m=>m.cost!==null&&m.cost<1500&&supportsCoop(m)&&!labels(m).includes('Horror'))
+ for(const q of ['mystery for 99 players','anything under $0','funny without unidentifiedthing','games we own']){
+  assert.equal(run(q).picks.length,0,q)
+ }
+})
+
+test('saved-only similarity ranks inside the library before taking the top 20',()=>{
+ const query='games like Lethal Company'
+ const options={games,tags,index,browse:true,scope:'catalog',crew:[]}
+ const first=discover(query,options,db).picks
+ assert.equal(first.length,20)
+ const shown=new Set(first.map(m=>m.id))
+ const remaining=new Set([...db.reviews.keys()].filter(id=>!shown.has(id)))
+ const next=discover(query,{...options,saved:remaining},db).picks
+ assert.ok(next.length&&next.every(m=>remaining.has(m.id)))
+ const saved=new Set([next[0].id])
+ assert.deepEqual(discover(query,{...options,saved},db).picks.map(m=>m.id),[...saved])
 })

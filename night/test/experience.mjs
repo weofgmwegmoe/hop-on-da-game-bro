@@ -39,7 +39,7 @@ try{
   if(url.pathname==='/api/status')return route.fulfill({json:{steam:false,gemini:false}})
   const file=url.pathname.slice(1)||'index.html'
   // Optional prose is display-only. Keep the same inputs on fresh clones.
-  if(file==='descriptions.bin'||!/^[\w.-]+\.(js|html|css|bin|json)$/.test(file))return route.fulfill({status:404})
+  if(file==='descriptions.bin'||!/^(?:data\/)?[\w.-]+\.(js|html|css|bin|json)$/.test(file))return route.fulfill({status:404})
   const body=read('../public/'+file)
   return route.fulfill({body,contentType:({'js':'text/javascript','css':'text/css','html':'text/html',
    'json':'application/json'})[file.split('.').pop()]||'application/octet-stream'})

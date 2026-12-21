@@ -29,7 +29,10 @@ test('conversational story search preserves price, exclusion and evidence gaps',
 })
 test('ordinary solo entry points',()=>{
  for(const [q,id] of [['Portal 2',620],['Stardwe Valley',413150],['Her Story',368370]])assert.equal(run(q).picks[0].id,id)
- for(const q of ['Give us goosebumps!','something to unwind under $10','make me laugh','a brain teaser'])assert.deepEqual(run(q).picks,[],q)
+ for(const q of ['Give us goosebumps!','make me laugh','a brain teaser'])assert.deepEqual(run(q).picks,[],q)
+ const budget=run('something to unwind under $10')
+ assert.match(budget.summary,/Not checked.*unwind/)
+ assert.ok(budget.picks.length&&budget.picks.every(m=>m.cost!=null&&m.cost<1000))
  for(const [q,t] of [['Horror','Horror'],['Relaxing under $10','Relaxing'],['Comedy','Funny'],['Puzzle','Puzzle']]){
   const r=run(q)
   assert.ok(r.picks.length&&r.picks.every(m=>m.flags&1<<tags.indexOf(t)),q)

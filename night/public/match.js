@@ -3,11 +3,8 @@ import {isFree,multiplayerMask} from './catalog.js'
 import {maxPlayers} from './limits.js'
 import {reviewSnapshot} from './review-data.js'
 import {decode,declaredFull,evidenceMap} from './lists.js'
-export const sources=metadata.sources
-export const modes=metadata.modes
-// Reviewed PC mode limits only. A multiplayer tag, team size or link alone
-// does not verify a party limit. The two non-store sources are listed above.
-const checkedLimits=new Map(metadata.checkedLimits)
+import {sources,modes,checkedLimits} from './data/modes.js'
+export {sources,modes}
 for(const id of checkedLimits.keys())sources[id]??='https://store.steampowered.com/app/'+id+'/'
 export const sample=metadata.sample.map(p=>({...p,sample:true,complete:true,confirmedFull:true,evidence:"s".repeat(p.ids.length),vote:0}))
 // All reviewed modes above start at two. Changing either bound needs a fresh review.

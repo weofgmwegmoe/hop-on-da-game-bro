@@ -11,7 +11,7 @@ if sys.version_info[:2] != (3, 12):
 os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", LANCEDB_DISABLE_TELEMETRY="1")
 import lancedb
 from build import DB, SIZE, STAGED, STAGED_SIZE, encoder
-from search import Filters, Search, rules
+from search import DEFAULT, WIDE, Filters, Search, rules
 
 
 class Pilot(Search):
@@ -40,7 +40,8 @@ class Pilot(Search):
         if not isinstance(blocked, list) or any(not isinstance(t, str) or not t for t in blocked):
             raise ValueError()
         channels = {}
-        ids = self.search(query, "hybrid", filters, wide=wide, blocked=blocked,
+        ids = self.search(query, "hybrid", filters, profile=WIDE if wide else DEFAULT,
+                          blocked=blocked,
                           limit=200, trace=trace, channels=channels)
         return {"size": self.size, "ids": ids, **channels}
 

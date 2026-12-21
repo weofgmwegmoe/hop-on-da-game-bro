@@ -135,7 +135,8 @@ def main():
         if n < len(cases):
             lexical, semantic = search.candidates(q, "hybrid", f)
             for weight, results in comparisons.items():
-                ids = fuse(lexical, semantic, rows, weight)
+                ids = fuse(lexical, semantic, rows, weight,
+                           prose=len(clean_query(q, f, aliases).split()) >= 2)
                 check_results(ids, rows, f, fits, aliases)
                 results.append(score(ids, cases[n]["relevant"]))
     for weight, results in comparisons.items():

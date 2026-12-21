@@ -1,4 +1,4 @@
-import metadata from './catalog-data.json' with {type:'json'}
+import {artIds,contentNotes} from './data/display.js'
 import {themeMask,checkCatalog} from './catalog.js'
 import {validLibrary,maxGames,maxPlayers,maxGroups,maxNickname,maxRoomName,roomHours,gameLimitText} from './limits.js'
 import {contentAllowed} from './content-policy.js'
@@ -81,11 +81,12 @@ function remoteCover(id){
  const hash=discovery?.rows.get(id)?.[5]
  return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/'+(hash?hash+'/':'')+'header.jpg'
 }
-const artIds=metadata.artIds
 function art(m){
  const img=artIds.includes(m.id)?'art/'+m.id+'.jpg':remoteCover(m.id)
  const title=esc(m.name)
- return '<span class="cover" data-cover="'+m.id+'" role="img" aria-label="'+title+'" title="'+title+'"><span class="coverTitle" aria-hidden="true">'+title+'</span>'+(img?'<img loading="lazy" referrerpolicy="no-referrer" decoding="async" alt="" src="'+img+'">':'')+'</span>'
+ return '<span class="cover" data-cover="'+m.id+'" role="img" aria-label="'+title+'" title="'+title+
+   '"><span class="coverTitle" aria-hidden="true">'+title+'</span>'+(img?
+   '<img loading="lazy" referrerpolicy="no-referrer" decoding="async" alt="" src="'+img+'">':'')+'</span>'
 }
 document.addEventListener('error',e=>{if(e.target.matches?.('.cover img'))e.target.remove()},true)
 
@@ -111,19 +112,28 @@ const confidence=m=>m.confidence||'Unverified'
 const modeNote=m=>[confidence(m)+' limit',m.modeKind||'',m.mode?m.mode[0]+'–'+m.mode[1]+' players':'Check capacity'].filter(Boolean).join(' · ')
 function row(m){
  const note=modeNote(m)+(m.vetoes?' · Vetoed':'')
- return '<button class="game" data-act="game:'+m.id+'">'+art(m)+'<span class="info"><b>'+esc(m.name)+'</b><small>'+esc(note)+'</small>'+(m.votes?'<span class="votes">▲ '+m.votes+' vote'+(m.votes===1?'':'s')+'</span>':'')+'</span><span class="stat"><small>Owners reported</small><strong>'+m.owned+' / '+crew.length+'</strong></span><span class="stat"><small>Group estimate</small><strong>'+money(m.cost)+'</strong></span><span class="status">'+badge(m)+'</span></button>'
+ return '<button class="game" data-act="game:'+m.id+'">'+art(m)+'<span class="info"><b>'+esc(m.name)+'</b><small>'+esc(note)+'</small>'+(
+   m.votes?'<span class="votes">▲ '+m.votes+' vote'+(m.votes===1?'':'s')+'</span>':'')+
+   '</span><span class="stat"><small>Owners reported</small><strong>'+m.owned+' / '+crew.length+
+   '</strong></span><span class="stat"><small>Group estimate</small><strong>'+money(m.cost)+'</strong></span><span class="status">'+badge(
+   m)+'</span></button>'
 }
 function votePanel(){
- if(room)return '<button class="ballot" data-act="result"><span class="info"><small>Room result · Ranked votes</small><b>'+esc(resultLabel(info.outcome))+'</b></span><span>View result →</span></button>'
+ if(room)return '<button class="ballot" data-act="result"><span class="info"><small>Room result · Ranked votes</small><b>'+esc(
+   resultLabel(info.outcome))+'</b></span><span>View result →</span></button>'
  const {cast,label,leaders}=firstChoices(crew,games)
  if(!cast)return room&&crew.length>1?'<p class="sm">Open a game to vote. You can change your pick anytime.</p>':''
  const first=leaders[0]
- return '<button class="ballot" data-act="standings"><span class="info"><small>'+esc(label)+' · '+cast+' of '+crew.length+' voted</small><b>'+esc(leaders.length===1?first.name:leaders.length+' games tied at '+first.votes)+' </b></span><span>First choices →</span></button>'
+ return '<button class="ballot" data-act="standings"><span class="info"><small>'+esc(label)+' · '+cast+' of '+crew.length+
+   ' voted</small><b>'+esc(leaders.length===1?first.name:leaders.length+' games tied at '+first.votes)+
+   ' </b></span><span>First choices →</span></button>'
 }
 function standings(){
  const {picks,cast}=firstChoices(crew,games)
  modal('Crew votes · first choices','<p>'+cast+' of '+crew.length+' voted. Open a game to change or remove your vote.</p>'+picks.map(m=>
-  '<button class="mini ballot-row" data-act="game:'+m.id+'">'+art(m)+'<span class="info"><b>'+esc(m.name)+'</b><small>'+esc(m.status)+' · '+money(m.cost)+' estimate · '+stamp+'</small><span class="meter"><i style="width:'+(100*m.votes/crew.length)+'%"></i></span></span><strong>'+m.votes+'</strong></button>'
+  '<button class="mini ballot-row" data-act="game:'+m.id+'">'+art(m)+'<span class="info"><b>'+esc(m.name)+'</b><small>'+esc(m.status)+
+    ' · '+money(m.cost)+' estimate · '+stamp+'</small><span class="meter"><i style="width:'+(100*m.votes/crew.length)+
+    '%"></i></span></span><strong>'+m.votes+'</strong></button>'
  ).join('')+actions(btn('close','Back to picks')))
 }
 let pollPreview=''
@@ -145,22 +155,40 @@ function draw(reset=false){
  let items=picksForView(list,view)
  if(missingFor)items=items.filter(m=>m.needed.includes(missingFor))
  if(gaps)items.sort((a,b)=>(a.cost??Infinity)-(b.cost??Infinity)||compareVotes(a,b))
- const playerFilter='<label class="gap-filter">Missing a copy<select id="missingFor"><option value="">Anyone</option>'+crew.map((p,i)=>'<option value="'+i+'" '+(p.name===missingFor?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'
- const people=crew.map((p,i)=>'<button class="person" data-act="member:'+i+'"><span class="face">'+esc(p.name[0].toUpperCase())+'</span><span class="info"><b>'+esc(p.name)+(p.mine&&p.name!=='You'?' (you)':'')+'</b><small>'+p.ids.length.toLocaleString()+(p.ids.length===1?' game · ':' games · ')+(declaredFull(p)?'Full list':p.complete?'Old list · review':'Partial list')+'</small></span><span>›</span></button>').join('')
+ const playerFilter='<label class="gap-filter">Missing a copy<select id="missingFor"><option value="">Anyone</option>'+crew.map((p,i)=>
+   '<option value="'+i+'" '+(p.name===missingFor?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'
+ const people=crew.map((p,i)=>'<button class="person" data-act="member:'+i+'"><span class="face">'+esc(p.name[0].toUpperCase())+
+   '</span><span class="info"><b>'+esc(p.name)+(p.mine&&p.name!=='You'?' (you)':'')+'</b><small>'+p.ids.length.toLocaleString()+(
+   p.ids.length===1?' game · ':' games · ')+(declaredFull(p)?'Full list':p.complete?'Old list · review':'Partial list')+
+   '</small></span><span>›</span></button>').join('')
  const count=tags.map((t,i)=>[t,!(themeMask&(1<<i))?0:crew.filter(p=>p.ids.some(id=>games.get(id)?.[3]&(1<<i))).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3)
  const bars=count.map(([t,n])=>line('<small>'+esc(t)+'</small>','<small>'+n+' / '+crew.length+'</small>')+'<div class="meter"><i style="width:'+100*n/crew.length+'%"></i></div>').join('')
  const unchecked=uncheckedGames(crew,games)
  const titleCard=line('<h2>Your crew</h2>','<span class="badge">'+(demo?'Sample':room?(info.expires?roomHours+'h room':'Saved group'):'Local')+'</span>')
- const buttons=room?actions(btn('invite','Invite +','primary'),btn('leave',info.host?'Close room':'Leave')):actions(demo?btn('groups','My groups'):btn('add','+ Add player'),btn('new',disk?'New crew':'Start room','soft'))
- const message=demo?'Try this sample or start with your own games.':room?'Anyone with the invite can join.'+(info.expires?' Ends '+new Date(info.expires).toLocaleString()+'.':''):'Only saved on this device.'
+ const buttons=room?actions(btn('invite','Invite +','primary'),btn('leave',info.host?'Close room':'Leave')):actions(demo?btn('groups',
+   'My groups'):btn('add','+ Add player'),btn('new',disk?'New crew':'Start room','soft'))
+ const message=demo?'Try this sample or start with your own games.':room?'Anyone with the invite can join.'+(info.expires?' Ends '+
+   new Date(info.expires).toLocaleString()+'.':''):'Only saved on this device.'
  pollPreview=crewPoll(items,stamp)
  if(demo&&pollPreview)pollPreview='Sample crew · '+pollPreview
- dash.innerHTML='<div class="grid"><section class="card">'+line('<h2 tabindex="-1">Best picks for your group</h2>',btn('random','⚄  Pick one','roll'))+'<p class="sm">'+ready+' ready now · '+shared+' games with all copies reported</p>'+votePanel()+'<div class="tabs">'+tabs.map(x=>btn('tab:'+x,x,x===view?'active':'')).join('')+'</div><div class="tools">'+btn('ballot','Crew poll','soft')+(view==='Ready now'?'':playerFilter)+'</div>'+(items.slice(0,take).map(row).join('')||'<div class="empty">'+(crew.length===1?'Add another player to find matches.':'No matches here yet. Try another filter or add games.')+'</div>')+(items.length>take?btn('more','Show more ↓','more'):'')+(pollPreview?btn('pollText','Preview group poll','more'):'')+'<p class="secondary">'+stamp+' US snapshot · Ready now uses reported Steam copies or free play and checked limits. Player declarations stay in All picks. Open a title to check access.</p></section><aside><section class="card">'+titleCard+'<p class="sm">'+esc(message)+'</p>'+people+buttons+(demo?btn('profile','Set up my library →','more'):local()?btn('swap','Swap game lists','more')+btn('saveGroup','Save crew on this device','more'):'')+'</section><section class="card"><h3>Shared interests</h3><p class="sm">Players with a game in each genre</p><div class="space">'+(bars||'Add more games to see genres.')+'</div>'+btn('browse','Search Games','roll')+(unchecked.length?btn('pending','Check '+unchecked.length+' unverified titles','more'):'')+'</section></aside></div>'
+ dash.innerHTML='<div class="grid"><section class="card">'+line('<h2 tabindex="-1">Best picks for your group</h2>',btn('random',
+   '⚄  Pick one','roll'))+'<p class="sm">'+ready+' ready now · '+shared+' games with all copies reported</p>'+votePanel()+
+   '<div class="tabs">'+tabs.map(x=>btn('tab:'+x,x,x===view?'active':'')).join('')+'</div><div class="tools">'+btn('ballot','Crew poll',
+   'soft')+(view==='Ready now'?'':playerFilter)+'</div>'+(items.slice(0,take).map(row).join('')||'<div class="empty">'+(crew.length===1?
+   'Add another player to find matches.':'No matches here yet. Try another filter or add games.')+'</div>')+(items.length>take?btn('more',
+   'Show more ↓','more'):'')+(pollPreview?btn('pollText','Preview group poll','more'):'')+'<p class="secondary">'+stamp+
+   ' US snapshot · Ready now uses reported Steam copies or free play and checked limits. Player declarations stay in All picks. Open a title to check access.</p></section><aside><section class="card">'+
+   titleCard+'<p class="sm">'+esc(message)+'</p>'+people+buttons+(demo?btn('profile','Set up my library →','more'):local()?btn('swap',
+   'Swap game lists','more')+btn('saveGroup','Save crew on this device','more'):'')+
+   '</section><section class="card"><h3>Shared interests</h3><p class="sm">Players with a game in each genre</p><div class="space">'+(bars||
+   'Add more games to see genres.')+'</div>'+btn('browse','Search Games','roll')+(unchecked.length?btn('pending','Check '+unchecked.length+
+   ' unverified titles','more'):'')+'</section></aside></div>'
  if($('#missingFor'))$('#missingFor').onchange=e=>{
   missingFor=e.target.value===''?'':crew[Number(e.target.value)].name;take=8;draw();$('#missingFor').focus()
  }
  $('#stamp').textContent='Steam snapshot · '+stamp+' · '+rows.length.toLocaleString()+' games · Prices may have changed'
- if(!board&&!assistant&&!answer&&!$('#question').value&&!selectedGenres().length)answer={raw:'',scope:'catalog',selected:[],feed:onlySaved.checked?'library':identity.me.ids.length?'personal':'popular'}
+ if(!board&&!assistant&&!answer&&!$('#question').value&&!selectedGenres().length)answer={raw:'',scope:'catalog',selected:[],feed:
+   onlySaved.checked?'library':identity.me.ids.length?'personal':'popular'}
  if(answer)showAnswer(answer);else $('#reply').hidden=true
 }
 function persist(){
@@ -175,10 +203,15 @@ function localControls(m){
   if(p.ids.includes(m.id)||m.free||m.states[i]==='Friend’s Pass')return ''
   const flag=p.access?.[m.id]||''
   return '<label class="access"><span class="scroll">'+esc(p.name)+'</span><select data-person="'+i+'">'+
-   [['',declaredFull(p)?'Use full list':'Unknown'],['play','Possible shared access'],['buy','Confirm purchase needed']].map(([v,t])=>'<option value="'+v+'" '+(flag===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+   [['',declaredFull(p)?'Use full list':'Unknown'],['play','Possible shared access'],['buy','Confirm purchase needed']].map(([v,t])=>
+     '<option value="'+v+'" '+(flag===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
  }).join('')
- const controls=check?'<details><summary>Confirm access for this game</summary><p class="sm">Ask each player first. These answers stay in this local crew and never change the shared files.</p>'+check+actions(btn('confirmAccess:'+m.id,'Update total'))+'</details>':''
- return controls+(crew.some(p=>p.ids.includes(m.id))?'<details><summary>Pass this device to vote</summary><p class="sm">Choose your nickname. Each person gets one vote.</p>'+crew.map((p,i)=>entry('cast:'+i+':'+m.id,p.name,p.vote===m.id?'Remove my vote':p.vote?'Switch my vote':'Vote')).join('')+'</details>':'')
+ const controls=check?
+   '<details><summary>Confirm access for this game</summary><p class="sm">Ask each player first. These answers stay in this local crew and never change the shared files.</p>'+
+   check+actions(btn('confirmAccess:'+m.id,'Update total'))+'</details>':''
+ return controls+(crew.some(p=>p.ids.includes(m.id))?
+   '<details><summary>Pass this device to vote</summary><p class="sm">Choose your nickname. Each person gets one vote.</p>'+crew.map((p,i)=>
+   entry('cast:'+i+':'+m.id,p.name,p.vote===m.id?'Remove my vote':p.vote?'Switch my vote':'Vote')).join('')+'</details>':'')
 }
 function voteLabel(player,id){
  const {ranking,veto}=ballot(player)
@@ -218,24 +251,29 @@ function reviewText(id){
 }
 function reviewDetails(id){
  const r=reviewFor(id)
- if(!r||r.source==='FronkonGames')return '<p class="sm">'+esc(reviewText(id))+' · <a href="https://store.steampowered.com/app/'+id+'/#app_reviews_hash" target="_blank" rel="noreferrer">Steam reviews ↗</a></p>'
+ if(!r||r.source==='FronkonGames')return '<p class="sm">'+esc(reviewText(id))+' · <a href="https://store.steampowered.com/app/'+id+
+   '/#app_reviews_hash" target="_blank" rel="noreferrer">Steam reviews ↗</a></p>'
  return '<p class="sm"><a href="'+r.url+'" target="_blank" rel="noreferrer">'+reviewText(id)+' ↗</a><br>Steam purchases · All languages · Retrieved '+r.at.slice(11,19)+' UTC</p>'
 }
 function reviewSort(a){
  const total=a.result.picks.length,eligible=a.result.sortPool?.eligible||0
  const rating='Best Reviewed ('+eligible.toLocaleString()+' of '+total.toLocaleString()+' rankable)'
  if(a.scope!=='crew'||a.result.ranked||a.result.similar||a.result.visual){
-  const options=[['match','Best match'],['popular','Popularity'],['name','Title A–Z'],['best',rating],['paid','Lowest Paid Price'],['price','Lowest price including free'],['standard','Original order']]
+  const options=[['match','Best match'],['popular','Popularity'],['name','Title A–Z'],['best',rating],['paid','Lowest Paid Price'],
+    ['price','Lowest price including free'],['standard','Original order']]
   if(a.feed==='popular')options.shift()
   if(a.result.visual){
    options[0][1]='Best Visual Match'
    options.pop()
   }
-  const sort='<label>Sort <select class="reviewSort">'+options.map(([v,t])=>'<option value="'+v+'" '+(v==='best'&&!eligible?'disabled ':'')+((a.sort||a.defaultSort||'match')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
+  const sort='<label>Sort <select class="reviewSort">'+options.map(([v,t])=>'<option value="'+v+'" '+(v==='best'&&!eligible?'disabled ':
+    '')+((a.sort||a.defaultSort||'match')===v?'selected':'')+'>'+t+'</option>').join('')+'</select></label>'
   return line(a.result.showUnknown?'<h2>Close matches · Unknown</h2>':'<h2>Best picks</h2>',actions(sort,a.result.showUnknown?'':btn('pickSolo','⚄ Pick one','roll')))+
    '<small>App types may include demos or add-ons. '+(a.sort==='paid'?'US snapshot · paid first, then free, then unknown prices.':'')+'</small>'
  }
- return '<label>Sort results<select class="reviewSort"><option value="best" '+(!eligible?'disabled':'')+'>'+rating+'</option><option value="standard" '+(a.sort!=='best'||!eligible?'selected':'')+'>Original order</option></select></label><small>Best Reviewed ranks cached Steam scores with '+reviewMinimum+'+ reviews first.</small>'
+ return '<label>Sort results<select class="reviewSort"><option value="best" '+(!eligible?'disabled':'')+'>'+rating+
+   '</option><option value="standard" '+(a.sort!=='best'||!eligible?'selected':'')+
+   '>Original order</option></select></label><small>Best Reviewed ranks cached Steam scores with '+reviewMinimum+'+ reviews first.</small>'
 }
 function game(id){
  const g=games.get(id);if(!g)return
@@ -247,7 +285,18 @@ function game(id){
   m.unknown?'Copies unknown. Total unavailable. Check the offer or review own copies with '+crew.filter((_,i)=>m.uncertain[i]).map(p=>esc(p.name)).join(', ')+'.':''
  ].filter(Boolean).join(' ')||'No additional purchases needed.'
  const desc=m.mode?m.confidence+' limit · '+m.mode[2]+' · '+m.mode[0]+'–'+m.mode[1]+' players':'Player limit unknown. Online support unverified. Check the Steam listing.'
- modal(m.name,'<div class="cluster space">'+art(m)+'<div>'+badge(m)+'<p>'+desc+'</p><small>'+esc(labels(m).slice(0,4).join(' · '))+'</small></div></div>'+reviewDetails(id)+line('<b>Group cost</b>','<span class="num">'+summary+'</span>')+(m.mode?'<p class="sm"><a target="_blank" rel="noreferrer" href="'+(sources[id]||'https://store.steampowered.com/app/'+id+'/')+'">Check mode details ↗</a></p>':'')+'<p>'+(m.copyCount===null?'':'Additional copies needed · '+m.copyCount+'<br>')+msg+'</p>'+(m.unknown?'<p class="sm">Edit the player’s list → Review selected games only. Confirm an independent copy or mark shared access. In a room, each player edits their own entry.</p>':'')+'<p class="sm">'+(m.price===0?(m.free?'Free to play':'Check store offer'):m.price===null?'Price unavailable':money(m.price)+' per copy')+' · '+stamp+' US snapshot. Check private titles and shared access first. Room and file sources are player reports.</p>'+crew.map((p,i)=>line('<span class="scroll">'+esc(p.name)+voteLabel(p,id)+'</span>','<b class="'+(['Steam reported','Sample owner','Own copy declared','Free to play','Friend’s Pass'].includes(m.states[i])?'yes':'warn')+'">'+m.states[i]+'</b>')).join('')+voteControls(id)+localControls(m)+actions('<a class="primary" href="https://store.steampowered.com/app/'+id+'/" target="_blank" rel="noreferrer">View on Steam ↗</a>')+btn('profile','Edit my games','more'))
+ modal(m.name,'<div class="cluster space">'+art(m)+'<div>'+badge(m)+'<p>'+desc+'</p><small>'+esc(labels(m).slice(0,4).join(' · '))+
+   '</small></div></div>'+reviewDetails(id)+line('<b>Group cost</b>','<span class="num">'+summary+'</span>')+(m.mode?
+   '<p class="sm"><a target="_blank" rel="noreferrer" href="'+(sources[id]||'https://store.steampowered.com/app/'+id+'/')+
+   '">Check mode details ↗</a></p>':'')+'<p>'+(m.copyCount===null?'':'Additional copies needed · '+m.copyCount+'<br>')+msg+'</p>'+(
+   m.unknown?
+   '<p class="sm">Edit the player’s list → Review selected games only. Confirm an independent copy or mark shared access. In a room, each player edits their own entry.</p>':
+   '')+'<p class="sm">'+(m.price===0?(m.free?'Free to play':'Check store offer'):m.price===null?'Price unavailable':money(m.price)+
+   ' per copy')+' · '+stamp+' US snapshot. Check private titles and shared access first. Room and file sources are player reports.</p>'+
+   crew.map((p,i)=>line('<span class="scroll">'+esc(p.name)+voteLabel(p,id)+'</span>','<b class="'+(['Steam reported','Sample owner',
+   'Own copy declared','Free to play','Friend’s Pass'].includes(m.states[i])?'yes':'warn')+'">'+m.states[i]+'</b>')).join('')+voteControls(
+   id)+localControls(m)+actions('<a class="primary" href="https://store.steampowered.com/app/'+id+
+   '/" target="_blank" rel="noreferrer">View on Steam ↗</a>')+btn('profile','Edit my games','more'))
 }
 let caps={steam:false,gemini:false},aiOn=false,turn=0,statusVersion=0
 const crewPrompts=['What do we all own?','Scary co-op under $15','What can we play for free?']
@@ -302,7 +351,10 @@ function switchView(next){
   $(opening?'#crewQuestion':'#question').focus()
  }
 }
-const localLabels={model:'Gemini model not found',request:'Gemini rejected the request',waiting:'Checking Gemini',rate:'Minute limit reached',personal:'Your daily Ask limit was reached',quota:'Shared limit or provider cooldown',auth:'Gemini authorization failed',unavailable:'Gemini unavailable',private:'Kept local for privacy',unclear:'Gemini could not classify this',local:'Gemini is off for this session'}
+const localLabels={model:'Gemini model not found',request:'Gemini rejected the request',waiting:'Checking Gemini',rate:
+  'Minute limit reached',personal:'Your daily Ask limit was reached',quota:'Shared limit or provider cooldown',auth:
+  'Gemini authorization failed',unavailable:'Gemini unavailable',private:'Kept local for privacy',unclear:'Gemini could not classify this',
+  local:'Gemini is off for this session'}
 async function loadStatus(){
  const token=identity.token,version=++statusVersion
  aiOn=false;caps={steam:false,gemini:false}
@@ -385,11 +437,17 @@ async function genrePicker(){
    labelKeys(w).some(k=>normalize(t.words).includes(k)||labelKeys(t.label).includes(k))))
    .sort((a,b)=>a.label.localeCompare(b.label,'en')||b.count-a.count)
   const shown=found.slice(0,limit)
-  $('#tagStats').textContent=shown.length+' shown · '+found.length+' matching of '+terms.size+' labels · '+index.assignments.toLocaleString()+' base assignments across '+index.covered.toLocaleString()+' games. '+index.supplemental+' games have supplemental labels. Additional dataset tags show recorded labels only. Missing labels and content ratings are unknown. − on partial supplemental lists cannot confirm absence.'+warning
+  $('#tagStats').textContent=shown.length+' shown · '+found.length+' matching of '+terms.size+' labels · '+
+    index.assignments.toLocaleString()+' base assignments across '+index.covered.toLocaleString()+' games. '+index.supplemental+
+    ' games have supplemental labels. Additional dataset tags show recorded labels only. Missing labels and content ratings are unknown. − on partial supplemental lists cannot confirm absence.'+
+    warning
   more.hidden=found.length<=limit
   list.innerHTML='<legend>Catalog labels</legend>'+shown.map(t=>{
    const choice=applied.get(t.key),name=esc(t.display),type=esc(t.type)
-   return '<div><label><input type="checkbox" data-key="'+t.key+'" aria-label="'+name+(t.ids?' · '+type:'')+'" '+(choice&&!choice.negative?'checked':'')+'><span>'+name+'<small>'+type+' · '+t.count.toLocaleString()+'</small></span></label><button type="button" class="chip" data-key="'+t.key+'" aria-pressed="'+!!choice?.negative+'" aria-label="Exclude '+name+' · '+type+'">'+(choice?.negative?'Undo':'−')+'</button></div>'
+   return '<div><label><input type="checkbox" data-key="'+t.key+'" aria-label="'+name+(t.ids?' · '+type:'')+'" '+(choice&&
+     !choice.negative?'checked':'')+'><span>'+name+'<small>'+type+' · '+t.count.toLocaleString()+
+     '</small></span></label><button type="button" class="chip" data-key="'+t.key+'" aria-pressed="'+!!choice?.negative+
+     '" aria-label="Exclude '+name+' · '+type+'">'+(choice?.negative?'Undo':'−')+'</button></div>'
   }).join('')
  }
  function update(key,active,negative=false){
@@ -425,8 +483,6 @@ async function genrePicker(){
  }
  render()
 }
-// Solo display only. Steam developer notices by AppID, reviewed 2026-12-20.
-const contentNotes=new Map(metadata.contentNotes)
 async function unpackFile(file){
  const r=await fetch(file)
  if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error('Missing '+file)
@@ -473,7 +529,9 @@ const compactHyphens=s=>s.toLowerCase().replace(/(\p{L})[-‐‑](?=\p{L})/gu,'$
 function exclusions(raw){
  const without=[]
  if(!/\bwithout\b/i.test(raw))return {query:raw,without}
- const query=raw.replace(/\bwithout\s+(?!paying\b|buying\b|spending\b)(.+?)(?=[,;?!]|\s+(?:without|under|below|up to|at most|less than|for|with|but|no|avoid|excluding|budget|within|cheaper than|\d+[ -]players?)\b|\s*\$|$)/gi,(_,phrase)=>{
+ const query=raw.replace(
+   /\bwithout\s+(?!paying\b|buying\b|spending\b)(.+?)(?=[,;?!]|\s+(?:without|under|below|up to|at most|less than|for|with|but|no|avoid|excluding|budget|within|cheaper than|\d+[ -]players?)\b|\s*\$|$)/gi,
+   (_,phrase)=>{
   const terms=compactHyphens(phrase).replace(/^cheap\s+/,'').match(/[\p{L}\d]+/gu)||[]
   for(const word of terms){
    if(/^(a|an|the|any|too|much|lots|of|and|or|anyone|please|being)$/.test(word))continue
@@ -511,7 +569,9 @@ function filterDiscovery(a,result){
 function pilotPicks(a,options){
  const q=a.constraints.query.toLowerCase(),f=parseLocal(q)
  const limits=[]
- let rest=q.replace(/\b(?:under|less than|below|up to|at most|budget(?: of)?|no more than|within|cheaper than)\s*\$?\s*\d+(?:\.\d{1,2})?|\$\s*\d+(?:\.\d{1,2})?|\b(?:for \d+(?: (?:players?|people))?|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]players?|multiplayer|free to play)\b/g,term=>{
+ let rest=q.replace(
+   /\b(?:under|less than|below|up to|at most|budget(?: of)?|no more than|within|cheaper than)\s*\$?\s*\d+(?:\.\d{1,2})?|\$\s*\d+(?:\.\d{1,2})?|\b(?:for \d+(?: (?:players?|people))?|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]players?|multiplayer|free to play)\b/g,
+   term=>{
   limits.push(term)
   return ' '
  })
@@ -527,7 +587,8 @@ async function localHybrid(a){
  const {query,without}=a.constraints,f=parseLocal(query)
  if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||!safePrompt(query)||f.bad||f.missing||f.owned||
     correction(query,{games,tags,index:catalogIndex,discovery})!==query||similarityTarget(query)||visualRequest(query)||usesLocalTags(catalogIndex,query)||
-    /^(?:\d+|title |appid |["“])|[%+€£¥]|\b(?:crew|our|owned|library|total|reviews?|positive|steam deck|cross[ -]?play|voice chat|on sale|live price|current price|early access|eur|gbp|cad|aud|jpy)\b/i.test(query))return
+    /^(?:\d+|title |appid |["“])|[%+€£¥]|\b(?:crew|our|owned|library|total|reviews?|positive|steam deck|cross[ -]?play|voice chat|on sale|live price|current price|early access|eur|gbp|cad|aud|jpy)\b/i.test(
+      query))return
  const {terms,players}=semanticInput(query,f)
  if(!terms)return
  try{
@@ -537,7 +598,8 @@ async function localHybrid(a){
     players})})
   if(!response.ok)throw Error()
   const {size,ids,lexical,vector}=await response.json()
-  if(![10000,50000].includes(size)||typeof lexical!=='boolean'||typeof vector!=='boolean'||!Array.isArray(ids)||ids.length>200||new Set(ids).size!==ids.length||ids.some(id=>!games.has(id)))throw Error()
+  if(![10000,50000].includes(size)||typeof lexical!=='boolean'||typeof vector!=='boolean'||!Array.isArray(ids)||ids.length>200||new Set(
+    ids).size!==ids.length||ids.some(id=>!games.has(id)))throw Error()
   a.pilotSize=size
   a.ids=ids
   a.mode=lexical&&vector?'hybrid':vector?'vector':'lexical'
@@ -546,7 +608,9 @@ async function localHybrid(a){
 const pageSize=10
 function showAnswer(a,reuse=false){
  if(!reuse){
-  const options={descriptions,discovery,includeAdult:includeAdult.checked,rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
+  const options={descriptions,discovery,includeAdult:includeAdult.checked,rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,
+    games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
+  if(a.scope==='catalog'&&onlySaved.checked)options.saved=new Set(identity.me.ids)
   let result=a.feed?feedResult(a.feed):discover(a.constraints?.query??a.raw,options,discovery,a.intent)
   a.defaultSort=a.feed==='popular'?'popular':'match'
   if(result.unknown?.length){result.picks=result.unknown;result.showUnknown=true}
@@ -560,7 +624,7 @@ function showAnswer(a,reuse=false){
    filterDiscovery(a,result)
    if(a.ids&&!direct){
     const positions=new Map(a.ids.map((id,i)=>[id,i]))
-    const saved=a.scope==='catalog'&&onlySaved.checked?new Set(identity.me.ids):null
+    const saved=options.saved
     const matches=result.picks.some(m=>positions.has(m.id)&&(!saved||saved.has(m.id)))
     const rank=matches&&!a.order&&(!a.sort||a.sort==='match')
     if(rank)result.picks.sort((x,y)=>(positions.get(x.id)??Infinity)-(positions.get(y.id)??Infinity))
@@ -624,21 +688,34 @@ function showAnswer(a,reuse=false){
   const detail=descriptions[m.id]?'<small class="synopsis">'+esc(descriptions[m.id])+'</small>':''
   const chips=themes.length?'<small class="gameTags">'+themes.slice(0,5).map(t=>'<span>'+esc(t)+'</span>').join('')+'</small>':''
   const evidence=m.reason?m.reason:m.sharedMask&&themes.length?'Shared catalog tags · '+themes.slice(0,3).join(' · '):themes.length?'Catalog tags · '+themes.slice(0,3).join(' · '):''
-  const notice=a.scope==='catalog'&&$('#contentNotes').checked?'<small class="contentNote">'+esc(contentNotes.has(m.id)?'Steam developer notice · '+contentNotes.get(m.id):'Mature content · Unknown')+'</small>':''
+  const notice=a.scope==='catalog'&&$('#contentNotes').checked?'<small class="contentNote">'+esc(contentNotes.has(m.id)?
+    'Steam developer notice · '+contentNotes.get(m.id):'Mature content · Unknown')+'</small>':''
   const note=a.scope==='crew'||detail?'':catalogIndex?.notes.get(m.id)
   const visual=(note?'<small>'+esc(note)+'</small>':'')+(m.visual?'<small class="visualPoints">'+esc(m.visual.label)+'</small><small>'+esc(m.visual.reason)+'</small>':'')
-  const who=m.visual?'Visual fit · '+m.visual.points+' of '+m.visual.possible+' style points · '+modeNote(m):m.catalog?(evidence||'Catalog'):m.passPair?'One copy + Friend’s Pass':m.unknown?'Copies unknown · Review access':m.needed.length?'Missing: '+m.needed.join(', '):m.states.includes('Friend’s Pass')?'One guest uses Friend’s Pass':m.owned===crew.length?'All report a copy':m.free?'Free to play':'Everyone has access'
-  return '<article class="gameResult"><button class="mini pick" data-act="'+(a.scope==='solo'?'soloGame:':'game:')+m.id+'">'+art(m)+'<span class="info"><b>'+esc(m.name)+'</b>'+(m.unverified?'<small class="uncertain">Unknown · '+esc(m.unverified)+'</small>':'')+'<small>'+esc(who+(m.catalog?'':' · '+modeNote(m)))+'</small>'+detail+chips+visual+notice+'<small>'+esc(reviewText(m.id))+'</small></span><span class="price">'+money(m.cost)+'<small>'+(m.catalog?'per copy':'group estimate · '+stamp)+'</small></span></button><a class="reviewLink" target="_blank" rel="noreferrer" href="https://store.steampowered.com/app/'+m.id+'/#app_reviews_hash">Steam reviews ↗</a></article>'
+  const who=m.visual?'Visual fit · '+m.visual.points+' of '+m.visual.possible+' style points · '+modeNote(m):m.catalog?(evidence||
+    'Catalog'):m.passPair?'One copy + Friend’s Pass':m.unknown?'Copies unknown · Review access':m.needed.length?'Missing: '+m.needed.join(
+    ', '):m.states.includes('Friend’s Pass')?'One guest uses Friend’s Pass':m.owned===crew.length?'All report a copy':m.free?'Free to play':
+    'Everyone has access'
+  return '<article class="gameResult"><button class="mini pick" data-act="'+(a.scope==='solo'?'soloGame:':'game:')+m.id+'">'+art(m)+
+    '<span class="info"><b>'+esc(m.name)+'</b>'+(m.unverified?'<small class="uncertain">Unknown · '+esc(m.unverified)+'</small>':'')+
+    '<small>'+esc(who+(m.catalog?'':' · '+modeNote(m)))+'</small>'+detail+chips+visual+notice+'<small>'+esc(reviewText(m.id))+
+    '</small></span><span class="price">'+money(m.cost)+'<small>'+(m.catalog?'per copy':'group estimate · '+stamp)+
+    '</small></span></button><a class="reviewLink" target="_blank" rel="noreferrer" href="https://store.steampowered.com/app/'+m.id+
+    '/#app_reviews_hash">Steam reviews ↗</a></article>'
  }).join('')
  if(a.result.suggestion)text+=actions(btn('correctQuery','Did you mean “'+esc(a.result.suggestion)+'”?','soft'))
  if(a.result.references)text+=actions(...a.result.references.map(({name,id,unclassified},i)=>
   btn('reference:'+i,esc(name)+' · AppID '+id+(unclassified?' · Visuals unknown':''),'soft')))
  if(a.result.choices)text+=actions(...a.result.choices.map(({players},i)=>btn('askSize:'+i,players+' players','chip')))
- if(a.result.estimates?.length)text+='<p>US snapshot · '+esc(stamp)+' · estimates only. A strict group budget needs a confirmed total. '+a.result.estimates.map(m=>esc(m.name)+' · '+m.copyCount+' × '+money(m.price)+' = '+money(m.cost)).join(' / ')+'</p>'
+ if(a.result.estimates?.length)text+='<p>US snapshot · '+esc(stamp)+' · estimates only. A strict group budget needs a confirmed total. '+
+   a.result.estimates.map(m=>esc(m.name)+' · '+m.copyCount+' × '+money(m.price)+' = '+money(m.cost)).join(' / ')+'</p>'
  const count=(a.result.showUnknown?'0 verified · Unknown · ':'')+picks.length.toLocaleString()+' '+(a.result.showUnknown?'alternatives':picks.length===1?'match':'matches')
  const progress=a.result.references?'Choose a reference game':count+(pages>1?' · Page '+(a.page+1)+' of '+pages:'')+(a.order?' · Shuffled':'')
  const nav=(page,label)=>'<button class="soft" data-act="resultPage:'+page+'" '+(page===a.page?'disabled':'')+'>'+label+'</button>'
- const paging=pages>1?'<nav class="actions" aria-label="Search pages">'+nav(0,'First')+nav(Math.max(0,a.page-1),'Previous')+nav(Math.min(pages-1,a.page+1),'Next')+nav(pages-1,'Last')+'</nav><form id="jumpResults" class="actions"><label>Page <input type="number" style="width:7em" min="1" max="'+pages+'" value="'+(a.page+1)+'" required></label><button class="soft" type="submit">Go</button></form>':''
+ const paging=pages>1?'<nav class="actions" aria-label="Search pages">'+nav(0,'First')+nav(Math.max(0,a.page-1),'Previous')+nav(Math.min(
+   pages-1,a.page+1),'Next')+nav(pages-1,'Last')+
+   '</nav><form id="jumpResults" class="actions"><label>Page <input type="number" style="width:7em" min="1" max="'+pages+'" value="'+(
+   a.page+1)+'" required></label><button class="soft" type="submit">Go</button></form>':''
  const pool=onlySaved.checked&&a.scope==='catalog'?a.result.sortPool:a.result.reviewPool||a.result.sortPool
  let coverage=''
  if(pool){
@@ -657,13 +734,20 @@ function showAnswer(a,reuse=false){
   coverage='<p class="sm">Editorial style match against '+target+'. Points count shared visual cues. Open a game for sources or compare another title.</p>'+coverage
  }
  const tools=line('<strong id="resultCount" tabindex="-1">'+progress+'</strong>',picks.length>1&&!a.order&&a.reason!=='waiting'?btn('mixResults','Shuffle'):'')
- const source=a.result.source||(a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search')
- reply.innerHTML=line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog','Crew + catalog'):summary):'')+'</p>'+(picks.length?reviewSort(a):'')+coverage+tools+text+paging+(picks.length?'<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
+ const source=a.result.source||(a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?
+   'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search')
+ const refining=a.refinement?'<p>Refining “'+esc(a.refinement.previous)+'” '+btn('fresh','Start fresh')+'</p>':''
+ reply.innerHTML=refining+line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:
+   'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':
+   ' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog',
+   'Crew + catalog'):summary):'')+'</p>'+(picks.length?reviewSort(a):'')+coverage+tools+text+paging+(picks.length?
+   '<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
  if(a.scope==='solo'){
   const controls=a.result.needsCrew?actions(btn('profile','Add my games','primary'),btn('browse','Browse catalog')):''
   reply.insertAdjacentHTML('beforeend',controls)
  }
- if(a.result.content&&a.scope!=='crew')reply.insertAdjacentHTML('beforeend','<p><a href="https://store.steampowered.com/account/preferences/" target="_blank" rel="noreferrer">Steam store preferences ↗</a></p>')
+ if(a.result.content&&a.scope!=='crew')reply.insertAdjacentHTML('beforeend',
+   '<p><a href="https://store.steampowered.com/account/preferences/" target="_blank" rel="noreferrer">Steam store preferences ↗</a></p>')
  if(a.result.story){
   const plan=a.result.story
   reply.insertAdjacentHTML('beforeend',actions(
@@ -717,7 +801,9 @@ async function ask(raw,localOnly=false){
   answer=state;showAnswer(state);revealAnswer();return
  }
  if(!localOnly&&answer?.scope===state.scope&&answer.result?.understood&&answer.raw&&raw!==answer.raw){
-  state.raw=raw=refine(answer.raw,raw)
+  const combined=refine(answer.raw,raw)
+  if(combined!==raw)state.refinement={previous:answer.raw,input:raw}
+  state.raw=raw=combined
   $(assistant?'#crewQuestion':'#question').value=raw
  }
  const hint=$(assistant?'#crewHint':'#searchHint')
@@ -755,7 +841,8 @@ async function ask(raw,localOnly=false){
   }
   return
  }
- const optIn=assistant&&!usesLocalTags(catalogIndex,raw)&&correction(raw,{games,tags,index:catalogIndex,discovery})===raw&&!localOnly&&!visualRequest(raw)&&!similarityTarget(raw)&&aiOn&&caps.gemini&&!disk&&!state.selected.length&&!raw.includes("+")
+ const optIn=assistant&&!usesLocalTags(catalogIndex,raw)&&correction(raw,{games,tags,index:catalogIndex,discovery})===raw&&!localOnly&&
+   !visualRequest(raw)&&!similarityTarget(raw)&&aiOn&&caps.gemini&&!disk&&!state.selected.length&&!raw.includes("+")
  if(optIn&&(!safePrompt(raw)||crew.some(p=>p.name.length>1&&raw.toLowerCase().split(/[^a-z0-9]+/).includes(p.name.toLowerCase()))))state.reason='private'
  if(optIn&&!state.reason&&!parseLocal(raw).bad){
   state.reason='waiting'
@@ -837,7 +924,10 @@ function swapLists(){
  }
 }
 function listPreview(p,title,note,button){
- modal(title,'<h3 class="scroll">'+esc(p.name)+'</h3><p>'+p.ids.length.toLocaleString()+' games · '+(declaredFull(p)?'Full':p.complete?'Unconfirmed':'Partial')+' list</p><p class="sm">'+esc(note)+'</p><label>Search this list<input id="lookup" placeholder="Title or AppID"></label><div id="choices"></div><div id="pager"></div>'+actions(btn('swap','Back'),button))
+ modal(title,'<h3 class="scroll">'+esc(p.name)+'</h3><p>'+p.ids.length.toLocaleString()+' games · '+(declaredFull(p)?'Full':p.complete?
+   'Unconfirmed':'Partial')+' list</p><p class="sm">'+esc(note)+
+   '</p><label>Search this list<input id="lookup" placeholder="Title or AppID"></label><div id="choices"></div><div id="pager"></div>'+
+   actions(btn('swap','Back'),button))
  const show=page=>{
   const result=libraryPage(p.ids,games,$('#lookup').value,page)
   $('#choices').innerHTML=result.rows.map(([id,name])=>line('<span class="scroll">'+esc(name)+'</span>','<small>'+id+'</small>')).join('')||'No matches'
@@ -874,7 +964,8 @@ function copyChoice(id,name){
 function reviewLibrary(ids,editable,page=0){
  const {rows:found,index,pages,total}=libraryPage(ids,games,$('#lookup').value,page)
  const label=editable?'✓ Remove':'View'
- $('#choices').innerHTML=found.map(([id,name])=>games.has(id)||editable?entry((editable?'toggle:':'game:')+id,name,label)+(editable?copyChoice(id,name):''):line('<span>App '+id+'</span>','<small>Outside catalog</small>')).join('')||'<p>No games found.</p>'
+ $('#choices').innerHTML=found.map(([id,name])=>games.has(id)||editable?entry((editable?'toggle:':'game:')+id,name,label)+(editable?
+   copyChoice(id,name):''):line('<span>App '+id+'</span>','<small>Outside catalog</small>')).join('')||'<p>No games found.</p>'
  pager({index,total,pages})
  $('#choices').scrollTop=0
 }
@@ -894,11 +985,13 @@ function libraryMethods(self){
   '<div id="installedHelp" hidden><p class="sm">In Steam, open Settings → Storage to find each library. In File Explorer open its steamapps folder, for example C:&#92;Program Files (x86)&#92;Steam&#92;steamapps or D:&#92;SteamLibrary&#92;steamapps.</p>'+
   '<p class="sm">Select one or more appmanifest_*.acf files. Repeat for other drives. Only filenames are read here. Local manifests may include borrowed games and cannot prove ownership or a complete library. Review before saving.</p>'+
   btn('import','Choose manifest files')+'<input hidden id="files" type="file" multiple accept=".acf"></div>'+
-  (self?'<div id="steamHelp" hidden><p class="sm">Open your own Steam Community profile in a browser. Copy the address bar URL and paste it below, or enter your 17-digit SteamID. Never enter a password.</p>'+
+  (self?
+    '<div id="steamHelp" hidden><p class="sm">Open your own Steam Community profile in a browser. Copy the address bar URL and paste it below, or enter your 17-digit SteamID. Never enter a password.</p>'+
   '<label>Profile URL or SteamID<input id="steam" autocomplete="off" placeholder="https://steamcommunity.com/id/…"></label>'+
   '<label class="check"><input id="mine" type="checkbox"> This is my profile. Send it through this server to Steam to fetch my visible games and playtime. Playtime is saved only on this device when saving My library.</label>'+
   '<label class="check"><input id="merge" type="checkbox"> Keep my current picks too</label>'+
-  '<p class="sm">Fetch replaces your draft unless you keep your picks. Visible IDs cannot establish profile privacy or full coverage. Review the partial list before saving.</p>'+btn('sync','Fetch my games','primary')+'</div>':'')+
+  '<p class="sm">Fetch replaces your draft unless you keep your picks. Visible IDs cannot establish profile privacy or full coverage. Review the partial list before saving.</p>'+
+    btn('sync','Fetch my games','primary')+'</div>':'')+
   '<p class="sm" id="importNote" role="status" tabindex="-1"></p>'
 }
 function importNote(text,focus=false){
@@ -915,7 +1008,8 @@ function configureMethods(){
  const labels={manual:'Pick Manually',installed:'Installed Games',steam:'Steam Profile'}
  const methods=enabled?['steam','manual','installed']:['manual','installed',...(self?['steam']:[])]
  group.innerHTML=methods.map(id=>'<button class="soft" aria-controls="'+id+'Help" data-method="'+id+'" '+(id==='steam'&&!enabled?'disabled':'')+'>'+labels[id]+'</button>').join('')
- $('#steamAvailability').textContent=self&&!enabled?(disk?'Steam Profile needs the local server.':'Steam Profile is unavailable. This server has not confirmed Steam access. Keyless mode supports manual picks and installed games.'):''
+ $('#steamAvailability').textContent=self&&!enabled?(disk?'Steam Profile needs the local server.':
+   'Steam Profile is unavailable. This server has not confirmed Steam access. Keyless mode supports manual picks and installed games.'):''
  function choose(method){
   for(const b of group.querySelectorAll('button')){
    const active=b.dataset.method===method
@@ -942,16 +1036,24 @@ function edit(index,mode='edit',code='',profile=identity.me){
  const self=index<0?mode!=='edit':!!current.mine
  const main=mode==='join'?'Join room':mode==='new'?'Start a crew':mode==='profile'?'My library':index<0?'Add player':'Edit player'
  const submit=mode==='new'?'Start crew':mode==='join'?'Share & join':'Save'
- const roomNote='Starting or joining a server room, or saving your room entry, shares your nickname, selected game IDs, sources, copy declarations and full or partial status with everyone who joins. Votes are visible in the room.'
+ const roomNote=
+   'Starting or joining a server room, or saving your room entry, shares your nickname, selected game IDs, sources, copy declarations and full or partial status with everyone who joins. Votes are visible in the room.'
  modal(main,(mode==='new'?'<label>Room name<input maxlength="'+maxRoomName+'" id="roomName" value="Friday crew"></label>':'')+
   '<label>Nickname<input id="nick" maxlength="'+maxNickname+'" autocomplete="off" placeholder="Your name" value="'+esc(current.name||'')+'"></label>'+
   libraryMethods(self)+line('<label for="lookup">Choose games</label>','<small id="total"></small>')+
   '<input id="lookup" placeholder="Search Steam games or AppID"><label class="check"><input id="selectedOnly" type="checkbox"> Review selected games only</label><p class="sm">Review to declare your own copy or Steam Families access. Picks and installations alone leave ownership unknown. Shared games may lack simultaneous seats.</p><div id="choices"></div><div id="pager"></div>'+
   btn('clear','Clear selection','roll')+
-  '<label class="check"><input id="full" type="checkbox" '+(current.complete?'checked':'')+'> This is a complete list. Mark absent paid games as missing.</label><p class="sm">Leave unchecked for a partial list. Older full lists need a fresh confirmation. Uncheck and recheck to confirm. Steam Families access can be shared, and simultaneous play may need another copy.</p>'+
-  (mode==='new'&&!disk?'<label>Room type<select id="kind"><option value="temporary">'+roomHours+'-hour invite</option><option value="permanent">Saved group (account required)</option><option value="local">On this device only</option></select></label>':'')+
-  (mode==='profile'&&!disk?'<label class="check"><input type="checkbox" id="account" '+(identity.account?'checked disabled':'')+'> Save account on this server with a recovery code</label><p class="sm">Save updates this browser and your active local crew. If the sample crew is showing, you replace it. An account also saves your nickname, game IDs, sources, copy declarations, list status and saved group links on the server. Saving here does not update room entries.</p>':'')+
-  (!disk&&(mode==='profile'||online||mode==='new')?'<p class="sm">'+roomNote+' Temporary rooms last '+roomHours+' hours. Saved groups keep your entry until you leave or the host closes them.</p>':'<p class="sm">Saved in this browser. No room entry is shared.</p>')+
+  '<label class="check"><input id="full" type="checkbox" '+(current.complete?'checked':'')+
+    '> This is a complete list. Mark absent paid games as missing.</label><p class="sm">Leave unchecked for a partial list. Older full lists need a fresh confirmation. Uncheck and recheck to confirm. Steam Families access can be shared, and simultaneous play may need another copy.</p>'+
+  (mode==='new'&&!disk?'<label>Room type<select id="kind"><option value="temporary">'+roomHours+
+    '-hour invite</option><option value="permanent">Saved group (account required)</option><option value="local">On this device only</option></select></label>':
+    '')+
+  (mode==='profile'&&!disk?'<label class="check"><input type="checkbox" id="account" '+(identity.account?'checked disabled':'')+
+    '> Save account on this server with a recovery code</label><p class="sm">Save updates this browser and your active local crew. If the sample crew is showing, you replace it. An account also saves your nickname, game IDs, sources, copy declarations, list status and saved group links on the server. Saving here does not update room entries.</p>':
+    '')+
+  (!disk&&(mode==='profile'||online||mode==='new')?'<p class="sm">'+roomNote+' Temporary rooms last '+roomHours+
+    ' hours. Saved groups keep your entry until you leave or the host closes them.</p>':
+    '<p class="sm">Saved in this browser. No room entry is shared.</p>')+
   actions(btn('apply',submit,'primary'),index>=0&&!current.mine?btn('remove','Remove player','danger'):'')+
   (mode==='profile'?actions(!disk&&!identity.account?btn('restore','Restore account','roll'):'',identity.account?btn('manage','Recovery & account','roll'):'',btn('new','New crew','roll')):''))
  configureMethods()
@@ -1057,17 +1159,26 @@ async function apply(){
  box.close();persist()
 }
 function manage(){
- modal('Your account','<p>This code gives full access to your profile and rooms. Keep it private in a password manager.</p><label>Recovery code<input type="password" readonly id="secret" autocomplete="off"></label>'+actions(btn('reveal','Show / hide'),btn('copy','Copy code'))+'<p>Leave or close rooms before deleting your profile. Room entries are stored separately.</p>'+actions(btn('delete','Delete account','danger'),btn('signout','Sign out')))
+ modal('Your account',
+   '<p>This code gives full access to your profile and rooms. Keep it private in a password manager.</p><label>Recovery code<input type="password" readonly id="secret" autocomplete="off"></label>'+
+   actions(btn('reveal','Show / hide'),btn('copy','Copy code'))+
+   '<p>Leave or close rooms before deleting your profile. Room entries are stored separately.</p>'+actions(btn('delete','Delete account',
+   'danger'),btn('signout','Sign out')))
  $('#secret').value=identity.token
 }
 function invite(){
- modal('Invite friends','<p>Share this link with your crew. Anyone who has it can join and view the room’s selected games.</p><label>Invite link<input readonly id="secret" autocomplete="off"></label>'+actions(btn('copy','Copy invite','primary'),btn('sharePoll','Share poll'))+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?'<p>This server is running on your PC. This link works on this PC only until you deploy.</p>':'')+'<p class="sm">'+(info.expires?'Expires '+new Date(info.expires).toLocaleString():'Saved until the host closes the room.')+'</p>')
+ modal('Invite friends',
+   '<p>Share this link with your crew. Anyone who has it can join and view the room’s selected games.</p><label>Invite link<input readonly id="secret" autocomplete="off"></label>'+
+   actions(btn('copy','Copy invite','primary'),btn('sharePoll','Share poll'))+(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?
+   '<p>This server is running on your PC. This link works on this PC only until you deploy.</p>':'')+'<p class="sm">'+(info.expires?
+   'Expires '+new Date(info.expires).toLocaleString():'Saved until the host closes the room.')+'</p>')
  $('#secret').value=pollURL()
 }
 function memberLibrary(index){
  const p=crew[index]
  if(!p)return
- modal((demo?'Sample · ':'')+p.name,'<p>'+p.ids.length+' selected · '+(declaredFull(p)?'Full':p.complete?'Unconfirmed':'Partial')+' list</p><label>Search this library<input type="search" id="lookup" placeholder="Name or AppID"></label><div id="choices"></div><div id="pager"></div>')
+ modal((demo?'Sample · ':'')+p.name,'<p>'+p.ids.length+' selected · '+(declaredFull(p)?'Full':p.complete?'Unconfirmed':'Partial')+
+   ' list</p><label>Search this library<input type="search" id="lookup" placeholder="Name or AppID"></label><div id="choices"></div><div id="pager"></div>')
  $('#lookup').sharedIds=p.ids
  $('#lookup').oninput=()=>reviewLibrary(p.ids,false)
  reviewLibrary(p.ids,false)
@@ -1084,8 +1195,11 @@ function resultLabel(outcome){
 }
 function resultPanel(){
  const plan=roomPlan(info,games,stamp),outcome=info.outcome
- const scores=(outcome?.leaders||[]).map(m=>line('<b>'+esc(games.get(m.id)?.[1]||'Unknown game')+'</b>','<span>'+m.votes+' ranked · '+m.points+' pts</span>'+(info.host&&outcome.state==='tie'?btn('resolve:'+m.id,'Choose as host'):''))).join('')
- const pending=outcome?.state==='tie'?'No final pick. The host can choose a tied leader, or players can change rankings.':outcome?.state==='winner'?'The winning title is missing from this catalog.':'At least two players must rank a game each. Vetoed games cannot win.'
+ const scores=(outcome?.leaders||[]).map(m=>line('<b>'+esc(games.get(m.id)?.[1]||'Unknown game')+'</b>','<span>'+m.votes+' ranked · '+
+   m.points+' pts</span>'+(info.host&&outcome.state==='tie'?btn('resolve:'+m.id,'Choose as host'):''))).join('')
+ const pending=outcome?.state==='tie'?'No final pick. The host can choose a tied leader, or players can change rankings.':
+   outcome?.state==='winner'?'The winning title is missing from this catalog.':
+   'At least two players must rank a game each. Vetoed games cannot win.'
  const content=plan?
   '<div class="cluster space">'+art(plan.m)+'<div><h3>'+esc(plan.m.name)+'</h3><p>'+esc(plan.score)+'</p>'+badge(plan.m)+'</div></div>'+
   '<p>'+esc(plan.mode)+'</p><p>'+esc(plan.access+' '+plan.condition)+'</p>'+
@@ -1130,17 +1244,30 @@ function pollPanel(){
  const picks=mine.ranking.map((id,i)=>entry('game:'+id,(i+1)+'. '+(games.get(id)?.[1]||'App '+id),(3-i)+' pts')).join('')
  const veto=mine.veto?entry('game:'+mine.veto,'Veto · '+(games.get(mine.veto)?.[1]||'App '+mine.veto),'Edit'):''
  const voted=list.filter(m=>m.votes||m.vetoes).sort(compareVotes)
- modal('Crew poll','<p>'+text+'</p><p class="sm">Select a game to rank up to three picks for 3, 2 and 1 points. Each player has one veto. Vetoed games sit out the winner and random picks. Equal top scores stay tied.</p><h3>Your picks</h3>'+(picks||'<p>Choose a game below to start.</p>')+veto+'<h3>Results</h3>'+(voted.map(m=>entry('game:'+m.id,m.name,(m.vetoes?'Vetoed':m.votes+' ranked'+(!m.ready?' · Check fit':''))+' · '+m.points+' pts')).join('')||'<p>No votes yet.</p>')+'<h3>Ready to play</h3>'+ordered.slice(0,12).map(m=>entry('game:'+m.id,m.name,'Choose')).join('')+actions(room?btn('sharePoll','Share poll','primary'):'',btn('close','Back to picks')))
+ modal('Crew poll','<p>'+text+
+   '</p><p class="sm">Select a game to rank up to three picks for 3, 2 and 1 points. Each player has one veto. Vetoed games sit out the winner and random picks. Equal top scores stay tied.</p><h3>Your picks</h3>'+
+   (picks||'<p>Choose a game below to start.</p>')+veto+'<h3>Results</h3>'+(voted.map(m=>entry('game:'+m.id,m.name,(m.vetoes?'Vetoed':
+   m.votes+' ranked'+(!m.ready?' · Check fit':''))+' · '+m.points+' pts')).join('')||'<p>No votes yet.</p>')+'<h3>Ready to play</h3>'+
+   ordered.slice(0,12).map(m=>entry('game:'+m.id,m.name,'Choose')).join('')+actions(room?btn('sharePoll','Share poll','primary'):'',btn(
+   'close','Back to picks')))
 }
 function sharePoll(){
  if(!room)return
  const options=voteOrder().slice(0,5)
  const lines=options.map((m,i)=>(i+1)+'. '+m.name.replace(/[\r\n@]/g,' '))
- modal('Share poll','<p>Copy this message into Discord or WhatsApp. Anyone with the invite can join and see shared games. Votes are counted in Game Night.</p><textarea readonly rows="8" id="secret" aria-label="Poll message"></textarea>'+actions(btn('copy','Copy poll','primary')))
+ modal('Share poll',
+   '<p>Copy this message into Discord or WhatsApp. Anyone with the invite can join and see shared games. Votes are counted in Game Night.</p><textarea readonly rows="8" id="secret" aria-label="Poll message"></textarea>'+
+   actions(btn('copy','Copy poll','primary')))
  $('#secret').value=['What are we playing tonight?',...lines,'Join and open Crew poll to vote.',pollURL()].join('\n')
 }
 function groupPanel(){
- modal('Game night',actions(btn('new','New crew','primary'),btn('profile','My library'))+(room?actions(btn('invite','Invite friends'),btn('offline','Back to local crew')):'')+'<h3>On this device</h3>'+groups.map((g,i)=>line(entry('load:'+i,g.name,g.players.length+' players'),btn('forget:'+i,'×','x'))).join('')+(groups.length?'':'<p>No crews saved here yet.</p>')+(identity.groups.length?'<h3>Account groups</h3>'+identity.groups.map((g,i)=>line(entry('open:'+i,g.name,'Open →'),btn('unlink:'+i,'×','x'))).join(''):'')+actions(btn('demo','Try the sample crew','roll'))+'<p class="sm">'+(disk?'This file supports local groups. Live invites and accounts need the server version.':'Open an invite link to join friends, or save an account in My library to create permanent groups.')+'</p>')
+ modal('Game night',actions(btn('new','New crew','primary'),btn('profile','My library'))+(room?actions(btn('invite','Invite friends'),
+   btn('offline','Back to local crew')):'')+'<h3>On this device</h3>'+groups.map((g,i)=>line(entry('load:'+i,g.name,g.players.length+
+   ' players'),btn('forget:'+i,'×','x'))).join('')+(groups.length?'':'<p>No crews saved here yet.</p>')+(identity.groups.length?
+   '<h3>Account groups</h3>'+identity.groups.map((g,i)=>line(entry('open:'+i,g.name,'Open →'),btn('unlink:'+i,'×','x'))).join(''):'')+
+   actions(btn('demo','Try the sample crew','roll'))+'<p class="sm">'+(disk?
+   'This file supports local groups. Live invites and accounts need the server version.':
+   'Open an invite link to join friends, or save an account in My library to create permanent groups.')+'</p>')
 }
 async function openRoom(id){
  const ticket=++opening
@@ -1243,6 +1370,12 @@ async function action(str){
  case 'editAsk':
   if(answer){$('#crewQuestion').value=answer.raw;$('#crewQuestion').focus();$('#crewQuestion').select()}
   break
+ case 'fresh':{
+  const input=answer.refinement.input
+  $(assistant?'#crewQuestion':'#question').value=input
+  await ask(input,true)
+  break
+ }
  case 'quick':$('#crewQuestion').value=prompts()[n];ask(prompts()[n]);break
  case 'omitTag':case 'exactTags':
   if(answer){
@@ -1283,8 +1416,10 @@ async function action(str){
   const profile=visualFor(n)
   const sourcesPanel=profile?'<p><b>Cinematic Visuals</b> · '+esc(profile.reason)+'</p><small>Editorial evidence checked '+profile.checked+' · '+
    profile.links.map((url,i)=>'<a href="'+esc(url)+'" target="_blank" rel="noreferrer">'+(i?'Publisher notes':'Steam listing')+' ↗</a>').join(' · ')+'</small>':''
-  modal(m.name,art(m)+(descriptions[n]?'<p>'+esc(descriptions[n])+'</p>':'')+sourcesPanel+'<p>'+esc(discovery.names(games.get(n)).join(' · '))+'</p><p>'+esc(modeNote(m))+'</p>'+reviewDetails(n)+'<p>'+price+' · '+stamp+' US snapshot</p>'+
-   actions('<a class="primary" href="https://store.steampowered.com/app/'+n+'/" target="_blank" rel="noreferrer">View on Steam ↗</a>',btn('moreLike:'+m.id,'Similar gameplay tags')+(profile?btn('visualLike:'+m.id,'Similar visuals'):''),btn('profile','My library')))
+  modal(m.name,art(m)+(descriptions[n]?'<p>'+esc(descriptions[n])+'</p>':'')+sourcesPanel+'<p>'+esc(discovery.names(games.get(n)).join(
+    ' · '))+'</p><p>'+esc(modeNote(m))+'</p>'+reviewDetails(n)+'<p>'+price+' · '+stamp+' US snapshot</p>'+
+   actions('<a class="primary" href="https://store.steampowered.com/app/'+n+'/" target="_blank" rel="noreferrer">View on Steam ↗</a>',
+     btn('moreLike:'+m.id,'Similar gameplay tags')+(profile?btn('visualLike:'+m.id,'Similar visuals'):''),btn('profile','My library')))
   break
  }
  case 'random':{
@@ -1306,7 +1441,9 @@ async function action(str){
  }
  case 'pollText':{
   const text=pollPreview
-  modal('Game night poll','<p>Up to five picks from this filter with checked player limits and group estimates. Only titles and cost estimates are included.</p><textarea id="secret" aria-label="Poll preview" readonly rows="8">'+esc(text)+'</textarea>'+actions(btn('copy','Copy poll','primary'),btn('close','Back')))
+  modal('Game night poll',
+    '<p>Up to five picks from this filter with checked player limits and group estimates. Only titles and cost estimates are included.</p><textarea id="secret" aria-label="Poll preview" readonly rows="8">'+
+    esc(text)+'</textarea>'+actions(btn('copy','Copy poll','primary'),btn('close','Back')))
   break
  }
  case 'confirmAccess':{
@@ -1345,7 +1482,10 @@ async function action(str){
  case 'browse':box.close();switchView('browse');break
  case 'pending':{
   const ids=uncheckedGames(crew,games)
-  modal('Player limits to check','<p>Most shared titles first. Copy the top 20 titles to request more mode checks. No player names or profile IDs included.</p><textarea readonly id="secret" rows="5">'+esc(ids.slice(0,20).map(id=>games.get(id)[1]+' ('+id+')').join('\n'))+'</textarea>'+actions(btn('copy','Copy titles'))+ids.slice(0,20).map(id=>entry('game:'+id,games.get(id)[1],'Details')).join(''))
+  modal('Player limits to check',
+    '<p>Most shared titles first. Copy the top 20 titles to request more mode checks. No player names or profile IDs included.</p><textarea readonly id="secret" rows="5">'+
+    esc(ids.slice(0,20).map(id=>games.get(id)[1]+' ('+id+')').join('\n'))+'</textarea>'+actions(btn('copy','Copy titles'))+ids.slice(0,
+    20).map(id=>entry('game:'+id,games.get(id)[1],'Details')).join(''))
   break
  }
  case 'feed':{
@@ -1406,7 +1546,8 @@ async function action(str){
   try{out=await api('steam',{profile})}
   catch(err){
    if(!box.open||draft!==target||!$('#steam'))return
-   const reason=err.status===422?'Steam could not confirm a library.':err.status===429?'Steam limited this request. Try again later.':err.status===400||err.status===404?'Check your profile URL or SteamID.':'Steam import is unavailable. Try again later.'
+   const reason=err.status===422?'Steam could not confirm a library.':err.status===429?'Steam limited this request. Try again later.':
+     err.status===400||err.status===404?'Check your profile URL or SteamID.':'Steam import is unavailable. Try again later.'
    return importNote(reason+' Your selection is unchanged. Try Pick Manually or Installed Games.',true)
   }
   if(!box.open||draft!==target||!$('#steam'))return
@@ -1433,7 +1574,8 @@ async function action(str){
  }
  case 'reveal':$('#secret').type=$('#secret').type==='text'?'password':'text';break
  case 'groups':groupPanel();break
- case 'saveGroup':modal('Save on this device','<label>Crew name<input id="saveName" maxlength="'+maxRoomName+'" placeholder="Friday crew"></label>'+actions(btn('saveLocal','Save crew','primary')));break
+ case 'saveGroup':modal('Save on this device','<label>Crew name<input id="saveName" maxlength="'+maxRoomName+
+   '" placeholder="Friday crew"></label>'+actions(btn('saveLocal','Save crew','primary')));break
  case 'saveLocal':{
   const name=$('#saveName').value.trim()
   if(!name)throw Error('Give this crew a name.')
@@ -1463,7 +1605,11 @@ async function action(str){
   if(!confirm(a==='delete'?'Delete your server profile and sign out? Separate shared entries remain until you leave their rooms.':'Sign out? You will need your recovery code.'))break
   if(a==='delete')await api('deleteAccount')
   identity={me:blank(),groups:[],token:random(),account:false};acct();loadStatus();write('local',null);offline();break
- case 'privacy':modal('Privacy & data','<p>Independent project. Not affiliated with Valve. Game data and artwork belong to their respective owners. Catalog prices are a US snapshot, not live offers. Steam data is provided as is, without warranties. Verify prices, access and player counts before buying.</p><p>Local crews and account codes stay in this browser. Matching runs here. Opt-in Ask can send sanitized game wording to Google for filters. Solo story ranking can send two preferences and public evidence for up to eight catalog games. The host shares a limited request allowance. Free AI inputs may be reviewed or used to improve Google services. Never enter sensitive or personal information. Visible covers can request artwork from Steam, which can see the requested game and your network address. Covers from Steam are off by default. The server uses short-lived counters keyed by a hash of the network address to limit abuse. Steam import sends the profile you enter to Valve through the Worker. The profile URL is not saved. My library saves positive playtime minutes locally for recommendations. The server processes the session code for authentication. Only a derived identifier is stored. Steam import returns visible game IDs and available minutes. Playtime is excluded from rooms, account saves and exported lists.</p><p>Members with a room link can see the names, selected game IDs, sources, copy declarations, list status and votes you share. Leave to remove your entry. Hosts can close rooms. Temporary rooms expire after '+roomHours+' hours. Permanent groups and accounts remain until removed. Saving an account stores your nickname, selected games, sources, copy declarations, list status and group links. Remove room entries separately before deleting an account. Cloudflare recovery backups may retain earlier data for up to 30 days.</p><p>Player limits use selected PC modes. Community tags alone cannot establish party size. A shared library, private game or special access may change what you actually need to buy.</p>'+actions(btn('wipe','Clear local data','danger')));break
+ case 'privacy':modal('Privacy & data',
+   '<p>Independent project. Not affiliated with Valve. Game data and artwork belong to their respective owners. Catalog prices are a US snapshot, not live offers. Steam data is provided as is, without warranties. Verify prices, access and player counts before buying.</p><p>Local crews and account codes stay in this browser. Matching runs here. Opt-in Ask can send sanitized game wording to Google for filters. Solo story ranking can send two preferences and public evidence for up to eight catalog games. The host shares a limited request allowance. Free AI inputs may be reviewed or used to improve Google services. Never enter sensitive or personal information. Visible covers can request artwork from Steam, which can see the requested game and your network address. Covers from Steam are off by default. The server uses short-lived counters keyed by a hash of the network address to limit abuse. Steam import sends the profile you enter to Valve through the Worker. The profile URL is not saved. My library saves positive playtime minutes locally for recommendations. The server processes the session code for authentication. Only a derived identifier is stored. Steam import returns visible game IDs and available minutes. Playtime is excluded from rooms, account saves and exported lists.</p><p>Members with a room link can see the names, selected game IDs, sources, copy declarations, list status and votes you share. Leave to remove your entry. Hosts can close rooms. Temporary rooms expire after '+
+   roomHours+
+   ' hours. Permanent groups and accounts remain until removed. Saving an account stores your nickname, selected games, sources, copy declarations, list status and group links. Remove room entries separately before deleting an account. Cloudflare recovery backups may retain earlier data for up to 30 days.</p><p>Player limits use selected PC modes. Community tags alone cannot establish party size. A shared library, private game or special access may change what you actually need to buy.</p>'+
+   actions(btn('wipe','Clear local data','danger')));break
  case 'wipe':if(confirm('Clear this browser’s saved crews, session and recovery code? Save any account code first. Server data is separate.')){
   for(const k of ['identity','groups','local','remoteArt'])localStorage.removeItem('hop:'+k)
   if(!disk)history.replaceState(null,'',location.pathname)

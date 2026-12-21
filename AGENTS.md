@@ -35,3 +35,10 @@ Keep 10k as the default. On the frozen 30, Chrome with 50k scored 13.33% Recall@
 Keep 10k default and both databases read-only. The experimental wider 50k ranker requires the local smoke harness, HOP_TEST_50K=1 and HOP_TEST_RANK=wide. No promotion or expansion. Use the shared Python ranking path and JS eligibility predicates. Keep sourced metadata in data files. Never move search exceptions into data.
 
 Run night/test/relevance.py for paired Chrome metrics and stage traces. Keep reports local. The frozen 30, keyword probes, vague prompts and previous exact labels are exposed regressions. Reserve fresh cases for independent evaluation. See [M8](PROGRESS.md#milestone-8).
+
+## Catalog search checks
+
+- Keep recognized filters when other words are unclear. Show unchecked terms. Popular suggestions are for unparsed catalog requests only. Never relax a price, exclusion, player count or saved-library constraint to fill an empty result.
+- Keep party interpretation shared between browser search and semantic requests. Exercise both total group sizes and additional companions.
+- Run `node --test test/*.test.js` in `night/` after changes. For a series of whitespace-only commits, run the suite once at the end. The push and pull request workflow uses Node 24.
+- Keep mode evidence in `public/data/modes.js`, display facts in `public/data/display.js`, and the remaining shared facts in `public/catalog-data.json`. Check both Pages staging and the offline Chrome harness when changing imports.

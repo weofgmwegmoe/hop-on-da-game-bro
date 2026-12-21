@@ -99,7 +99,7 @@ def parity(pilot):
             wide = os.getenv("HOP_TEST_RANK") == "wide" and os.getenv("HOP_LOCAL_SMOKE") == "1"
             for candidates in pilot.candidates(query, "hybrid", f, depth=500 if wide else 100):
                 for rank, i in enumerate(candidates, 1):
-                    ranks[i] += 0.5 / (60 + rank)
+                    ranks[i] += 0.5 / ((150 if wide else 60) + rank)
             for i in ranks:
                 count = pilot.rows[i]["reviews"] or 0
                 if wide:

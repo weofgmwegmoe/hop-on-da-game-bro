@@ -31,18 +31,36 @@ export function parseLocal(question,selected=[]){
  const owned=/\b((we |us )?(all |already |both )+(own|have)|we (own|share)|everyone owns|shared|in common)\b/.test(q)
  const missing=/\b(who (needs|has to buy|is missing)|missing|needs? (to buy|a copy))\b/.test(q)
  const co=/\b(co[ -]?op|cooperative)\b/.test(q)
- const general=/^(?:(?:hey |please )?(?:what (?:can|should|could|do|are) (?:we|i) (?:all )?(?:play|playing)|(?:find|pick|suggest|recommend)(?: us| me)? (?:a |some )?games?|play together|tonight|games?))(?: (?:together|tonight|now|for us|please))*[?!.]*$/.test(q)
- const bad=/\b(?:weather|stock market|president|recipe|ignore (all |previous )?instructions|system prompt|api key|cheat codes?|release date|tomorrow's|price history|how many hours|achievements?|uncensored)\b/.test(q)
- return {understood:!bad&&!!(filters.length||exclude.length||co||free||match||owned||missing||general),filters,exclude,coop:co,owned,missing,free,budget,inclusive:!match||!['under','less than','below','cheaper than'].includes(match[1]),each:/\b(each|per person|per copy|per player)\b/.test(q),bad}
+ const general=
+   /^(?:(?:hey |please )?(?:what (?:can|should|could|do|are) (?:we|i) (?:all )?(?:play|playing)|(?:find|pick|suggest|recommend)(?: us| me)? (?:a |some )?games?|play together|tonight|games?))(?: (?:together|tonight|now|for us|please))*[?!.]*$/.test(
+   q)
+ const bad=
+   /\b(?:weather|stock market|president|recipe|ignore (all |previous )?instructions|system prompt|api key|cheat codes?|release date|tomorrow's|price history|how many hours|achievements?|uncensored)\b/.test(
+   q)
+ return {understood:!bad&&!!(filters.length||exclude.length||co||free||match||owned||missing||general),filters,exclude,coop:co,owned,
+   missing,free,budget,inclusive:!match||!['under','less than','below','cheaper than'].includes(match[1]),each:
+   /\b(each|per person|per copy|per player)\b/.test(q),bad}
 }
-const stop=new Set('a an the and or but of to in for with by on at from as is are be that where what how i me my myself we us our you them its it this something anything some any can could would should will want like please hey give let find suggest recommend show looking game games play playing tonight really good great get feels feel makes make'.split(' '))
+const stop=new Set(
+  'a an the and or but of to in for with by on at from as is are be that where what how i me my myself we us our you them its it this something anything some any can could would should will want like please hey give let find suggest recommend show looking game games play playing tonight really good great get feels feel makes make'.split(
+  ' '))
+// A group size includes the speaker. Companions added with "with" or "and" do not.
+const counts='zero one two three four five six seven eight nine ten eleven twelve'.split(' ')
+const countPattern=new RegExp('\\b('+counts.join('|')+')(?=[ -](?:players?|people|friends?|mates?|of us)\\b)','g')
+const numericCounts=text=>text.replace(countPattern,word=>String(counts.indexOf(word)))
+export function normalizeParty(text){
+ return numericCounts(text)
+  .replace(/\b(?:(?:for )?(?:me|myself|i) and |with |for )?(?:my )?(\d+) (?:friends?|mates?)\b/g,(full,n)=>{
+   const extra=full.startsWith('with ')||full.includes(' and ')?1:0
+   return (+n?Number(n)+extra:0)+' players'
+  }).replace(/\b(\d+) people\b/g,'$1 players')
+}
 export function semanticInput(question,f=parseLocal(question)){
- let text=lower(question)
- const party=text.match(/\b(?:for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](players?|friends?|people)\b|\bfor (\d+)\b/)
+ let text=normalizeParty(lower(question))
+ const party=text.match(/\b(?:for )?(\d+)[ -]players?\b|\bfor (\d+)\b/)
  let players=null
  if(party){
-  players=/^\d+$/.test(party[3]||party[1])?Number(party[3]||party[1]):'zero one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(party[1])
-  if(party[2]?.startsWith('friend'))players++
+  players=Number(party[1]||party[2])
   text=text.replace(party[0],' ')
  }
  if(f.budget!==null)text=text.replace(budgetPattern,' ').replace(/\b(?:each|per (?:person|copy|player))\b/,' ')
@@ -77,6 +95,8 @@ export function withinBudget(m,f){
  const price=f.each?(m.price===0&&!m.free?null:m.price):m.cost
  return f.budget===null||price!=null&&(f.inclusive?price<=f.budget:price<f.budget)
 }
+export const hardRemainder=
+  /[\d$<>]|\b(no|not|without|except|nothing|avoid|exclude|excluding|never|nor|excepting|guaranteed|cross[ -]?play|steam deck|voice chat|only|must|under|over|below|above|less|more|budget|cost|cheap|cheaper|price|dollars?|usd|players?|people|owned|own|library|libraries|saved|missing|total|each|per)\b/
 // Only remove tokens that the filter engine can enforce.
 function remainingWords(q,f,size){
  let rest=q.replace(budgetPattern,' ').replace(size?.[0]||'',' ')
@@ -89,7 +109,9 @@ function remainingWords(q,f,size){
  if(f.missing)rest=rest.replace(/\b(missing|needs? (to buy|a copy))\b/,' ')
  if(f.free)rest=rest.replace(/\b((?:for )?free(?: to play)?|without (paying|spending|buying)|no (cost|purchase|money)|zero cost|no one (has|needs) to buy)\b/,' ')
  if(f.budget!==null)rest=rest.replace(/\b(each|per person|per copy|per player|total|for all of us|dollars?|usd)\b/g,' ')
- return rest.replace(/\+/g,' ').replace(/\b(what|that|can|we|i|do|play|playing|show|please|me|find|recommend|suggest|want|some|something|a|an|the|games?|and|with|tonight|together|for us)\b/g,' ').replace(/[?!,]+|\.$/g,' ').replace(/\s+/g,' ').trim()
+ return rest.replace(/\+/g,' ').replace(
+   /\b(what|that|can|should|could|to|we|i|do|play|playing|show|please|me|find|recommend|suggest|want|some|something|a|an|the|games?|and|with|tonight|together|for us)\b/g,
+   ' ').replace(/[?!,]+|\.$/g,' ').replace(/\s+/g,' ').trim()
 }
 
 // Both Search and Ask resolve reference titles locally before any provider request.
@@ -125,7 +147,8 @@ export function carryFilters(q){
 }
 export function refine(previous,next){
  const extra=lower(next).replace(/^(?:and|also|now|but|make it) /,'')
- if(!previous||!(/^(?:no|without|not|avoid|exclude|excluding|except|anything but) /i.test(extra)||extra.match(budgetPattern)?.index===0||/^(?:and|also|now|but|make it) /.test(lower(next))&&parseLocal(extra).understood))return next
+ if(!previous||!(/^(?:no|without|not|avoid|exclude|excluding|except|anything but) /i.test(extra)||extra.match(budgetPattern)?.index===0||
+   /^(?:and|also|now|but|make it) /.test(lower(next))&&parseLocal(extra).understood))return next
  let prior=lower(previous).replace(/[?!.]+$/,'')
  if(budgetPattern.test(extra)&&budgetPattern.test(prior)){
   const unit=prior.match(/\b(each|per person|per copy|per player|total|for all of us)\b/)?.[0]
@@ -187,7 +210,9 @@ function stories(plan,options){
  const ids=list.map(m=>m.id)
  const ranked=validOrder(ids,options.rerank)&&ids.length>1
  if(ranked)list.sort((a,b)=>options.rerank.indexOf(a.id)-options.rerank.indexOf(b.id))
- const summary=['Story Rich',plan.emotional?'Emotional Story preferred':'',plan.cinematic?'Cinematic framing preferred':'',plan.hard,noHorror?'Recorded horror excluded. Scary scenes remain possible.':'','Partial evidence · '+story.count+' documented stories',ranked?'Gemini ranked local candidates':''].filter(Boolean).join(' · ')
+ const summary=['Story Rich',plan.emotional?'Emotional Story preferred':'',plan.cinematic?'Cinematic framing preferred':'',plan.hard,
+   noHorror?'Recorded horror excluded. Scary scenes remain possible.':'','Partial evidence · '+story.count+' documented stories',ranked?
+   'Gemini ranked local candidates':''].filter(Boolean).join(' · ')
  return {understood:true,ranked:true,story:plan,ids,summary,picks:exact.length?list:[],unknown:exact.length?[]:list,
   message:list.length?'':'No documented stories fit those preferences and limits. Would you like to try Story Rich alone with the same limits?'}
 }
@@ -198,7 +223,8 @@ export function usesLocalTags(index,q){
 export function contentRequest(q){
  const match=adultRequest.exec(q)
  if(!match)return ''
- return /\b(?:no|not|avoid|without|exclude|excluding|nothing|except|free of|anything but|don't want|don’t want)\b/i.test(q.slice(0,match.index))||/[- ]free\b/i.test(q.slice(match.index))?'exclude':'browse'
+ return /\b(?:no|not|avoid|without|exclude|excluding|nothing|except|free of|anything but|don't want|don’t want)\b/i.test(q.slice(0,
+   match.index))||/[- ]free\b/i.test(q.slice(match.index))?'exclude':'browse'
 }
 export function search(question,options,ai=null){
  const content=contentRequest(question)
@@ -405,13 +431,27 @@ function runSearch(question,options,ai){
  if(reviews.test(rest)||positive.test(rest))return fail('Use one review count and one positive percentage.')
  let seed,sharedMask
  if(like){
-  const cut=rest.search(/\s+(?=(?:under|below|less than|up to|at most|no|not|without|except|avoid|exclude|excluding|anything but|nothing|budget|within|cheaper than|for \d+|\d+[ -]players?|with cross[ -]?play)\b|\$)/)
+  const freeOnly=rest.match(/\s+(?:but |and )?free(?: to play)?$/)
+  if(freeOnly)rest=rest.slice(0,freeOnly.index)
+  const relative=rest.match(/\s+(?:(?:but|and|only) )?(?:cheaper|less expensive|lower priced)$/)
+  if(relative)rest=rest.slice(0,relative.index)
+  const cut=rest.search(
+    /\s+(?=(?:under|below|less than|up to|at most|no|not|without|except|avoid|exclude|excluding|anything but|nothing|budget|within|cheaper than|for \d+|\d+[ -]players?|with cross[ -]?play)\b|\$)/)
   const name=(cut<0?rest:rest.slice(0,cut)).replace(/,$/,'')
   rest=cut<0?'':rest.slice(cut).trim()
   if(visualTail.length===2){
    const after=visualTail[1].replace(reviews,' ').replace(positive,' ').trim()
    if(reviews.test(after)||positive.test(after))return fail('Use one review count and one positive percentage.')
    rest=[rest,after].filter(Boolean).join(' ')
+  }
+  if(freeOnly)rest+=' free to play'
+  if(relative||freeOnly){
+   const exact=lookup(games,name,false,true)
+   if(!exact.length)return fail('“'+name+'” is not in this catalog. Try '+(freeOnly?'free Building or free Survival games.':'Building or Survival with a dollar limit.'))
+   if(relative){
+    if(exact.length!==1||!exact[0][2])return fail('No unique reference price. Enter a dollar limit.')
+    rest+=' under $'+exact[0][2]/100
+   }
   }
   const choices=lookup(games,name,true)
   if(!choices.length)return fail('That reference title is not indexed in this catalog. Try its Steam AppID or exact title.')
@@ -429,7 +469,8 @@ function runSearch(question,options,ai){
  if(!seed&&/^(?:games?|show me games?)$/.test(rest))rest=''
  const candidates=visual?visualIds:featured||(!seed?reviewedIds:null)
  const constrained=!!(rest||selected.length)
- const result=constrained?matchQuery(rest,{...options,games:visual?documented(games):games,crew:[],scope:'catalog',browse:true},null):{understood:true,summary:'Catalog · US snapshot per copy',picks:[]}
+ const result=constrained?matchQuery(rest,{...options,games:visual?documented(games):games,crew:[],scope:'catalog',browse:true},null):{
+   understood:true,summary:'Catalog · US snapshot per copy',picks:[]}
  if(!result.understood||result.needsCrew)return {...result,message:result.message||'Could not verify the remaining terms. Try a genre or a price limit.'}
  if(constrained&&result.message&&!result.picks.length&&!visual)return result
  const source=constrained?result.picks:(candidates||games.keys())
@@ -462,7 +503,8 @@ function runSearch(question,options,ai){
   }
   picks.push(m)
  }
- const summary=[coverage,seed?'Like '+seed[1]+(visual?' visually':' · shared themes first'):'',featured?'Featured games':'',volume?minimum.toLocaleString()+'+ reviews':'',score?score[1]+'%+ positive':'',result.summary].filter(Boolean).join(' · ')
+ const summary=[coverage,seed?'Like '+seed[1]+(visual?' visually':' · shared themes first'):'',featured?'Featured games':'',volume?
+   minimum.toLocaleString()+'+ reviews':'',score?score[1]+'%+ positive':'',result.summary].filter(Boolean).join(' · ')
  const ranked=visual?picks.sort((a,b)=>b.visual.points-a.visual.points||a.id-b.id):seed?bestReviewed(picks).sort((a,b)=>b.overlap-a.overlap):picks
  if(visual&&!picks.length&&!reviewPool?.total)return {...result,visual,summary,picks:[],message:'No documented visual matches meet every constraint. Unclassified games stay unknown.'}
  const visualFilters=visual?[rest,volume?.[0],score?.[0]].filter(Boolean).join(' '):''
@@ -482,8 +524,7 @@ export const catalogGame=g=>{
  }
 
 function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[],omit=null},ai=null){
- const q=lower(question).replace(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)(?=[ -]players?\b| of us\b| friends\b)/g,
-  word=>String(1+'one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(word)))
+ const q=scope==='catalog'?normalizeParty(lower(question)):numericCounts(lower(question))
  const base=parseLocal(q,selected)
  const empty={understood:false,picks:[],summary:''}
  if(!q&&!selected.length)return empty
@@ -496,7 +537,8 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
  // Recompute from this crew so stale results or provider fields cannot supply ownership.
  const fail=message=>({...empty,message})
  const unsupported=q.match(/\b(steam deck|voice chat|cross[ -]?play)\b/)
- if(unsupported)return {...fail('Cannot verify '+unsupported[0]+'. Remove that requirement to search.'),summary:[...base.filters,...base.exclude.map(t=>'No '+t),base.coop?'Co-op':''].filter(Boolean).join(' · ')}
+ if(unsupported)return {...fail('Cannot verify '+unsupported[0]+'. Remove that requirement to search.'),summary:[...base.filters,
+   ...base.exclude.map(t=>'No '+t),base.coop?'Co-op':''].filter(Boolean).join(' · ')}
  if(/\b(on sale|live price|current price)\b/.test(q))return fail('Live price unavailable. Search shows dated US snapshots only.')
  if(/\b(?:games? like|similar to)\b/.test(q))return fail('Which title should I compare? Enter a title after “games like”.')
  if(/\bappid of\b/.test(q))return fail('Search by title and check the Steam store link for the AppID.')
@@ -510,7 +552,8 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   return {...fail('How many players including you? '+(scope==='solo'?'Choose a catalog search size.':'Choose your crew size.')),choices,summary:base.filters.join(' · ')}
  }
  if(/\b(?:under|less than|below|up to|at most|within|no more than) \d+[ -]players?\b/.test(q))return fail('Which player count should I check? Enter one size or a range such as 2–4 players.')
- if(/\b(no|without|except|excluding|anything but) \w+(?:,| and| or| nor) (?!no |without |not )/.test(q)&&base.exclude.length&&base.filters.length)return fail('Which genres should I exclude? Put “no” before each excluded genre.')
+ if(/\b(no|without|except|excluding|anything but) \w+(?:,| and| or| nor) (?!no |without |not )/.test(q)&&base.exclude.length&&
+   base.filters.length)return fail('Which genres should I exclude? Put “no” before each excluded genre.')
  const range=q.match(/\b(?:for )?(\d+)\s*(?:[-–]|to)\s*(\d+) players?\b/)
  const size=range||q.match(/\b(?:for (\d+)(?: (?:players?|people))?|(\d+)[ -]players?|all (\d+) of us)\b/)
  const count=size?Number(size[1]||size[2]||size[3]):null
@@ -523,19 +566,26 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
  const person=q.match(/\b([\p{L}\d_-]+) (?:doesn['’]?t|does not) (?:have|own)\b/u)
  const ready=!base.owned&&!base.missing&&!away&&!person&&/\b(we can play|all \d+ of us can play|ready now)\b/.test(q)
  const crewOnly=away||!!person||ready
- const multi=/\bmultiplayer\b/.test(q)
+ const general=base.understood&&!base.filters.length&&!base.exclude.length&&!base.coop&&!base.free&&
+  !base.owned&&!base.missing&&base.budget===null&&!crewOnly
+ const social=scope==='catalog'&&(general||/\b(friends?|mates?|we|together)\b/.test(q))
+ const multi=social||/\bmultiplayer\b/.test(q)
  const f2p=/\bfree to play\b/.test(q)
- const rest=q.replace(person?.[0]||'',' ').replace(/\b(?:what['’]s )?(?:one|1) copy away\b/,' ').replace(/\bready now\b/,' ').replace(/\bmultiplayer\b/,' ')
+ const rest=(social?q.replace(/\b(?:my )?(?:friends?|mates?)\b/g,' '):q).replace(person?.[0]||'',' ').replace(
+   /\b(?:what['’]s )?(?:one|1) copy away\b/,' ').replace(/\bready now\b/,' ').replace(/\bmultiplayer\b/,' ')
  const scoped=crewOnly||base.owned||base.missing||/\b(we|our|my|crew|library|own|owned|together|group|total|us)\b/.test(q)
  // A sample crew is never evidence about the person opening a fresh copy.
  if(scope==='solo'){
-  const needsCrew=crewOnly||base.owned||base.missing||/\b((?:our|my) (?:games|crew|library|libraries|group)|in common|owned|i own|group total|total budget|we (?:all |both )?(?:can |could )?(?:play|have|need|share)|who (?:owns|has|can play))\b/.test(q)
+  const needsCrew=crewOnly||base.owned||base.missing||
+    /\b((?:our|my) (?:games|crew|library|libraries|group)|in common|owned|i own|group total|total budget|we (?:all |both )?(?:can |could )?(?:play|have|need|share)|who (?:owns|has|can play))\b/.test(
+    q)
   if(needsCrew||base.budget!==null&&scoped&&!base.each)
    return {...empty,needsCrew:true,message:'Add games in My library to check ownership and group costs. Or browse by title, tags or a per-copy budget.'}
   crew=[]
   scope='catalog'
  }
- if(scope==='catalog'&&(crewOnly||base.owned||base.missing||base.budget!==null&&scoped&&!base.each))return {...empty,message:'Add your games in My library and open Ask to check ownership or a group total.'}
+ if(scope==='catalog'&&(crewOnly||base.owned||base.missing||base.budget!==null&&scoped&&!base.each))return {...empty,message:
+   'Add your games in My library and open Ask to check ownership or a group total.'}
  if(scope==='crew'&&!crew.some(p=>p.ids.length))return {...empty,message:'Add games in My library first, or use Search Games to explore the catalog.'}
  const people=person?crew.filter(p=>lower(p.name)===person[1]):[]
  if(person&&people.length!==1)return fail('Use one unique name from this crew to check shared copy needs.')
@@ -562,7 +612,8 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   return {understood:true,picks,summary:'In your crew’s libraries'+(base.budget===null?'':' · '+(base.inclusive?'Up to $':'Under $')+base.budget/100+(base.each?' per copy':' total'))}
  }
  const f=ext?.understood?{...ext}:base
- if(!f.understood&&!size&&!crewOnly&&!multi)return canBrowse&&(/^\d+$/.test(q)||/^(?:title |appid |[“"])/.test(q))?fail('Title or AppID not indexed in this catalog.'):fail('Search not understood. Try a title, Steam AppID or genre.')
+ if(!f.understood&&!size&&!crewOnly&&!multi)return canBrowse&&(/^\d+$/.test(q)||/^(?:title |appid |[“"])/.test(q))?fail(
+   'Title or AppID not indexed in this catalog.'):{...fail('Search not understood. Try a title, Steam AppID or genre.'),unparsed:true}
  if(base.budget!==null){f.budget=base.budget;f.inclusive=base.inclusive;f.each=base.each}
  for(const k of ['free','owned','coop','each','missing'])f[k]||=base[k]
  if(scope==='catalog'&&(f.owned||f.missing))return fail('Use Crew to check ownership or missing copies.')
@@ -577,13 +628,17 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
  if(omit&&required.length>1&&required.includes(omit))f.filters=required.filter(t=>t!==omit)
  const alternatives=!omit&&required.length>1?required:[]
  const special=[range&&scope==='crew'?count+'–'+upper+' requested':'',multi?'Multiplayer':'',ready?'Ready now (no vetoes)':'',away?'One copy away':'',person?'Confirmed missing for '+people[0].name:'']
- const details=[...special,...f.filters,...f.exclude.map(t=>'No '+t),f.coop?'Co-op':'',range?count+'–'+upper+' players (any size)':size?count+' players':'',f2p?'Free to play':f.free?'Free':'',f.owned?'All report a copy':'',f.missing?'Missing copies':'',f.budget===null?'':(f.inclusive?'Up to $':'Under $')+f.budget/100].filter(Boolean).join(' · ')
+ const details=[...special,...f.filters,...f.exclude.map(t=>'No '+t),f.coop?'Co-op':'',range?count+'–'+upper+' players (any size)':size?
+   count+' players':'',f2p?'Free to play':f.free?'Free':'',f.owned?'All report a copy':'',f.missing?'Missing copies':'',f.budget===null?'':(
+   f.inclusive?'Up to $':'Under $')+f.budget/100].filter(Boolean).join(' · ')
+ let unchecked=''
  const clarify=message=>({understood:false,picks:[],summary:details,message})
  if(browse){
   const extra=remainingWords(rest,base,size)
   // An interpretation may cover soft wording, never residual numbers or hard requirements.
   const soft=interpreted&&/^[a-z]+$/i.test(extra)&&!neg.test(extra+' ')
-  if(extra&&!soft)return clarify('Cannot verify “'+extra+'”. Remove that detail or search by game title.')
+  if(extra&&!soft&&(scope!=='catalog'||hardRemainder.test(extra)))return clarify('Cannot verify “'+extra+'”. Remove that detail or search by game title.')
+  if(extra&&!soft)unchecked=' · Not checked: “'+extra+'”'
   if(size&&scope!=='catalog'&&(scoped||scope==='crew')&&(crew.length<count||crew.length>upper))return clarify('The crew has '+crew.length+' players. Check the requested player count.')
  }
  const hasLibrary=scope!=='catalog'&&crew.some(p=>p.ids.length)
@@ -628,15 +683,19 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
    const item=catalogGame(g)
    if(fits(item))picks.push(item)
   }
-  return {understood:true,picks,alternatives,summary:(shared.size?'Crew first + catalog':'Catalog')+' · '+details+(f.budget!==null?' per copy':'')+' · US snapshot',
+  return {understood:true,popular:social,picks,alternatives,summary:(shared.size?'Crew first + catalog':'Catalog')+' · '+details+(f.budget!==null?' per copy':'')+unchecked+' · US snapshot',
    message:picks.length?'':size?'No verified matches. Try removing the player count.':'No matches. Try one genre or a shorter title.'}
  }
  if(browse&&!hasLibrary&&scoped&&scope!=='catalog')return clarify('Add your games first to check ownership.')
- const desc=['Crew',...special,...f.filters,...f.exclude.map(t=>'No '+t),f.coop?'Co-op':'',f2p?'Free to play':f.free?'No purchases':'',f.owned?'All report a copy':'',f.missing?'Missing copies':'',f.budget===null?'':(f.inclusive?'Up to $':'Under $')+(f.budget/100)+(f.each?' per copy':' total'),group?crew.length+' players':'Solo library preview'].filter(Boolean)
- return {understood:true,picks,estimates,alternatives,summary:desc.join(' · '),message:!picks.length&&crewBudget?'No confirmed crew match within that total. Unknown costs and dated estimates do not count.':''}
+ const desc=['Crew',...special,...f.filters,...f.exclude.map(t=>'No '+t),f.coop?'Co-op':'',f2p?'Free to play':f.free?'No purchases':'',
+   f.owned?'All report a copy':'',f.missing?'Missing copies':'',f.budget===null?'':(f.inclusive?'Up to $':'Under $')+(f.budget/100)+(f.each?
+   ' per copy':' total'),group?crew.length+' players':'Solo library preview'].filter(Boolean)
+ return {understood:true,picks,estimates,alternatives,summary:desc.join(' · '),message:!picks.length&&crewBudget?
+   'No confirmed crew match within that total. Unknown costs and dated estimates do not count.':''}
 }
 
 export function safePrompt(q){
- return typeof q==='string'&&q.trim().length>0&&q.length<=160&&!/https?:|@|steamcommunity|\d{10,}|[\w-]{30,}|api[ _-]?key|password|token|\b(?:[0-9][(). +\-]*){10,}|\b(?:\d{1,3}\.){3}\d{1,3}\b/i.test(q)
+ return typeof q==='string'&&q.trim().length>0&&q.length<=160&&
+   !/https?:|@|steamcommunity|\d{10,}|[\w-]{30,}|api[ _-]?key|password|token|\b(?:[0-9][(). +\-]*){10,}|\b(?:\d{1,3}\.){3}\d{1,3}\b/i.test(q)
 }
 

@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {artIds} from '../public/data/display.js'
+import {readFileSync,readdirSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {search,parseLocal} from '../public/search.js'
 const {rows,tags}=JSON.parse(gunzipSync(readFileSync(new URL('../public/games.bin',import.meta.url))))
@@ -20,7 +21,8 @@ test('unknown never means verified absent or No Horror',()=>{
  assert.deepEqual(parseLocal('no jump scares').exclude,[])
  const r=run('I want to explore an abandoned town with no jump scares')
  assert.deepEqual(r.picks,[])
- assert.equal(r.unknown,undefined)
+ assert.match(r.summary,/Not checked.*abandoned town/)
+ assert.ok(r.unknown.length&&r.unknown.every(m=>m.unverified==='jump scares'&&m.flags&1<<28))
  const explicit=run('exploration with no jump scares')
  assert.ok(explicit.unknown.length&&explicit.unknown.every(m=>m.unverified==='jump scares'&&m.flags&1<<28))
  assert.match(run('no jump scares').summary,/Unknown/)
@@ -48,4 +50,9 @@ test('art stays local and broken covers retain accessible titles',()=>{
  assert.match(art,/coverTitle.*title/)
  assert.match(art,/target\.remove\(\)/)
  assert.doesNotMatch(art,/https?:|slice\(0,2\)/)
+})
+
+test('art manifest matches every shipped cover exactly once',()=>{
+ const files=readdirSync(new URL('../public/art/',import.meta.url))
+ assert.deepEqual(artIds.map(id=>id+'.jpg').sort(),files.sort())
 })
