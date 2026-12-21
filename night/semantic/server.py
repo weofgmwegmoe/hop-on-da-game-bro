@@ -42,7 +42,7 @@ class Pilot(Search):
         self.text = {r["appid"]: r["text"] for r in table.to_arrow().select(
             ["appid", "text"]).to_pylist()}
 
-    def rank(self, data):
+    def rank(self, data, *, trace=None):
         query = data["query"]
         if not isinstance(query, str) or not 0 < len(query) <= 160:
             raise ValueError()
@@ -51,12 +51,18 @@ class Pilot(Search):
                           data.get("adult") is True, data.get("software") is True)
         if any(tag not in self.aliases for tag in filters.exclude):
             raise ValueError()
-        lexical, vector = self.candidates(query, "hybrid", filters)
+        experiment = os.getenv("HOP_TEST_RANK") if os.getenv("HOP_LOCAL_SMOKE") == "1" else None
+        # Expand both channels before applying a bounded log-volume prior.
+        # Keep the gateway limit and the original 10k path unchanged.
+        wide = self.size == STAGED_SIZE and experiment == "wide"
+        depth = 500 if wide else 100
+        lexical, vector = self.candidates(query, "hybrid", filters, depth=depth, trace=trace)
+        if trace is not None:
+            trace.update(lexical=lexical, vector=vector)
         # Rank the whole gated union before the browser applies picker and
         # library constraints. Only smoke runs can select comparison profiles.
         vibe = len(clean_query(query, filters, self.aliases).split()) >= 2
         weight = 0.5
-        experiment = os.getenv("HOP_TEST_RANK") if os.getenv("HOP_LOCAL_SMOKE") == "1" else None
         if experiment in ("base", "light", "none"):
             weight = 0.4 if vibe else 0.6
         elif experiment in ("40", "50", "60"):
@@ -64,7 +70,7 @@ class Pilot(Search):
         scores = defaultdict(float)
         for ids, share in ((lexical, weight), (vector, 1 - weight)):
             for rank, i in enumerate(ids, 1):
-                scores[i] += share / (60 + rank)
+                scores[i] += share / ((150 if wide else 60) + rank)
         blocked = data.get("without", [])
         if not isinstance(blocked, list) or any(not isinstance(t, str) or not t for t in blocked):
             raise ValueError()
@@ -76,18 +82,25 @@ class Pilot(Search):
                 if any(forms(t) & recorded for t in blocked):
                     del scores[i]
                     continue
+        if trace is not None:
+            trace["eligible"] = list(scores)
+            trace["fusion"] = sorted(scores, key=lambda i: (-scores[i], i))[:20]
+        for i in scores:
             # Log volume saturates at 10k reviews. Discount weak evidence
             # only on prose, never promote a hit below the retrieval floors.
             if experiment == "none":
                 continue
             count = self.rows[i]["reviews"] or 0
+            if wide:
+                scores[i] *= (1 + min(5, log10(1 + count))) ** 2
+                continue
             if experiment == "light":
                 scores[i] *= 1 + min(4, log10(1 + count)) * 0.05
                 continue
             scores[i] *= 1 + min(4, log10(1 + count)) * (0.10 if vibe else 0.05)
             if vibe and count < 10:
                 scores[i] *= 0.65
-        return {"size": self.size, "ids": sorted(scores, key=lambda i: (-scores[i], i)),
+        return {"size": self.size, "ids": sorted(scores, key=lambda i: (-scores[i], i))[:200],
                 "lexical": bool(lexical), "vector": bool(vector)}
 
 

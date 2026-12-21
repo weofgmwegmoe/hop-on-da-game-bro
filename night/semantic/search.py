@@ -2,6 +2,7 @@
 from collections import defaultdict
 from dataclasses import dataclass
 from math import log10
+from time import perf_counter
 import json
 import re
 import subprocess
@@ -138,7 +139,7 @@ class Search:
                 return False
         return f.players is None or i in self.fits.get(f.players, ())
 
-    def candidates(self, question, mode, filters):
+    def candidates(self, question, mode, filters, *, depth=DEPTH, trace=None):
         if mode not in MODES:
             raise ValueError(mode)
         terms = clean_query(question, filters, self.aliases)
@@ -147,17 +148,38 @@ class Search:
         constrained = filters.budget is not None or filters.exclude or filters.players is not None
 
         def ranked(query, field, similarity, floor, peak):
-            # Exhaust constrained lists so filtering never starves the top 100.
-            rows = query.select(["appid", field]).limit(len(self.rows) if constrained else DEPTH).to_list()
-            rows.sort(key=lambda r: (-similarity(r[field]), r["appid"]))
+            # Exhaust constrained lists so filtering never starves the requested depth.
+            start = perf_counter()
+            source = query.select(["appid", field]).limit(len(self.rows) if constrained else depth)
+            if depth > DEPTH:
+                import numpy as np
+                batch = source.to_arrow()
+                fetched = perf_counter()
+                ids = batch["appid"].to_numpy()
+                values = batch[field].to_numpy()
+                keys = values if field == "_distance" else -values
+                order = np.lexsort((ids, keys))
+                pairs = zip(ids[order].tolist(), values[order].tolist())
+            else:
+                rows = source.to_list()
+                fetched = perf_counter()
+                rows.sort(key=lambda r: (-similarity(r[field]), r["appid"]))
+                pairs = ((r["appid"], r[field]) for r in rows)
+            ordered = perf_counter()
+            if trace is not None:
+                pairs = list(pairs)
+                trace[field] = [i for i, v in pairs if similarity(v) >= floor]
+                trace[field + "_ms"] = [1000*(fetched-start), 1000*(ordered-fetched)]
             allowed = []
-            for row in rows:
-                if similarity(row[field]) < (floor if allowed else peak):
+            for appid, value in pairs:
+                if similarity(value) < (floor if allowed else peak):
                     break
-                if self.eligible(row["appid"], filters):
-                    allowed.append(row["appid"])
-                    if len(allowed) == DEPTH:
+                if self.eligible(appid, filters):
+                    allowed.append(appid)
+                    if len(allowed) == depth:
                         break
+                elif trace is not None:
+                    trace.setdefault("rejected", set()).add(appid)
             return allowed
 
         lexical, semantic = [], []

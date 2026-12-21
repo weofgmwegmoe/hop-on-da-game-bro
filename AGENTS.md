@@ -22,3 +22,9 @@ Keep 10k as the default. On the frozen 30, Chrome with 50k scored 13.33% Recall@
 - Keep SQLite checkpoints, generated databases, local models and private inputs out of Git and Pages. Resume only the approved candidate. Use exact cosine until a separate comparison justifies a vector index.
 - Maintain tag and title policy in `night/public/content-policy.js`. Keep regex syntax compatible with JS and Python. Exercise all four opt-in combinations and concurrent HTTP requests with `night/test/staged.py`.
 - Keep frozen regressions, exact-label probes and independent human judgments separate. Never tune on held-out data. See [M7 results](PROGRESS.md#milestone-7) and the [M6 rollout gates](PROGRESS.md#milestone-6).
+
+## Milestone 8
+
+Keep both databases read-only. Normal startup uses M5 at 10k. The wider 50k ranker requires the local smoke harness, HOP_TEST_50K=1 and HOP_TEST_RANK=wide. Keep it experimental. Never infer approval from a regression score. No promotion, build, re-embedding, index change, merge, deployment or expansion.
+
+Use the paired test in night/test/relevance.py. The frozen 30, seven M5 keywords, eight vague probes, M7 labels and M8 development families are all exposed. Reserve genuinely fresh cases for M6. Keep private prompts, pools, grades and raw reports outside Git and Pages. See [M8](PROGRESS.md#milestone-8).

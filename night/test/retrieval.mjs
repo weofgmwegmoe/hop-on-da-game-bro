@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {readFileSync,writeFileSync} from 'node:fs'
 import {verifiedFit} from '../public/match.js'
 import {contentAllowed} from '../public/content-policy.js'
 import {parseLocal} from '../public/search.js'
@@ -20,8 +20,12 @@ const discount=i=>1/Math.log2(i+2)
 export async function benchmark(page,games,tags,labels,descriptions){
  assert.equal(queries.length,30)
  await page.waitForFunction(()=>document.querySelector('#descriptionStatus').textContent.includes('local summaries'))
+ const records=[],probes=[]
+ let response
+ page.on('response',r=>{if(r.url().endsWith('/api/semantic'))response=r})
  let violations=0,live=0
  async function run(query){
+  response=null
   const close=page.locator('#reply [data-act="hide"]')
   if(await close.isVisible())await close.click()
   const ms=await page.evaluate(q=>new Promise(resolve=>{
@@ -61,6 +65,8 @@ export async function benchmark(page,games,tags,labels,descriptions){
  const rows=[]
  for(const {query,relevant} of queries){
   const {ids,ms}=await run(query)
+  if(process.env.HOP_REPORT)records.push({query,ids,ms,payload:response?.request().postDataJSON(),
+   service:response?.ok()?(await response.json()).ids:[]})
   if(!ids.length)console.log('Empty',query)
   const hits=ids.flatMap((id,i)=>relevant.includes(id)?[i]:[])
   const dcg=hits.filter(i=>i<10).reduce((s,i)=>s+discount(i),0)
@@ -71,12 +77,15 @@ export async function benchmark(page,games,tags,labels,descriptions){
  const p95=rows.map(r=>r.ms).sort((a,b)=>a-b)[Math.ceil(.95*rows.length)-1]
  console.log(process.env.HOP_TEST_RANK||'default',{recall:mean('recall'),ndcg:mean('ndcg'),zero:mean('empty'),mean:mean('ms'),p95,violations,live})
  assert.equal(!!live,!process.env.HOP_TEST_NO_PYTHON)
- if(!process.env.HOP_TEST_RANK)for(const q of [...keywords,...vague]){
+ if(process.env.HOP_REPORT||!process.env.HOP_TEST_RANK)for(const q of [...keywords,...vague]){
   const {ids}=await run(q)
-  console.log(q,JSON.stringify(ids.slice(0,5).map(id=>games.get(id)[1])))
+  const top=ids.slice(0,5).map(id=>games.get(id)[1])
+  console.log(q,JSON.stringify(top))
+  if(keywords.includes(q))probes.push(ids.slice(0,5))
   if(q.includes('without cheap'))for(const id of ids)
    assert.doesNotMatch([games.get(id)[1],...(tags.get(id)||[]).map(k=>labels[k]),descriptions[id]].join(' '),/jump[ -]?scare/i)
   if(keywords.includes(q))assert.ok(ids.length>=5,q)
  }
  assert.equal(violations,0)
+ if(process.env.HOP_REPORT)writeFileSync(process.env.HOP_REPORT,JSON.stringify({records,probes,p95}))
 }

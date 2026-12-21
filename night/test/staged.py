@@ -3,6 +3,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 import hashlib
+import os
 from http.client import HTTPConnection
 import json
 from math import ceil, log10
@@ -94,17 +95,21 @@ def parity(pilot):
             f = Filters(**flags)
             ids = pilot.rank({"query": query, **flags})["ids"]
             ranks = defaultdict(float)
-            for candidates in pilot.candidates(query, "hybrid", f):
+            wide = os.getenv("HOP_TEST_RANK") == "wide" and os.getenv("HOP_LOCAL_SMOKE") == "1"
+            for candidates in pilot.candidates(query, "hybrid", f, depth=500 if wide else 100):
                 for rank, i in enumerate(candidates, 1):
-                    ranks[i] += 0.5 / (60 + rank)
+                    ranks[i] += 0.5 / ((150 if wide else 60) + rank)
             for i in ranks:
                 count = pilot.rows[i]["reviews"] or 0
+                if wide:
+                    ranks[i] *= (1 + min(5, log10(1 + count))) ** 2
+                    continue
                 ranks[i] *= 1 + min(4, log10(1 + count)) * 0.1
                 if count < 10:
                     ranks[i] *= 0.65
-            assert ids == sorted(ranks, key=lambda i: (-ranks[i], i))
+            assert ids == sorted(ranks, key=lambda i: (-ranks[i], i))[:200]
             assert all(pilot.eligible(i, f) for i in ids)
-            pools.append(set(ids))
+            pools.append(set(ranks))
         assert any(not pilot.eligible(i, Filters()) for i in pools[1] - pools[0])
     print("Policy parity OK", len(rows), "rows x 4 settings, opt-in ranking OK")
 

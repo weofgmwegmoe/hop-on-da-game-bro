@@ -199,3 +199,76 @@ Decimal file sizes were 96.65 MB for the active candidate, 114.34 MB for SQLite 
 ### Exact Milestone 8 prompt
 
 > Project Hop On Da Game Bro. Start with git status, git pull --ff-only, AGENTS.md and PROGRESS.md. Branch codex/m8-relevance from verified codex/m7-staged-50k. Keep the default 10k service and existing 50k smoke candidate read-only. Do not build, re-embed, change indexes, deploy, merge or run 215k. Stay offline and at $0 with the existing Python 3.12 m2 environment and dependencies. Diagnose 10k versus 50k losses by separating lexical and vector candidate coverage, filter attrition, fusion, review weighting and final JS promotion. Profile constrained sorting and overlapping requests. Use separate development prompts for general fixes. Never tune on frozen queries or holdouts, hardcode games or special-case queries. Preserve the frozen fixture, binaries, visual design, JS fallback and filters, explicit Sort, Crew, invitations, ranked voting, accounts and opt-in artwork and 18+ behavior. Prepare the M6 blinded evaluation and report missing judgments explicitly. Run one paired verification pass with npm test, staged.py, Chrome benchmarks, concurrency, fallback, parity, hard filters, resource measurements and git diff --check. Record actual top fives and empties, compare against M5 and M7, and apply the M6 gates. Update AGENTS.md, PROGRESS.md and README.md. Commit and push verified changes only to the M8 branch, excluding local data. Stop before any expansion.
+
+## Milestone 8
+
+Branched from fdbe2c0. Offline Python 3.12 m2 and existing Node/Chrome tools, $0. Both databases remained read-only. No catalog embeddings, index writes, expansion or deployment. Normal launch still uses M5 at 10k.
+
+### Locked comparison
+
+Development used trains, archery, restore a ruined kingdom, navigate a submarine, manage a wildlife park and rhythm drums. Compared reciprocal rank offsets 300 and 150 on those prompts. Chose 150 to retain more early matches (Crash Dive 2 returned for submarine). Even then, popular tangents such as Tavern Master for wildlife remain. The smoke-only wide profile increases depth from 100 to 500 per channel to maintain the 10k sampling fraction, keeps equal shares and retrieval floors, and multiplies by (1 + min(5, log10(1 + reviews)))² before returning up to 200 IDs. This favors established titles and risks hiding new releases. No tuning on regression or held-out results.
+
+| Chrome frozen 30 | Recall@20 | NDCG@10 | Empty | Mean ms | P95 ms | Violations |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| M5 10k replay | 32.22% | 21.41% | 3.33% | 130.39 | 354.60 | 0 |
+| M7 50k replay | 13.33% | 7.01% | 3.33% | 194.06 | 559.90 | 0 |
+| M8 wide 50k | 33.33% | 31.12% | 3.33% | 201.68 | 473.40 | 0 |
+
+**Test 2 passed.** Paired by prompt in fixed arm order. Both historical scores reproduced. Wide gained 20.00 and 24.11 percentage points against M7, exceeding the prespecified five-point minimum on each. All three met 750 ms submission to first update. Only “Something scary to play with three friends” was empty in each arm. Regression evidence is biased by forced inclusion and incomplete labels.
+
+### Test 1 passed — attribution
+
+Replayed Chrome payloads, checking exact returned ID order against HTTP before counting. Each column tracks 89 binary query–game judgments (75 distinct games). Recall averages query fractions. Lexical and vector pools overlap. Raw counts use the retrieval floor before eligibility, including all fetched above-floor constrained rows. Peak/depth combines the stricter first vector hit threshold and truncation after sufficient eligible hits.
+
+| Stage | M5 | M7 | M8 |
+| --- | ---: | ---: | ---: |
+| Lexical covered / missed | 27 / 62 | 15 / 74 | 27 / 62 |
+| Vector covered / missed | 32 / 57 | 14 / 75 | 33 / 56 |
+| Union covered / missed | 42 / 47 | 25 / 64 | 43 / 46 |
+| Hard rejections / peak or depth losses | 5 / 3 | 2 / 5 | 5 / 3 |
+| Lexical / vector retained | 21 / 23 | 12 / 8 | 21 / 27 |
+| Additional text exclusions | 0 | 0 | 0 |
+| Eligible union | 34 | 18 | 35 |
+| Fusion top 20 (lost) | 12 (22) | 2 (16) | 2 (33) |
+| Review top 20 (lost / gained) | 25 (0 / 13) | 10 (0 / 8) | 29 (0 / 27) |
+| JS top 20 (lost / gained) | 29 (1 / 5) | 12 (0 / 2) | 30 (2 / 3) |
+
+M7 lost 17 net raw hits. Fewer combined exclusions narrowed the deficit to 16. Fusion left a gap of 10, review weighting widened it to 15 and JS promotion and catalog filling brought it to 17. Fusion is a counterfactual top 20. Review weighting can rescue deeper hits because it sees the full union. JS receives up to 200. Counts describe these samples, which differ in membership as well as size.
+
+### Test 3 passed — Chrome probes
+
+All seven keywords appeared in M5. Treated as exposed regression cases. Required at least three of five with ≥100 reviews and at least half positive per keyword. All 35 had ≥187 reviews, 34 met both conditions. Counts in parentheses are total recorded reviews. Eight ungraded M5 vague probes follow separately.
+
+| Query | M8 displayed order |
+| --- | --- |
+| zombie | Zombie Panic! Source (7,726) · Survival Zombies The Inverted Evolution (978) · Run!ZombieFood! (1,269) · Dead Island 2 (24,808) · Left 4 Dead 2 (963,983) |
+| vampire | Vampire: The Masquerade - Bloodhunt (57,084) · Vampire: The Masquerade - Bloodlines (13,868) · Vampires' Melody (5,377) · CODE VEIN (57,318) · DARK (1,356) |
+| dinosaur | ARK: Survival Ascended (75,995) · ARK: Survival Evolved (590,977) · Jurassic World Evolution 2 (36,638) · The Isle (115,848) · Turok (3,425) |
+| pirate | Sea of Thieves: 2025 Edition (355,238) · Like a Dragon: Pirate Yakuza in Hawaii (6,646) · ATLAS (42,534) · ONE PIECE: PIRATE WARRIORS 4 (19,980) · LEGO® Pirates of the Caribbean: The Video Game (3,610) |
+| cooking | Overcooked! 2 (72,801) · Overcooked (15,175) · PlateUp! (19,518) · Overcooked! All You Can Eat (6,141) · Kebab Chefs! - Restaurant Simulator (6,576) |
+| detective | The Case of the Golden Idol (8,616) · Detective Grimoire (2,157) · Unheard - Voices of Crime (31,309) · Lost Judgment (7,666) · Master Detective Archives: RAIN CODE Plus (1,413) |
+| platform | The Pedestrian (5,287) · Find You (410) · 1 Screen Platformer (422) · Octahedron: Transfixed Edition (187) · Planet of Lana (5,239) |
+| something that makes me forget what time it is | Quantum Break · The Silent Age · Forgotten, Not Lost - A Kinetic Novel · Forgetful Dictator · Timelie |
+| rainy sunday afternoon vibes | VRChat · News Tower · Progressbar95 · They Can't Stop All Of Us · Electronauts - VR Music |
+| me and the boys screaming in a dark hallway | Bulb Boy · INSIDE · Life Gallery · Sally Face - Episode One · Harthorn |
+| sad but somehow makes me feel better | Orcs Must Die! Unchained · Only Climb: Better Together · Nihilumbra · The Case of the Golden Idol · Cats are Liquid - A Better Place |
+| turn my brain off and click things | Tap Tap Infinity · Serena · Escape Lala - Retro Point and Click Adventure · Please, Don't Touch Anything 3D · The Next BIG Thing |
+| feels like exploring an abandoned mall at 2am | Empty |
+| a game that hits like a movie with tough choices | Empty |
+| give me goosebumps without cheap jumpscares | Liquidators · Higurashi When They Cry Hou - Ch.2 Watanagashi · FROSTBITE: Deadly Climate · Higurashi When They Cry Hou - Ch.4 Himatsubushi · Happy Game |
+
+### Test 4 passed — regression and resource checks
+
+- npm test 112/112. Both Chrome smoke arms passed timeout/recovery, saved-only, adult off/on/reset, explicit Sort, price, exclusion, verified co-op and stopped-service JS fallback. Art defaulted off. No browser application code changed.
+- staged.py passed synthetic checkpoint recovery, 50,000 unique IDs, 75 references, 50,000 FTS rows, JS/Python parity on 50,006 rows × four adult/software combinations, opt-in ranking and zero hard-filter violations. Five barrier-synchronized 50k HTTP calls returned 200 in 266.62, 266.21, 248.57, 264.07 and 263.22 ms. Peak Python working sets through frozen calls were 354.48 MB at 10k and 561.30 MB at 50k, reaching 981.26 MB with overlap. Browser and Node excluded. Candidate 96.65 MB, checkpoint 114.34 MB.
+- Service-only frozen Recall@20 / NDCG@10 and mean / P95 were 27.78% / 18.31%, 45.65 / 71.67 ms at 10k and 31.11% / 29.54%, 127.57 / 219.48 ms wide. Only 10k “Give me goosebumps” was empty. On the 56 answerable M7 labels, 10k scored 26.32% / 73.55% and wide 7.87% / 88.00%, neither empty. Same four zero-positive exclusions as M7. Different recall denominators.
+- Budget, exclusion, player, combined and impossible-budget wide service probes took 228.10, 232.19, 717.64, 760.09 and 519.51 ms. Only the last was empty. Combined exceeded 750 ms individually. A separate combined trace measured lexical/vector fetch and conversion at 4.21/36.61 ms (10k), 9.88/159.12 (M7), 8.16/178.43 (wide). Ordering took 0.50/2.00, 2.88/13.29 and 1.23/10.39 ms respectively. Wide uses Arrow and NumPy lexsort with AppID ties. Full constrained retrieval and eligibility still matter. A profiled development request for trains for 4 players under $35 took 221 ms including 180 ms Arrow fetch and 20 ms for 689 eligibility checks. Single samples cannot establish tail improvements.
+- git diff --check passed. Local reports and private data excluded.
+
+### M6 decision — hold
+
+Blinded sheet generator verified on synthetic data only. No sealed 180-case set supplied, zero independent reviewer sheets returned, zero adjudicated grades. Missing both reviewers for every required human judgment. Pool size and coverage denominator unknown. No valid vague, neutral, adult, picker or typed precision gate results or paired family intervals. The seven keywords and M7 label checks cannot substitute. Five cold starts, three warm passes and four simultaneous Chrome clients per arm remain outstanding. Five overlapping HTTP calls cover the service only. No new build peak measured. Keep the candidate stopped and default unchanged.
+
+### Exact Milestone 9 prompt
+
+> Project Hop On Da Game Bro. Start with git status, git pull --ff-only, AGENTS.md and PROGRESS.md. Branch codex/m9-blind-eval from verified codex/m8-relevance. Keep 10k default and both databases read-only. Stay offline at $0 in Python 3.12 m2 with existing dependencies. No build, re-embedding, index changes, expansion, 215k run, deployment, merge or promotion. Keep M8 wide smoke-only and ranking locked. Validate M6 randomized paired Chrome collection, blinded pooling, adjudication, coverage and family bootstrap scoring with synthetic cases. Inventory private inputs and report missing prompts and human judgments explicitly. Never invent grades, expose holdouts or tune on them. Profile constrained eligibility and four-client Chrome latency on separate development prompts. Preserve frozen fixtures, binaries, design, JS fallback, filters, Sort, social features, accounts and opt-ins. Run the M8 regression suite and git diff --check. Update AGENTS.md, PROGRESS.md and README.md. Commit and push verified changes only to codex/m9-blind-eval, excluding local data. Report gates and stop before expansion.

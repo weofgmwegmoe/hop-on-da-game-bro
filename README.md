@@ -81,3 +81,29 @@ On Windows, open night/Start-Local.cmd. Steam and Gemini are optional via night/
 The optional FronkonGames tag pack stays local and is not included here. Use Genres > Import local tags to add it for the current session. See night/TAGS.md.
 
 From night, run npm test and node test/search-bench.mjs. This initial snapshot imports the verified Tag Fix build. The original SteamIntel class repository remains separate; retain its contributors and see night/THIRD_PARTY_NOTICES.md.
+
+## M8 offline comparison
+
+The default remains 10k. With the existing offline prerequisites above, run in `night` from a clean PowerShell session. The paired script starts and stops Chrome and local smoke services sequentially. It compares the unchanged ranking on both databases with the experimental 50k profile. The script deletes its temporary request reports on exit.
+
+```powershell
+npm test
+$py = 'semantic\.venv\m2\Scripts\python.exe'
+& $py -Bu test/relevance.py
+node test/semantic.mjs
+$env:HOP_LOCAL_SMOKE='1'
+$env:HOP_TEST_50K='1'
+$env:HOP_TEST_RANK='wide'
+try {
+  node test/semantic.mjs
+  & $py -Bu test/staged.py
+} finally {
+  Remove-Item Env:HOP_LOCAL_SMOKE,Env:HOP_TEST_50K,Env:HOP_TEST_RANK
+}
+```
+
+### Preparing blinded judgments
+
+Follow the [M6 sampling plan](PROGRESS.md#milestone-6) before collecting any grades. Freeze fresh prompt families and settings privately. Randomize arm order within each paired Chrome case. Keep picker and typed inputs, opt-in states and controls distinct. Save a JSON array at `night/semantic/.venv/m6/private.json`. Each record needs an opaque unique `case`, `prompt`, `arms` with `js`, `m5` and `candidate` arrays of up to 20 eligible AppIDs each, independent `outside` IDs sampled from eligible nonpilot games, and `titles` keyed by AppID. Retain empty arrays for misses. Keep source ranks and family mappings private.
+
+Run `& $py -B test/blind.py` to deduplicate per case and independently shuffle two new sheets in that ignored directory. Give reviewers only their own sheet. Grade unrelated 0, partial 1, strong 2. Null means missing. Adjudicate disagreements and freeze complete judgments before scoring or unblinding. See [M8 results and remaining gates](PROGRESS.md#milestone-8).
