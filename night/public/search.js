@@ -459,26 +459,24 @@ function runSearch(question,options,ai){
   const m=constrained?entry:catalogGame(g)
   if(visual)m.visual=style
   else if(seed){
-   let count=0,specific=0
+   let count=0
    for(let bits=mask;bits;bits&=bits-1){
     count++
-    if(!["Indie","Action","Adventure"].includes(tags[31-Math.clz32(bits&-bits)]))specific++
    }
-   m.specific=specific
    m.overlap=count
    m.sharedMask=mask
   }
   picks.push(m)
  }
  const summary=[coverage,seed?'Like '+seed[1]+(visual?' visually':' · shared themes first'):'',featured?'Featured games':'',volume?minimum.toLocaleString()+'+ reviews':'',score?score[1]+'%+ positive':'',result.summary].filter(Boolean).join(' · ')
- const ranked=visual?picks.sort((a,b)=>b.visual.points-a.visual.points||a.id-b.id):seed?bestReviewed(picks).sort((a,b)=>b.overlap-a.overlap||b.specific-a.specific):picks
+ const ranked=visual?picks.sort((a,b)=>b.visual.points-a.visual.points||a.id-b.id):seed?bestReviewed(picks).sort((a,b)=>b.overlap-a.overlap):picks
  if(visual&&!picks.length&&!reviewPool?.total)return {...result,visual,summary,picks:[],message:'No documented visual matches meet every constraint. Unclassified games stay unknown.'}
  const visualFilters=visual?[rest,volume?.[0],score?.[0]].filter(Boolean).join(' '):''
- return {...result,visual,visualFilters,picks:ranked,reviewPool,similar:!!seed,summary,message:picks.length?'':reviewPool?.total&&!reviewPool.known?
+ return {...result,visual,visualFilters,picks:ranked,reviewPool,similar:!!seed,seedId:seed?.[0],summary,message:picks.length?'':reviewPool?.total&&!reviewPool.known?
   'No review snapshots for these games. Remove the review minimum to see them.':'No matches with this evidence.'}
 }
 
-const catalogGame=g=>{
+export const catalogGame=g=>{
   const [id,name,price,flags]=g
   // Most titles have no reviewed mode. Avoid allocating empty crew arrays for them.
   if(!modes[id]){

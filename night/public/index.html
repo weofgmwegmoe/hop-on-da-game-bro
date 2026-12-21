@@ -3,14 +3,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080f1d"><meta name="referrer" content="no-referrer">
 <title>Hop On Da Game Bro</title>
-<link rel="stylesheet" href="night.css">
+<link rel="stylesheet" href="night.css"><link rel="stylesheet" href="discovery.css">
 </head><body>
 <header><div class="wrap line"><button data-act="browse" class="logo"><svg width="44" height="38" viewBox="0 0 48 38" aria-hidden="true"><path fill="#65caff" d="M9 7Q14 2 24 6Q34 2 39 7C43 11 51 34 42 35C37 36 33 27 30 27H18C15 27 11 36 6 35C-3 34 5 11 9 7Z"/><path stroke="#06132a" stroke-width="3.5" d="M15 11v12M9 17h12"/><g fill="#06132a"><circle cx="31" cy="19" r="2.5"/><circle cx="36" cy="14" r="2.5"/></g></svg>Hop On Da Game Bro</button><nav><button data-act="browse" class="active" aria-current="page">Search Games</button><button data-act="ask">Ask</button><button data-act="home">Crew</button><button data-act="groups">Groups</button></nav><button class="soft" data-act="profile" id="profile">My library</button></div></header>
 <main class="wrap"><div class="hero"><canvas aria-hidden="true"></canvas><div class="intro"><button id="roomLabel" data-act="groups" class="label">STEAM DISCOVERY · SOLO OR CREW</button><section id="catalogView">
 <h1>What are we playing <em>tonight?</em></h1>
-<form id="catalogForm" role="search"><span aria-hidden="true">⌕</span><input id="question" maxlength="160" placeholder="Search games, tags, or ask…" aria-label="Search games by title, AppID or genre"><button class="primary">Search</button></form>
+<form id="catalogForm" role="search"><span aria-hidden="true">⌕</span><input id="question" maxlength="160" placeholder="Try “great visuals and a good story under $30”" aria-label="Search games by title, AppID or genre"><button class="primary">Search</button></form>
+<div class="actions feeds"><button data-act="feed:popular" class="chip">Popular</button><button data-act="feed:personal" class="chip">For you</button><button data-act="feed:library" class="chip">My games</button><button data-act="profile" class="soft">Import library</button><label class="check"><input id="onlySaved" type="checkbox"> Search my games only</label></div>
 <p class="sm" id="searchHint" role="status"></p>
-<div class="entryLinks"><button class="soft" data-act="blendOpen" aria-controls="blend" aria-expanded="false">Genres</button><button class="chip" data-act="example:0">A scary game under $15</button><button class="chip" data-act="example:1">Something cozy</button><button type="button" class="chip" id="storyExample">Story-driven games</button></div>
+<div class="entryLinks"><button class="soft" data-act="blendOpen" aria-controls="blend" aria-expanded="false">Tags &amp; genres</button><button class="chip" data-act="example:0">A scary game under $15</button><button class="chip" data-act="example:1">Something cozy</button><button type="button" class="chip" id="storyExample">Story-driven games</button></div>
 <details id="blend"><summary>Genres &amp; themes</summary>
 <p class="sm">Try Story Rich, Emotional Story, Choices Matter or Atmosphere. Cinematic Visuals uses documented camera framing. Pick more than one to blend them. Each checked tag is required. Use − to exclude. Exclusions check recorded labels only and skip games without coverage in that category. Add limits or exclusions like “no PvP” in the search box. Counts show assignments. Free to Play also requires a zero snapshot price in results. Comedy searches the broader Funny tag. Party Game is separate.</p>
 <label>Find tags and features<input type="search" id="tagQuery" placeholder="Try story, cinematic or RPG" autocomplete="off"></label>
@@ -38,8 +39,10 @@
 <button class="mini" data-act="example:2">Like Lethal Company <span>↗</span></button>
 <button class="mini" data-act="example:3">90% positive or better <span>↗</span></button>
 <button class="mini" data-act="example:4">Free to play <span>↗</span></button>
-<button class="mini" data-act="deals">Current Deals <span>↗</span></button>
-<p class="sm" id="coverage"></p>
+<button class="mini" data-act="deals">Check deal availability <span>↗</span></button>
+<label class="check"><input id="hideSoftware" type="checkbox" checked> Hide software &amp; utilities by tag</label>
+<label class="check"><input id="remoteArt" type="checkbox"> Load covers from Steam</label>
+<small>Switch off for local artwork only.</small><p class="sm" id="coverage"></p><small id="descriptionStatus"></small>
 <button class="chip" data-act="connections">Connections</button>
 <small class="optionalNote">No keys needed for search or manual libraries.</small></section>
 <section class="card"><h2>Playing together?</h2><p class="sm">Compare libraries, vote and share a game night plan.</p>

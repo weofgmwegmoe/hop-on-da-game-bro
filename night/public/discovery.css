@@ -1,0 +1,18 @@
+#discovery .gameResult {position:relative;margin:12px 0;border:1px solid #94aeef36;border-radius:16px;background:#0d1832b8;overflow:hidden}
+#discovery .gameResult:focus-within,#discovery .gameResult:hover{border-color:#79ccff9c}
+#discovery .gameResult .pick{width:100%;border:none;margin:0;padding:16px;gap:15px;background:transparent;align-items:flex-start;white-space:normal}
+#discovery .gameResult .pick .cover{width:clamp(120px,14vw,190px);height:auto;aspect-ratio:460/215;flex:none}
+#discovery .gameResult img{width:100%;height:100%;object-fit:cover}
+#discovery .gameResult .info{min-width:0;white-space:normal;overflow-wrap:anywhere}
+#discovery .gameResult .info b{font-size:1.1rem;white-space:normal}
+#discovery .gameResult .synopsis{color:#cfdcee;line-height:1.5;margin:7px 0}
+#discovery .gameResult .gameTags{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}
+.gameTags span{background:#223453;color:#bbdfff;padding:3px 7px;border-radius:6px;font-size:.77rem}
+.gameResult .reviewLink{display:block;text-align:right;font-size:.82rem;padding:0 16px 12px;color:#89d8ff}
+.feeds{margin:12px 0 6px}
+.feeds .chip[aria-pressed=true]{background:#234673;border-color:#7ec8ff}
+@media(max-width:760px){
+ #discovery .gameResult .pick{display:grid;grid-template-columns:1fr auto;gap:10px}
+ #discovery .gameResult .pick .cover{width:155px;max-width:100%}
+ #discovery .gameResult .info{grid-row:2;grid-column:1/-1}
+}

@@ -6,7 +6,7 @@ export const multiplayerMask=freeFlag-1
 export const themeMask=~(multiplayerMask|freeFlag)
 export const isFree=(price,flags)=>price===0&&Boolean(flags&freeFlag)
 export function checkCatalog(tags){
- if(prefix.some((name,i)=>tags[i]!==name)||tags.length>32)throw Error('Unsupported game catalog flags.')
+ if(prefix.some((name,i)=>tags[i]!==name)||tags.length>30)throw Error('Unsupported game catalog flags.')
 }
 
 // Competitive team modes with co-op store tags. Do not recommend them

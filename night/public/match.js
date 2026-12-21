@@ -195,7 +195,12 @@ for(const [id,total_positive,total_negative,total_reviews,at] of reviewSnapshot)
  if(record)reviewCache.set(id,record)
 }
 export const reviewFor=id=>reviewCache.get(id)
-export const reviewedIds=Object.freeze([...reviewCache.keys()])
+export let reviewedIds=Object.freeze([...reviewCache.keys()])
+// Keep direct Steam snapshots when both sources report the same game.
+export function addDatasetReviews(records){
+ for(const [id,review] of records)if(!reviewCache.has(id))reviewCache.set(id,review)
+ reviewedIds=Object.freeze([...reviewCache.keys()])
+}
 export function bestReviewed(items,lookup=reviewFor){
  const rated=[],rest=[]
  for(const item of items){

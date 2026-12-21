@@ -1,6 +1,18 @@
 # Game Night third-party references
 
-The links below pin the revisions reviewed for Hop On Da Game Bro. Game Night implements the design ideas independently. No source code, artwork, data, or dependencies from these repositories were incorporated.
+The links below pin the revisions reviewed for Hop On Da Game Bro. Game Night implements the design ideas independently. The earlier design references below did not supply code or assets. Discovery data is credited separately.
+
+## Discovery dataset
+
+[Steam Games Dataset by FronkonGames, revision 66](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset/versions/66), published 2026-12-20, listed under MIT. The compact discovery file contains derived labels, counts, row dates and image path identifiers. Source project and [license](https://github.com/FronkonGames/Steam-Games-Scraper/blob/main/LICENSE.md). Publisher prose and additional cover artwork are excluded from the Git snapshot.
+
+Copyright (c) 2022 Martin Bustos
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## Ideas used in Game Night
 

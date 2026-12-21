@@ -9,4 +9,6 @@ node_modules/
 *.zip
 Hop-On-Private-Tags.gz
 fronkon-games.csv
+night/public/descriptions.bin
+night/tools/*.csv
 __pycache__/

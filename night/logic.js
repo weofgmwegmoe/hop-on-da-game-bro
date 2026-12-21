@@ -176,7 +176,9 @@ export async function steam(raw,key,get=fetch,timeout=9000){
   if(!ids.length)return fail("No usable games returned. Your selection is unchanged.",422)
   if(data.games.some(g=>!validAppId(g?.appid))||('game_count' in data&&data.game_count!==ids.length))
    return fail("Steam returned an inconsistent game list. Your selection is unchanged. Try again later.",502)
-  return response({ids})
+  const minutes=Object.fromEntries(data.games.filter(g=>Number.isSafeInteger(g.playtime_forever)&&g.playtime_forever>0)
+   .map(g=>[g.appid,g.playtime_forever]))
+  return response(Object.keys(minutes).length?{ids,minutes}:{ids})
  }catch(err){
   if([401,403].includes(err.status))return fail("Steam refused the server key. Check the Steam secret.",502)
   if(err.status===429)return fail("Steam has limited imports. Your selection is unchanged. Try again in five minutes or pick games manually.",429)
