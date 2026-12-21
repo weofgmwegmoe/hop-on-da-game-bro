@@ -1,18 +1,33 @@
 """Offline pilot retrieval. No relevance judgments or application state needed."""
 from collections import defaultdict
 from dataclasses import dataclass
-from itertools import islice
+from math import log10
 import json
 import re
 import subprocess
 
-from build import HERE, PARTITIONS, SIZE
+from build import HERE, SIZE
 
 MODES = ("lexical", "vector", "hybrid")
 DEPTH = 100
 FREE_FLAG = 1 << 6  # catalog.js
 THEME_MASK = ~((FREE_FLAG << 1) - 1)
 COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
+PARTY = re.compile(r"\b(\d+|" + "|".join(COUNTS) + r")[ -](players?|friends?)\b")
+# Mirror parseLocal's budgetPattern. Only remove prices that it recognized.
+BUDGET = re.compile(
+    r"(?:\b(?:under|less than|below|up to|at most|budget(?: of)?|no more than|within|"
+    r"cheaper than)\s*\$?|\$)\s*\d+(?:\.\d{1,2})?(?![\d.])(?: each| per (?:person|copy|player))?")
+STOP = set("""
+    a an the and or but of to in for with by on at from as is are be that where what how
+    i me my myself we us our you them its it this something anything some any can could
+    would should will want like please hey give let find suggest recommend show looking
+    game games play playing tonight really good great get feels feel makes make
+""".split())
+MIN_BM25 = 0.5  # Common tags such as multiplayer have low inverse document frequency.
+MIN_PEAK = 0.62  # Reject weak neighborhoods before applying any popularity bonus.
+MIN_COSINE = 0.56
+LEXICAL_WEIGHT = 0.6
 
 
 @dataclass(frozen=True)
@@ -32,32 +47,50 @@ def rules(questions):
     const questions = JSON.parse(readFileSync(0, 'utf8'))
     const fits = Array.from({length: 13}, (_, n) =>
       Object.keys(modes).map(Number).filter(id => verifiedFit(id, n)))
-    console.log(JSON.stringify([questions.map(q => parseLocal(q)), fits, Object.keys(aliases)]))
+    console.log(JSON.stringify([questions.map(q => parseLocal(q)), fits, aliases]))
     """
     result = subprocess.run(["node", "--input-type=module", "-e", script],
                             cwd=HERE.parent / "public", input=json.dumps(questions),
-                            capture_output=True, text=True)
+                            capture_output=True, encoding="utf-8")
     if result.returncode:
         raise RuntimeError(result.stderr)
     parsed, fits, aliases = json.loads(result.stdout)
     filters = []
     for q, f in zip(questions, parsed, strict=True):
-        count = re.search(r"\b(\d+|" + "|".join(COUNTS) + r")[ -](players?|friends?)\b", q.lower())
+        count = PARTY.search(q.lower())
         players = None
         if count:
             players = int(count[1]) if count[1].isdigit() else COUNTS.index(count[1])
             if count[2].startswith("friend"):
                 players += 1  # Include the person asking.
         filters.append(Filters(f["budget"], f["inclusive"], tuple(f["exclude"]), players))
-    return filters, {n: set(ids) for n, ids in enumerate(fits)}, set(aliases)
+    return filters, {n: set(ids) for n, ids in enumerate(fits)}, aliases
 
 
-def fuse(*lists):
+def clean_query(question, filters, aliases):
+    text = " ".join(question.lower().replace("™", "").replace("®", "").split())
+    if filters.budget is not None:
+        text = BUDGET.sub(" ", text, count=1)
+    if filters.players is not None:
+        text = PARTY.sub(" ", text, count=1)
+    for tag in filters.exclude:
+        text = re.sub(r"\b(?:anything but|no|not|avoid|without|except|exclude|excluding|"
+                      r"nothing|isn['’]?t)\s+(?:too\s+|any\s+)?(?:" + aliases[tag] + r")\b",
+                      " ", text)
+    words = re.findall(r"[^\W_]+(?:-[^\W_]+)*", text)
+    return " ".join(w for w in words if w not in STOP)
+
+
+def fuse(lexical, semantic, rows, lexical_weight=LEXICAL_WEIGHT):
+    # Weighted reciprocal ranks. Review volume can boost gated hits by at most
+    # 20%, saturating at 10k reviews. Missing counts confer no bonus.
     scores = defaultdict(float)
-    for ids in lists:
+    for ids, weight in ((lexical, lexical_weight), (semantic, 1 - lexical_weight)):
         for rank, appid in enumerate(ids, 1):
-            scores[appid] += 1 / (60 + rank)
-    return sorted(scores, key=lambda i: (-scores[i], i))
+            scores[appid] += weight / (60 + rank)
+    for i in scores:
+        scores[i] *= 1 + min(0.20, 0.05 * log10(1 + (rows[i]["reviews"] or 0)))
+    return sorted(scores, key=lambda i: (-scores[i], i))[:20]
 
 
 class Search:
@@ -67,7 +100,7 @@ class Search:
         self.fits = fits
         self.aliases = aliases
         self.rows = {r["appid"]: r for r in table.to_arrow().select(
-            ["appid", "price", "flags", "tags"]).to_pylist()}
+            ["appid", "price", "flags", "tags", "reviews"]).to_pylist()}
 
     def eligible(self, i, f):
         row = self.rows[i]
@@ -84,27 +117,40 @@ class Search:
                 return False
         return f.players is None or i in self.fits.get(f.players, ())
 
-    def search(self, question, mode, filters=Filters()):
+    def candidates(self, question, mode, filters):
         if mode not in MODES:
             raise ValueError(mode)
+        terms = clean_query(question, filters, self.aliases)
+        if not terms:
+            return [], []
         constrained = filters.budget is not None or filters.exclude or filters.players is not None
 
-        def ranked(query, field, sign):
+        def ranked(query, field, similarity, floor, peak):
             # Exhaust constrained lists so filtering never starves the top 100.
-            rows = query.select(["appid"]).limit(SIZE if constrained else DEPTH).to_list()
-            rows.sort(key=lambda r: (sign * r[field], r["appid"]))
-            allowed = (r["appid"] for r in rows
-                       if not constrained or self.eligible(r["appid"], filters))
-            return list(islice(allowed, DEPTH))
+            rows = query.select(["appid", field]).limit(SIZE if constrained else DEPTH).to_list()
+            rows.sort(key=lambda r: (-similarity(r[field]), r["appid"]))
+            allowed = []
+            for row in rows:
+                if similarity(row[field]) < (floor if allowed else peak):
+                    break
+                if not constrained or self.eligible(row["appid"], filters):
+                    allowed.append(row["appid"])
+                    if len(allowed) == DEPTH:
+                        break
+            return allowed
 
+        lexical, semantic = [], []
         if mode != "vector":
-            terms = " ".join(re.findall(r"[a-z]+", question.lower()))
             lexical = ranked(self.table.search(terms, query_type="fts", fts_columns="text"),
-                             "_score", -1)
-            if mode == "lexical":
-                return lexical[:20]
-        vector = next(iter(self.model.query_embed(
-            "Represent this sentence for searching relevant passages: " + question)))
-        query = self.table.search(vector).distance_type("cosine").nprobes(PARTITIONS)
-        semantic = ranked(query, "_distance", 1)
-        return semantic[:20] if mode == "vector" else fuse(lexical, semantic)[:20]
+                             "_score", float, MIN_BM25, MIN_BM25)
+        if mode != "lexical":
+            vector = next(iter(self.model.query_embed(
+                "Represent this sentence for searching relevant passages: " + terms)))
+            # Exact flat cosine over 10k cached vectors. No IVF approximation.
+            query = self.table.search(vector).distance_type("cosine").bypass_vector_index()
+            semantic = ranked(query, "_distance", lambda d: 1 - d, MIN_COSINE, MIN_PEAK)
+        return lexical, semantic
+
+    def search(self, question, mode, filters=Filters()):
+        lexical, semantic = self.candidates(question, mode, filters)
+        return fuse(lexical, semantic, self.rows)

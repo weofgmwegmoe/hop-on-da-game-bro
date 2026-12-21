@@ -12,7 +12,7 @@ import lancedb
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "semantic"))
 from build import DB, MODEL, SIZE, encoder
-from search import Filters, MODES, Search, rules
+from search import FREE_FLAG, THEME_MASK, Filters, MODES, Search, clean_query, fuse, rules
 
 
 def score(ids, relevant):
@@ -29,11 +29,11 @@ def check_results(ids, rows, f, fits, aliases):
         row = rows[i]
         price = row["price"]
         if f.budget is not None:
-            if price is None or (price == 0 and not (row["flags"] & 64)):
+            if price is None or (price == 0 and not (row["flags"] & FREE_FLAG)):
                 raise ValueError(f"Unknown price for {i}")
             if price >= f.budget + int(f.inclusive):
                 raise ValueError(f"Over budget: {i}")
-        if f.exclude and (row["flags"] < 128 or not aliases.intersection(row["tags"]) or
+        if f.exclude and (not row["flags"] & THEME_MASK or not set(aliases).intersection(row["tags"]) or
                           any(tag in row["tags"] for tag in f.exclude)):
             raise ValueError(f"Exclusion violated: {i}")
         if f.players is not None and i not in fits[f.players]:
@@ -44,7 +44,7 @@ def check_boundaries(search):
     # Exercise ties and missing data even if these games never rank in the top 20.
     for i, row in search.rows.items():
         price = row["price"]
-        if price is None or (price == 0 and not row["flags"] & 64):
+        if price is None or (price == 0 and not row["flags"] & FREE_FLAG):
             if search.eligible(i, Filters(budget=3000)):
                 raise ValueError(f"Unknown price passed: {i}")
         elif (search.eligible(i, Filters(budget=price)) or
@@ -81,23 +81,41 @@ def main():
         print("Index files", [p.name for p in files], sum(p.stat().st_size for p in files))
 
     # Separate probes never enter relevance or latency averages.
-    probes = ["horror games under $15", "adventure games without horror",
-              "multiplayer games for 4 players", "games under $0"]
-    filters, fits, aliases = rules(questions + probes)
+    # Question, expected content, expected constraints, should return hits.
+    probes = [
+        ("horror games under $15", "horror", Filters(1500), True),
+        ("adventure games without horror", "adventure", Filters(inclusive=True, exclude=("Horror",)), True),
+        ("multiplayer games for 4 players", "multiplayer", Filters(inclusive=True, players=4), True),
+        ("adventure games under $0", "adventure", Filters(0), False),
+        ("multiplayer for 4 players under $60 without horror", "multiplayer",
+         Filters(6000, False, ("Horror",), 4), True),
+        ("adventure without scary and no shooters", "adventure",
+         Filters(inclusive=True, exclude=("Horror", "Shooter")), True),
+        ("please give me a game", "", Filters(inclusive=True), False),
+        ("zxqvplm blorptastic", "zxqvplm blorptastic", Filters(inclusive=True), False),
+        ("asdfghjkl", "asdfghjkl", Filters(inclusive=True), False),
+    ]
+    inputs = questions + [p[0] for p in probes]
+    filters, fits, aliases = rules(inputs)
+    for (q, terms, expected, _), f in zip(probes, filters[len(cases):], strict=True):
+        if f != expected or clean_query(q, f, aliases) != terms:
+            raise ValueError(f"Unexpected probe interpretation: {q} {f}")
+    example = "please recommend a 3d souls-like game with three friends up to $19.99 each no horror"
+    if clean_query(example, Filters(1999, True, ("Horror",), 4), aliases) != "3d souls-like":
+        raise ValueError("Lost digits or hyphens, or retained constraints")
     if ([f.budget for f in filters[:30] if f.budget is not None] != [3000, 1500, 1500]
             or [f.players for f in filters[:30] if f.players is not None] != [4]
-            or any(f.inclusive for f in filters if f.budget is not None)
-            or filters[-4].budget != 1500 or filters[-3].exclude != ("Horror",)
-            or filters[-2].players != 4 or filters[-1].budget != 0
+            or any(f.inclusive for f in filters[:30] if f.budget is not None)
             or 620 in fits[4] or 739630 not in fits[4]):
         raise ValueError("Hard-filter interpretation changed")
     search = Search(table, encoder(), fits, aliases)
     check_boundaries(search)
     scores = {mode: [] for mode in MODES}
+    comparisons = {weight: [] for weight in (0.4, 0.5, 0.6)}
     timings = {mode: [] for mode in MODES}
     for mode in MODES:
         search.search("puzzle adventure", mode)  # warm caches before timing
-    for n, (q, f) in enumerate(zip(questions + probes, filters, strict=True)):
+    for n, (q, f) in enumerate(zip(inputs, filters, strict=True)):
         # Rotate which mode runs first to distribute cache effects.
         offset = n % len(MODES)
         for mode in MODES[offset:] + MODES[:offset]:
@@ -106,7 +124,7 @@ def main():
             ms = (perf_counter() - start) * 1000
             check_results(ids, rows, f, fits, aliases)
             if n >= len(cases):
-                if bool(ids) != (f.budget != 0):
+                if bool(ids) != probes[n - len(cases)][3]:
                     raise ValueError(f"Unexpected probe result: {mode} {q} {ids}")
                 print(mode, q, len(ids), "passed")
                 continue
@@ -114,6 +132,15 @@ def main():
             scores[mode].append(result)
             timings[mode].append(ms)
             print(n + 1, mode, ids, result, round(ms, 2), "ms")
+        if n < len(cases):
+            lexical, semantic = search.candidates(q, "hybrid", f)
+            for weight, results in comparisons.items():
+                ids = fuse(lexical, semantic, rows, weight)
+                check_results(ids, rows, f, fits, aliases)
+                results.append(score(ids, cases[n]["relevant"]))
+    for weight, results in comparisons.items():
+        recall, ndcg, empty = map(mean, zip(*results))
+        print(f"Lexical weight {weight} Recall@20 {recall:.2%} NDCG@10 {ndcg:.2%} empty {empty:.2%}")
     for mode in MODES:
         recall, ndcg, empty = map(mean, zip(*scores[mode]))
         times = sorted(timings[mode])
