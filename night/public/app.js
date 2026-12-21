@@ -1,3 +1,5 @@
+import {themeMask,checkCatalog} from './catalog.js'
+import {validLibrary,maxGames,maxPlayers,maxGroups,maxNickname,maxRoomName,roomHours,gameLimitText} from './limits.js'
 import {paidFirst} from './price-sort.js'
 import {readTags,mergeTags} from './tag-db.js'
 import {tagIndex} from './tag-index.js'
@@ -19,7 +21,12 @@ function write(k,v){try{localStorage.setItem('hop:'+k,JSON.stringify(v))}catch{t
 const blank=()=>({name:'',ids:[],complete:false,mine:true})
 let identity=read('identity',{token:random(),account:false,me:blank(),groups:[]})
 function localCrew(){return read('local',null)||(identity.me.name?[structuredClone(identity.me)]:null)}
-let crew=localCrew()||structuredClone(sample),demo=!localCrew(),groups=read("groups",[]),room='',info=null
+function restoreCrew(){
+ const saved=localCrew()
+ return {crew:saved||structuredClone(sample),demo:!saved}
+}
+let {crew,demo}=restoreCrew()
+let groups=read("groups",[]),room='',info=null
 let rows=[],games,tags,stamp,list=[],view='All picks',take=8,answer=null,draft,timer,refresh=0,busy=false
 const initial=location.hash.slice(1)
 const own=()=>crew.find(x=>x.mine)||identity.me
@@ -59,7 +66,7 @@ async function api(action,data={},token=identity.token){
  if(!res.ok)throw Object.assign(Error(out.error||'Server unavailable.'),{status:res.status})
  return out
 }
-const labels=m=>tags.filter((t,i)=>i>=7&&m.flags&(1<<i))
+const labels=m=>tags.filter((t,i)=>m.flags&themeMask&(1<<i))
 let missingFor=''
 const pollURL=()=>location.origin+location.pathname+'#'+room
 const confidence=m=>m.confidence||'Unverified'
@@ -102,10 +109,10 @@ function draw(reset=false){
  if(gaps)items.sort((a,b)=>(a.cost??Infinity)-(b.cost??Infinity)||compareVotes(a,b))
  const playerFilter='<label class="gap-filter">Missing a copy<select id="missingFor"><option value="">Anyone</option>'+crew.map((p,i)=>'<option value="'+i+'" '+(p.name===missingFor?'selected':'')+'>'+esc(p.name)+'</option>').join('')+'</select></label>'
  const people=crew.map((p,i)=>'<button class="person" data-act="member:'+i+'"><span class="face">'+esc(p.name[0].toUpperCase())+'</span><span class="info"><b>'+esc(p.name)+(p.mine&&p.name!=='You'?' (you)':'')+'</b><small>'+p.ids.length.toLocaleString()+(p.ids.length===1?' game · ':' games · ')+(declaredFull(p)?'Full list':p.complete?'Old list · review':'Partial list')+'</small></span><span>›</span></button>').join('')
- const count=tags.map((t,i)=>[t,i<7||i===19?0:crew.filter(p=>p.ids.some(id=>games.get(id)?.[3]&(1<<i))).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3)
+ const count=tags.map((t,i)=>[t,!(themeMask&(1<<i))?0:crew.filter(p=>p.ids.some(id=>games.get(id)?.[3]&(1<<i))).length]).filter(a=>a[1]).sort((a,b)=>b[1]-a[1]).slice(0,3)
  const bars=count.map(([t,n])=>line('<small>'+esc(t)+'</small>','<small>'+n+' / '+crew.length+'</small>')+'<div class="meter"><i style="width:'+100*n/crew.length+'%"></i></div>').join('')
  const unchecked=uncheckedGames(crew,games)
- const titleCard=line('<h2>Your crew</h2>','<span class="badge">'+(demo?'Sample':room?(info.expires?'12h room':'Saved group'):'Local')+'</span>')
+ const titleCard=line('<h2>Your crew</h2>','<span class="badge">'+(demo?'Sample':room?(info.expires?roomHours+'h room':'Saved group'):'Local')+'</span>')
  const buttons=room?actions(btn('invite','Invite +','primary'),btn('leave',info.host?'Close room':'Leave')):actions(demo?btn('groups','My groups'):btn('add','+ Add player'),btn('new',disk?'New crew':'Start room','soft'))
  const message=demo?'Try this sample or start with your own games.':room?'Anyone with the invite can join.'+(info.expires?' Ends '+new Date(info.expires).toLocaleString()+'.':''):'Only saved on this device.'
  pollPreview=crewPoll(items,stamp)
@@ -714,15 +721,15 @@ function edit(index,mode='edit',code='',profile=identity.me){
  const main=mode==='join'?'Join room':mode==='new'?'Start a crew':mode==='profile'?'My library':index<0?'Add player':'Edit player'
  const submit=mode==='new'?'Start crew':mode==='join'?'Share & join':'Save'
  const roomNote='Starting or joining a server room, or saving your room entry, shares your nickname, selected game IDs, sources, copy declarations and full or partial status with everyone who joins. Votes are visible in the room.'
- modal(main,(mode==='new'?'<label>Room name<input maxlength="32" id="roomName" value="Friday crew"></label>':'')+
-  '<label>Nickname<input id="nick" maxlength="24" autocomplete="off" placeholder="Your name" value="'+esc(current.name||'')+'"></label>'+
+ modal(main,(mode==='new'?'<label>Room name<input maxlength="'+maxRoomName+'" id="roomName" value="Friday crew"></label>':'')+
+  '<label>Nickname<input id="nick" maxlength="'+maxNickname+'" autocomplete="off" placeholder="Your name" value="'+esc(current.name||'')+'"></label>'+
   libraryMethods(self)+line('<label for="lookup">Choose games</label>','<small id="total"></small>')+
   '<input id="lookup" placeholder="Search Steam games or AppID"><label class="check"><input id="selectedOnly" type="checkbox"> Review selected games only</label><p class="sm">Review to declare your own copy or Steam Families access. Picks and installations alone leave ownership unknown. Shared games may lack simultaneous seats.</p><div id="choices"></div><div id="pager"></div>'+
   btn('clear','Clear selection','roll')+
   '<label class="check"><input id="full" type="checkbox" '+(current.complete?'checked':'')+'> This is a complete list. Mark absent paid games as missing.</label><p class="sm">Leave unchecked for a partial list. Older full lists need a fresh confirmation. Uncheck and recheck to confirm. Steam Families access can be shared, and simultaneous play may need another copy.</p>'+
-  (mode==='new'&&!disk?'<label>Room type<select id="kind"><option value="temporary">12-hour invite</option><option value="permanent">Saved group (account required)</option><option value="local">On this device only</option></select></label>':'')+
+  (mode==='new'&&!disk?'<label>Room type<select id="kind"><option value="temporary">'+roomHours+'-hour invite</option><option value="permanent">Saved group (account required)</option><option value="local">On this device only</option></select></label>':'')+
   (mode==='profile'&&!disk?'<label class="check"><input type="checkbox" id="account" '+(identity.account?'checked disabled':'')+'> Save account on this server with a recovery code</label><p class="sm">Save updates this browser and your active local crew. If the sample crew is showing, you replace it. An account also saves your nickname, game IDs, sources, copy declarations, list status and saved group links on the server. Saving here does not update room entries.</p>':'')+
-  (!disk&&(mode==='profile'||online||mode==='new')?'<p class="sm">'+roomNote+' Temporary rooms last 12 hours. Saved groups keep your entry until you leave or the host closes them.</p>':'<p class="sm">Saved in this browser. No room entry is shared.</p>')+
+  (!disk&&(mode==='profile'||online||mode==='new')?'<p class="sm">'+roomNote+' Temporary rooms last '+roomHours+' hours. Saved groups keep your entry until you leave or the host closes them.</p>':'<p class="sm">Saved in this browser. No room entry is shared.</p>')+
   actions(btn('apply',submit,'primary'),index>=0&&!current.mine?btn('remove','Remove player','danger'):'')+
   (mode==='profile'?actions(!disk&&!identity.account?btn('restore','Restore account','roll'):'',identity.account?btn('manage','Recovery & account','roll'):'',btn('new','New crew','roll')):''))
  configureMethods()
@@ -740,7 +747,7 @@ function edit(index,mode='edit',code='',profile=identity.me){
   e.target.value=''
   const merged=new Set([...draft.ids,...ids])
   const added=merged.size-draft.ids.length
-  if(merged.size>10000)return importNote('Choose up to 10,000 games. Your selection is unchanged.',true)
+  if(merged.size>maxGames)return importNote('Choose up to '+gameLimitText+' games. Your selection is unchanged.',true)
   if(added>0){
    for(const id of ids)if(!draft.proof.has(id))draft.proof.set(id,'i')
    draft.ids=[...merged]
@@ -758,7 +765,7 @@ async function saveAccount(next){
 }
 async function rememberRoom(id,data){
  if(!data.expires&&identity.account){
-  const next=[{id,name:data.name},...identity.groups.filter(g=>g.id!==id)].slice(0,24)
+  const next=[{id,name:data.name},...identity.groups.filter(g=>g.id!==id)].slice(0,maxGroups)
   await saveAccount({...identity,groups:next})
  }
 }
@@ -776,14 +783,14 @@ function offline(){
  synced();opening++;refresh++;room='';info=null
  loadStatus()
  syncRoomURL()
- crew=localCrew()||structuredClone(sample);demo=!localCrew()
+ ;({crew,demo}=restoreCrew())
  box.close();draw(true)
 }
 async function apply(){
  const {index,ids,mode,code}=draft
  const p={name:$('#nick').value.trim(),...draftFields(),mine:mode!=='edit'||!!crew[index]?.mine}
  if(!p.name)throw Error('Enter a nickname.')
- if(ids.length>10000)throw Error('Choose up to 10,000 games.')
+ if(ids.length>maxGames)throw Error('Choose up to '+gameLimitText+' games.')
  if(mode==='profile'){
   if(local()&&!demo&&crew.some(m=>!m.mine&&m.name.toLowerCase()===p.name.toLowerCase()))throw Error('Choose a different name.')
   const was=identity.account
@@ -800,7 +807,7 @@ async function apply(){
    if(!identity.me.name)await saveAccount({...identity,me:p})
    offline();crew=[p];persist();return
   }
-  if(kind==='permanent'&&!identity.account)throw Error('Set up an account in My library first, or choose a 12-hour invite.')
+  if(kind==='permanent'&&!identity.account)throw Error('Set up an account in My library first, or choose a '+roomHours+'-hour invite.')
   const id=random()
   const result=await api('create',{room:id,player:p,name:$('#roomName').value,permanent:kind==='permanent'})
   enter(id,result);await rememberRoom(id,result);invite();return
@@ -811,7 +818,7 @@ async function apply(){
   enter(id,result);await rememberRoom(id,result);return
  }
  if(crew.some((m,i)=>i!==index&&m.name.toLowerCase()===p.name.toLowerCase()))throw Error('Choose a different name.')
- if(index<0){if(crew.length>=12)throw Error('Maximum 12 players.');crew.push(p)}
+ if(index<0){if(crew.length>=maxPlayers)throw Error('Maximum '+maxPlayers+' players.');crew.push(p)}
  else {crew[index]={...p,...ballot(crew[index]),access:crew[index].access};if(p.mine&&!identity.account){identity.me=p;acct()}}
  box.close();persist()
 }
@@ -1164,10 +1171,10 @@ async function action(str){
   }
   if(!box.open||draft!==target||!$('#steam'))return
   if(profile!==$('#steam').value.trim()||!$('#mine').checked||merge!==$('#merge').checked)return importNote('Import settings changed. Your selection is unchanged. Try again.',true)
-  if(!Array.isArray(out.ids)||!out.ids.length||out.ids.length>10000||!out.ids.every(id=>Number.isSafeInteger(id)&&id>0&&id<2147483648))
+  if(!validLibrary(out.ids)||!out.ids.length)
    return importNote('Steam could not confirm a library. Your selection is unchanged. Try Pick Manually or Installed Games.',true)
   const ids=[...new Set(merge?[...draft.ids,...out.ids]:out.ids)]
-  if(ids.length>10000)return importNote('Choose up to 10,000 games. Your selection is unchanged.',true)
+  if(ids.length>maxGames)return importNote('Choose up to '+gameLimitText+' games. Your selection is unchanged.',true)
   const prior=draft.proof
   draft.proof=merge?new Map(prior):new Map()
   for(const id of out.ids)draft.proof.set(id,encode(3,decode(prior.get(id)).claim===2?2:0))
@@ -1185,7 +1192,7 @@ async function action(str){
  }
  case 'reveal':$('#secret').type=$('#secret').type==='text'?'password':'text';break
  case 'groups':groupPanel();break
- case 'saveGroup':modal('Save on this device','<label>Crew name<input id="saveName" maxlength="32" placeholder="Friday crew"></label>'+actions(btn('saveLocal','Save crew','primary')));break
+ case 'saveGroup':modal('Save on this device','<label>Crew name<input id="saveName" maxlength="'+maxRoomName+'" placeholder="Friday crew"></label>'+actions(btn('saveLocal','Save crew','primary')));break
  case 'saveLocal':{
   const name=$('#saveName').value.trim()
   if(!name)throw Error('Give this crew a name.')
@@ -1215,7 +1222,7 @@ async function action(str){
   if(!confirm(a==='delete'?'Delete your server profile and sign out? Separate shared entries remain until you leave their rooms.':'Sign out? You will need your recovery code.'))break
   if(a==='delete')await api('deleteAccount')
   identity={me:blank(),groups:[],token:random(),account:false};acct();loadStatus();write('local',null);offline();break
- case 'privacy':modal('Privacy & data','<p>Independent project. Not affiliated with Valve. Game data and artwork belong to their respective owners. Catalog prices are a US snapshot, not live offers. Steam data is provided as is, without warranties. Verify prices, access and player counts before buying.</p><p>Local crews and account codes stay in this browser. Matching runs here. Opt-in Ask can send sanitized game wording to Google for filters. Solo story ranking can send two preferences and public evidence for up to eight catalog games. The host shares a limited request allowance. Free AI inputs may be reviewed or used to improve Google services. Never enter sensitive or personal information. Cover art is bundled locally. The server uses short-lived counters keyed by a hash of the network address to limit abuse. Steam import sends the profile you enter to Valve through the Worker. The app never saves the profile URL or playtime. The server processes the session code for authentication. Only a derived identifier is stored. It returns game IDs, not playtime.</p><p>Members with a room link can see the names, selected game IDs, sources, copy declarations, list status and votes you share. Leave to remove your entry. Hosts can close rooms. Temporary rooms expire after 12 hours. Permanent groups and accounts remain until removed. Saving an account stores your nickname, selected games, sources, copy declarations, list status and group links. Remove room entries separately before deleting an account. Cloudflare recovery backups may retain earlier data for up to 30 days.</p><p>Player limits use selected PC modes. Community tags alone cannot establish party size. A shared library, private game or special access may change what you actually need to buy.</p>'+actions(btn('wipe','Clear local data','danger')));break
+ case 'privacy':modal('Privacy & data','<p>Independent project. Not affiliated with Valve. Game data and artwork belong to their respective owners. Catalog prices are a US snapshot, not live offers. Steam data is provided as is, without warranties. Verify prices, access and player counts before buying.</p><p>Local crews and account codes stay in this browser. Matching runs here. Opt-in Ask can send sanitized game wording to Google for filters. Solo story ranking can send two preferences and public evidence for up to eight catalog games. The host shares a limited request allowance. Free AI inputs may be reviewed or used to improve Google services. Never enter sensitive or personal information. Cover art is bundled locally. The server uses short-lived counters keyed by a hash of the network address to limit abuse. Steam import sends the profile you enter to Valve through the Worker. The app never saves the profile URL or playtime. The server processes the session code for authentication. Only a derived identifier is stored. It returns game IDs, not playtime.</p><p>Members with a room link can see the names, selected game IDs, sources, copy declarations, list status and votes you share. Leave to remove your entry. Hosts can close rooms. Temporary rooms expire after '+roomHours+' hours. Permanent groups and accounts remain until removed. Saving an account stores your nickname, selected games, sources, copy declarations, list status and group links. Remove room entries separately before deleting an account. Cloudflare recovery backups may retain earlier data for up to 30 days.</p><p>Player limits use selected PC modes. Community tags alone cannot establish party size. A shared library, private game or special access may change what you actually need to buy.</p>'+actions(btn('wipe','Clear local data','danger')));break
  case 'wipe':if(confirm('Clear this browser’s saved crews, session and recovery code? Save any account code first. Server data is separate.')){
   for(const k of ['identity','groups','local'])localStorage.removeItem('hop:'+k)
   if(!disk)history.replaceState(null,'',location.pathname)
@@ -1278,6 +1285,7 @@ async function init(){
  const raw=window.hopData?Uint8Array.from(atob(window.hopData),c=>c.charCodeAt(0)):(await fetch('games.bin',{signal:AbortSignal.timeout(30000)})).body
  const stream=window.hopData?new Blob([raw]).stream():raw
  const data=await new Response(stream.pipeThrough(new DecompressionStream("gzip"))).json()
+ checkCatalog(data.tags)
  rows=data.rows;tags=data.tags;stamp=data.date;games=new Map();rows.forEach((g,i)=>{g[4]=i;games.set(g[0],g)})
  $('#coverage').textContent=rows.length.toLocaleString()+' games · US prices from '+stamp+'. Only '+reviewedIds.length+' games have cached Steam reviews.'
  await genrePicker()

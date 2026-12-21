@@ -1,3 +1,5 @@
+import {isFree,multiplayerMask} from './catalog.js'
+import {maxPlayers} from './limits.js'
 import {reviewSnapshot} from './review-data.js'
 import {decode,declaredFull,evidenceMap} from './lists.js'
 export const sources={
@@ -65,9 +67,10 @@ export function verifiedFit(id,size){
  return !!mode&&mode[0]===2&&checkedLimits.get(id)===mode[1]&&
   Number.isSafeInteger(size)&&size>=mode[0]&&size<=mode[1]
 }
+const friendPassGames=new Set([1426210,2001120])
 export function compare(g,crew){
  const [id,name,price,flags]=g,mode=modes[id]
- const free=price===0&&Boolean(flags&64)
+ const free=isFree(price,flags)
  const states=crew.map(p=>{
   const map=p.library instanceof Map?p.library:evidenceMap(p)
   if(free)return 'Free to play'
@@ -86,14 +89,15 @@ export function compare(g,crew){
  })
  const owner=x=>['Steam reported','Own copy declared','Sample owner'].includes(x)
  const owned=states.filter(owner).length
- if([1426210,2001120].includes(id)&&crew.length===2&&owned){
+ const passEligible=crew.length===2&&friendPassGames.has(id)
+ if(passEligible&&owned){
   for(let i=0;i<2;i++)if(states[i]==='Needs a copy')states[i]="Friend’s Pass"
  }
  const needed=crew.filter((p,i)=>states[i]==='Needs a copy').map(p=>p.name)
  const uncertain=states.map(x=>!owner(x)&&!['Needs a copy','Free to play','Friend’s Pass'].includes(x))
  const unknown=uncertain.filter(Boolean).length
  // An incomplete library cannot establish an exact purchase count.
- const passPair=needed.length===2&&crew.length===2&&[1426210,2001120].includes(id)
+ const passPair=passEligible&&needed.length===2
  const copyCount=unknown?null:passPair?1:needed.length
  // Legacy cost is the catalog estimate for sorting and budget filters only.
  const cost=copyCount===0?0:copyCount!==null&&validCents(price)?price*copyCount:null
@@ -112,7 +116,7 @@ export function rank(games,crew){
  const indexed=crew.map(p=>({...p,library:evidenceMap(p)}))
  for(const id of ids){
   const g=games.get(id)
-  if(!g||(!modes[id]&&!(g[3]&63)))continue
+  if(!g||(!modes[id]&&!(g[3]&multiplayerMask)))continue
   const pick=compare(g,indexed)
   if(pick.confidence==='Verified'&&crew.length>1&&!pick.fits)continue
   matches.push(pick)
@@ -132,7 +136,7 @@ export function libraryPage(ids,games,query='',page=0){
 export function uncheckedGames(crew,games){
  const counts=new Map()
  for(const p of crew)for(const id of new Set(p.ids)){
-  if(!modes[id]&&(games.get(id)?.[3]&63))counts.set(id,(counts.get(id)||0)+1)
+  if(!modes[id]&&(games.get(id)?.[3]&multiplayerMask))counts.set(id,(counts.get(id)||0)+1)
  }
  return [...counts.keys()].sort((a,b)=>counts.get(b)-counts.get(a))
 }
@@ -246,7 +250,7 @@ export function normalizeDeal(raw,packages,now){
 // No package mapping or offer ships enabled. Never reuse a snapshot as a quote.
 export function groupPricing(m,stamp,{expected,quote,now=Date.now()}={}){
  const unavailable={exactCents:null,estimateCents:null}
- if(m.unknown||!Number.isSafeInteger(m.copyCount)||m.copyCount<0||m.copyCount>12||!m.states.length)return unavailable
+ if(m.unknown||!Number.isSafeInteger(m.copyCount)||m.copyCount<0||m.copyCount>maxPlayers||!m.states.length)return unavailable
  if(!m.copyCount)return {...unavailable,exactCents:0}
  const estimateCents=validStamp(stamp)&&validCents(m.price)?m.copyCount*m.price:null
  if(expected?.verified!==true||expected.id!==m.id||!quote||quote.packageId!==expected.packageId||
