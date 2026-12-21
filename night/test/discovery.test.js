@@ -4,7 +4,7 @@ import {readFileSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {steam} from '../logic.js'
 import {addDatasetReviews,reviewFor} from '../public/match.js'
-import {discover,discoveryIndex,recommendations,sortDiscovery} from '../public/discovery.js'
+import {adultTag,softwareTag,mentions,discover,discoveryIndex,recommendations,sortDiscovery} from '../public/discovery.js'
 import {aliases} from '../public/search.js'
 import {tagIndex} from '../public/tag-index.js'
 
@@ -17,6 +17,23 @@ const index=tagIndex(games,tags,aliases)
 const run=(raw,selected=[])=>discover(raw,{games,tags,index,selected,browse:true,scope:'catalog',crew:[]},db)
 const labels=m=>db.names(games.get(m.id))
 
+test('loaded labels resolve singulars, plurals, punctuation and suffixes before titles',()=>{
+ for(const t of db.terms)assert.ok(db.matching(t.label).includes(t.label),t.label)
+ for(const [query,label] of [['zombie','Zombies'],['dinosaur','Dinosaurs'],['pirate','Pirates'],
+   ['platform','Platformer'],['puzzle–platformers','Puzzle-Platformer'],['vampire','Vampires']]){
+  assert.ok(db.matching(query).includes(label))
+  const hits=run(query).picks
+  assert.ok(hits.length>5,query)
+  assert.ok(hits.every(m=>labels(m).some(t=>db.matching(query).includes(t))),query)
+ }
+})
+test('content labels and recorded mentions cover the available fields',()=>{
+ for(const label of ['Sexual Content','NSFW','Hentai','Mature','Nudity','18+'])assert.ok(adultTag.test(label))
+ for(const label of ['Software','Utilities','Video Production'])assert.ok(softwareTag.test(label))
+ for(const text of ['Pirates of space','Includes jump-scares.','Dinosaur'])assert.ok(mentions(text,['pirate','jumpscare','dinosaurs']))
+ assert.ok(!mentions('Escape the carpet',['car']))
+ assert.equal(run('Sexual Content').picks.length,0)
+})
 test('bulk data provides broad tag and review coverage without inventing missing observation dates',()=>{
  assert.ok(db.terms.length>300&&db.reviews.size>50000)
  const missing=[...db.reviews.values()].find(r=>!r.day)

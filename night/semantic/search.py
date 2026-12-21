@@ -8,6 +8,14 @@ import subprocess
 
 from build import HERE, SIZE
 
+ADULT = {"adult", "adult content", "adult only", "adults only", "nsfw", "sexual content",
+         "nudity", "hentai", "erotica", "pornography", "18+", "adults", "mature", "mature content", "sex",
+         "partial nudity", "erotic", "porn"}
+SOFTWARE = {"software", "utilities", "software training", "video production", "audio production",
+            "photo editing", "design & illustration", "animation & modeling", "web publishing",
+            "game development"}
+
+
 MODES = ("lexical", "vector", "hybrid")
 DEPTH = 100
 FREE_FLAG = 1 << 6  # catalog.js
@@ -36,6 +44,8 @@ class Filters:
     inclusive: bool = False
     exclude: tuple[str, ...] = ()
     players: int | None = None
+    adult: bool = False
+    software: bool = False
 
 
 def rules(questions):
@@ -104,6 +114,9 @@ class Search:
 
     def eligible(self, i, f):
         row = self.rows[i]
+        labels = {tag.strip().lower() for tag in row["tags"]}
+        if (not f.adult and labels & ADULT) or (not f.software and labels & SOFTWARE):
+            return False
         if f.budget is not None:
             price = row["price"]
             if price is None or (price == 0 and not row["flags"] & FREE_FLAG):
@@ -133,7 +146,7 @@ class Search:
             for row in rows:
                 if similarity(row[field]) < (floor if allowed else peak):
                     break
-                if not constrained or self.eligible(row["appid"], filters):
+                if self.eligible(row["appid"], filters):
                     allowed.append(row["appid"])
                     if len(allowed) == DEPTH:
                         break

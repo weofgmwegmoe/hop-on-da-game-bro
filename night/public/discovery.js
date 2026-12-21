@@ -3,7 +3,36 @@ import {reviewFor} from './match.js'
 import {lookup} from './title-index.js'
 import {themeMask} from './catalog.js'
 
-const normalize=s=>s.toLowerCase().replace(/[-\s]+/g,' ').trim()
+export const normalize=s=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}+#]+/gu,' ').trim()
+// Generate alternatives, retaining the literal form (both movies and parties end in ies).
+function forms(word){
+ if(!word)return []
+ const keys=[word]
+ if(word.length>3&&/[^sui]s$/.test(word))keys.push(word.slice(0,-1))
+ if(/(?:ch|sh|ss|x|z)es$/.test(word))keys.push(word.slice(0,-2))
+ if(/[^aeiou]ies$/.test(word))keys.push(word.slice(0,-3)+'y')
+ return keys
+}
+export function labelKeys(label){
+ const words=normalize(label).split(' ')
+ const last=words.pop()
+ return forms(last).map(t=>[...words,t].join(' '))
+}
+export function mentions(text,terms){
+ const words=normalize(text).split(' ')
+ return terms.some(term=>{
+  const keys=labelKeys(term)
+  return words.some((w,i)=>forms(w).some(k=>keys.includes(k))||
+   i>0&&forms(words[i-1]+w).some(k=>keys.includes(k)))
+ })
+}
+export const adultTag=/^(?:adult(?:s?(?: only| content)?)?|mature(?: content)?|nsfw|sexual content|sex|(?:partial )?nudity|hentai|erotica?|porn(?:ography)?|18\+)$/i
+export const softwareTag=/^(?:software|utilities|software training|video production|audio production|photo editing|design & illustration|animation & modeling|web publishing|game development)$/i
+export function blockedLabels(terms,pattern){
+ const ids=new Set()
+ for(const t of terms)if(pattern.test(t.label))for(const id of t.ids||[])ids.add(id)
+ return ids
+}
 const byName=(a,b)=>a.name.localeCompare(b.name,'en')||a.id-b.id
 export function discoveryIndex(games,tags,data){
  const rows=new Map(),counts=new Map(),reviews=new Map()
@@ -33,10 +62,22 @@ export function discoveryIndex(games,tags,data){
  const names=g=>[...new Set([...(rows.get(g[0])?.[1]||[]).map(k=>labels[k]),...themes(g)])]
  const popularity=(a,b)=>(reviewFor(b.id)?.total||0)-(reviewFor(a.id)?.total||0)||
   (rows.get(b.id)?.[6]||0)-(rows.get(a.id)?.[6]||0)||a.id-b.id
- const softwareKeys=new Set(terms.filter(t=>['Software','Utilities','Software Training'].includes(t.label)).map(t=>labels.indexOf(t.label)))
+ const softwareKeys=new Set(terms.filter(t=>softwareTag.test(t.label)).map(t=>labels.indexOf(t.label)))
  const software=id=>rows.get(id)?.[1].some(k=>softwareKeys.has(k))||false
+ const labelsByKey=new Map()
+ for(const label of [...terms.map(t=>t.label),...tags]){
+  for(const key of labelKeys(label)){
+   if(!labelsByKey.has(key))labelsByKey.set(key,new Set())
+   labelsByKey.get(key).add(label)
+  }
+ }
+ const matching=name=>{
+  const found=labelKeys(name).flatMap(k=>[...(labelsByKey.get(k)||[])])
+  if(!found.length)for(const key of labelKeys(name))if(key.length>=5)found.push(...(labelsByKey.get(key+'er')||[]))
+  return [...new Set(found)]
+ }
  const termsByName=new Map(terms.map(t=>[t.words,t]))
- return {software,rows,reviews,terms,termsByName,names,popularity,published:data?.published,revision:data?.revision}
+ return {matching,software,rows,reviews,terms,termsByName,names,popularity,published:data?.published,revision:data?.revision}
 }
 
 // A request for style is a preference for documented tags, never a quality score.
@@ -68,9 +109,20 @@ export function discover(raw,options,db,intent){
   return result
  }
  const {games,tags,scope,selected=[]}=options
+ if(db&&scope!=='crew'&&contentRequest(raw)==='browse'){
+  if(!options.includeAdult)return {...fallback(),message:'Enable Include 18+ and mature tags to browse recorded labels. Missing ratings are unknown.'}
+  const name=raw.trim().replace(/ games?$/i,'')
+  const matching=db.matching(name)
+  if(matching.length||adultTag.test(name)){
+   const accepts=matching.map(label=>db.termsByName.get(normalize(label))?.filter(false)).filter(Boolean)
+   const filter={description:'Recorded content tags',accept:id=>accepts.length?accepts.some(t=>t.accept(id)):
+    options.index?.adult?.has(id)||db.names(games.get(id)).some(t=>adultTag.test(t))}
+   return search('',{...options,selected:[...selected,filter]})
+  }
+ }
  if(!db||scope==='crew'||!raw.trim()||contentRequest(raw)||intent||options.omit||
    /(?:^|\s)like\s|\b(similar|except|nothing|never|but|or|we|our|crew|own|owned|together|friends|reviews?|positive|per|each|total)\b|[%+€£¥]/i.test(raw)||
-   parseLocal(raw).bad||!db.termsByName.has(normalize(raw).replace(/^something /,''))&&lookup(games,raw,false,true).length)return fallback()
+   parseLocal(raw).bad||!db.matching(normalize(raw).replace(/^something /,'')).length&&lookup(games,raw,false,true).length)return fallback()
  const groups=[],excluded=[],limits=[]
  let rest=raw.toLowerCase().replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim()
  rest=rest.replace(/\b(?:i['’]m|i am) looking for\b/g,' ').replace(/\bwith (?:a )?focus on\b/g,' ')
@@ -79,10 +131,15 @@ export function discover(raw,options,db,intent){
  if(budget){limits.push(budget[0]);rest=rest.replace(budget[0],' ').trim()}
  const termsByLength=[...new Set([...db.termsByName.keys(),...tags.map(normalize)])].sort((a,b)=>b.length-a.length)
  rest=rest.replace(/\b(?:without|not|no|avoid|exclude|excluding)\s+(.+?)(?=\s+(?:without|not|no|avoid|exclude|excluding)\b|$)/g,(full,tail)=>{
-  const name=termsByLength.find(t=>tail===t||tail.startsWith(t+' '))
+  const words=normalize(tail).split(' ')
+  let name=''
+  for(let n=words.length;n>0;n--){
+   const prefix=words.slice(0,n).join(' ')
+   if(db.matching(prefix).length){name=prefix;break}
+  }
   if(!name||/^(?:co op|free|multiplayer)/.test(name))return full
-  excluded.push(db.termsByName.get(name)?.label||tags.find(t=>normalize(t)===name))
-  return tail.slice(name.length)
+  excluded.push(...db.matching(name))
+  return normalize(tail).slice(name.length)
  })
  if(/\b(without|not|no|avoid|exclude|excluding)\b/.test(rest))return fallback()
  rest=rest.replace(/\b(?:co[ -]?op|cooperative|multiplayer|free(?: to play)?|for \d+(?: players?)?|\d+[ -]players?)\b/g,token=>{
@@ -102,13 +159,25 @@ export function discover(raw,options,db,intent){
   if(!words[i])continue
   for(let end=Math.min(i+maxWords,words.length);end>i;end--){
    const name=words.slice(i,end).join(' ')
-   const term=db.termsByName.get(name)
-   const label=term?.label||tags.find(t=>normalize(t)===name)
-   if(!label||['free to play','multiplayer','online co op','co op'].includes(name))continue
-   groups.push([label]);words.fill('',i,end);i=end-1;break
+   const labels=db.matching(name)
+   if(!labels.length||['free to play','multiplayer','online co op','co op'].includes(name))continue
+   groups.push(labels);words.fill('',i,end);i=end-1;break
   }
  }
- if(!groups.length||words.join(' ').replace(fillers,' ').trim())return fallback()
+ if(!groups.length||words.join(' ').replace(fillers,' ').trim()){
+  const result=fallback()
+  // Free text is only a last resort for plain keywords. Never relax a filter.
+  if(!result.understood&&!result.suggestion&&options.descriptions&&/^[\p{L}]{4,}$/u.test(raw)&&
+    !limits.length&&!excluded.length&&!parseLocal(raw).filters.length&&raw.replace(fillers,'').trim()){
+   const hits=new Set()
+   // Only Unicode letters pass the guard above. No label text enters this expression.
+   const stems=labelKeys(raw)
+   const test=new RegExp('(?:^| )('+stems.map(k=>k.replace(/y$/,'(?:y|ie)')).join('|')+')(?:e?s)?(?: |$)')
+   for(const [id,row] of games)if(test.test(normalize(row[1]))||options.descriptions[id]&&test.test(normalize(options.descriptions[id])))hits.add(id)
+   if(hits.size)return search('',{...options,selected:[...selected,{description:'Title or summary mention',accept:id=>hits.has(id)}]})
+  }
+  return result
+ }
  const filters=groups.map(labels=>{
   const tests=labels.map(label=>db.termsByName.get(normalize(label))?.filter(false)).filter(Boolean)
   const mask=tags.reduce((m,t,i)=>labels.includes(t)?m|(1<<i):m,0)

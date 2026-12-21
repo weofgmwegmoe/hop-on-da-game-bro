@@ -1,6 +1,6 @@
 import {themeMask,checkCatalog} from './catalog.js'
 import {validLibrary,maxGames,maxPlayers,maxGroups,maxNickname,maxRoomName,roomHours,gameLimitText} from './limits.js'
-import {discover,discoveryIndex,recommendations,sortDiscovery} from './discovery.js'
+import {normalize,labelKeys,mentions,adultTag,softwareTag,blockedLabels,discover,discoveryIndex,recommendations,sortDiscovery} from './discovery.js'
 import {catalogGame} from './search.js'
 import {addDatasetReviews} from './match.js'
 import {paidFirst} from './price-sort.js'
@@ -18,7 +18,7 @@ const $=q=>document.querySelector(q),box=$("dialog"),dash=$("#dash")
 const esc=s=>String(s).replace(/[&<>"']/g,x=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[x]))
 const money=n=>n==null?'Unknown':n===0?'$0':'$'+(n/100).toFixed(2)
 const random=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),x=>x.toString(16).padStart(2,'0')).join('')
-const disk=location.protocol==='file:',local=()=>!room
+const disk=location.protocol==='file:'||location.hostname.endsWith('.github.io'),local=()=>!room
 function read(k,d){try{return JSON.parse(localStorage.getItem('hop:'+k))??d}catch{return d}}
 function write(k,v){try{localStorage.setItem('hop:'+k,JSON.stringify(v))}catch{tell('Can’t save on this browser.')}}
 const blank=()=>({name:'',ids:[],complete:false,mine:true})
@@ -46,7 +46,7 @@ const actions=(...b)=>'<div class="actions">'+b.join('')+'</div>'
 const line=(a,b)=>'<div class="line">'+a+b+'</div>'
 const entry=(a,t,r)=>'<button class="mini" data-act="'+a+'"><span>'+esc(t)+'</span><small>'+esc(r)+'</small></button>'
 const badge=m=>'<span class="badge '+(m.ready?'yes':m.needed.length?'warn':'')+'">'+esc(m.status)+'</span>'
-let discovery,descriptions={}
+let discovery,descriptions={},summariesReady
 const onlySaved=$('#onlySaved')
 onlySaved.onchange=()=>{
  if(onlySaved.checked&&!identity.me.ids.length){onlySaved.checked=false;edit(-1,'profile');return}
@@ -54,9 +54,16 @@ onlySaved.onchange=()=>{
  else if(onlySaved.checked)action('feed:library')
  else action('feed:popular')
 }
+const includeAdult=$('#includeAdult')
+includeAdult.checked=false
+includeAdult.onchange=()=>{
+ if(!answer||answer.scope==='crew')return
+ if(answer.feed){answer.page=0;answer.order=null;showAnswer(answer)}
+ else ask(answer.raw,true)
+}
 const hideSoftware=$('#hideSoftware')
 hideSoftware.onchange=()=>{
- if(answer){answer.page=0;answer.order=null;showAnswer(answer)}
+ includeAdult.onchange()
 }
 const remoteArt=$('#remoteArt')
 remoteArt.checked=read('remoteArt',false)===true
@@ -272,7 +279,7 @@ function switchView(next){
   if(opening){heldSearch=answer;answer=null}
   else {answer=heldSearch;heldSearch=null;$('#crewQuestion').value=''}
   assistant=opening
-  if(answer)showAnswer(answer,true)
+  if(answer?.result)showAnswer(answer,true)
   else $('#reply').hidden=true
  }
  $('#assistantView').hidden=!opening
@@ -321,12 +328,22 @@ const selectedGenres=()=>Array.from(applied.values(),({term,negative})=>term.fil
 async function genrePicker(){
  let index,data,warning=''
  try{
-  data=disk?null:await (await fetch('tag-data.json',{signal:AbortSignal.timeout(1800)})).json()
+  data=location.protocol==='file:'?null:await (await fetch('tag-data.json',{signal:AbortSignal.timeout(1800)})).json()
   index=tagIndex(games,tags,aliases,data)
  }catch{
   warning=' Extra metadata unavailable.'
   index=tagIndex(games,tags,aliases)
  }
+ function indexContent(){
+  index.adult=blockedLabels(index.terms,adultTag)
+  index.software=blockedLabels(index.terms,softwareTag)
+  index.extraNames=new Map()
+  for(const t of index.terms)for(const id of t.ids||[]){
+   if(!index.extraNames.has(id))index.extraNames.set(id,[])
+   index.extraNames.get(id).push(t.label)
+  }
+ }
+ indexContent()
  catalogIndex=index
  $('#storyExample').onclick=()=>{
   $('#question').value='story-driven games'
@@ -349,6 +366,7 @@ async function genrePicker(){
    const next=tagIndex(games,tags,aliases,merged)
    const {source,revision,rights,matched,complete}=merged.importInfo
    catalogIndex=index=next
+   indexContent()
    terms=new Map([...index.terms,...discovery.terms].map(t=>[t.key,t]))
    status.textContent=source+' · '+revision+' · '+rights+' · '+matched+' catalog rows, '+complete+' complete, '+(matched-complete)+' partial, '+(games.size-matched)+' unknown.'
    turn++;answer=null;$('#reply').hidden=true;$('#ask button').disabled=false
@@ -360,8 +378,10 @@ async function genrePicker(){
  }
  let limit=32
  function render(){
-  const words=input.value.toLowerCase().trim().split(/\s+/)
-  const found=[...discovery.terms.filter(t=>words.every(w=>t.words.includes(w))),...index.find(input.value)]
+  const words=normalize(input.value).split(' ')
+  const found=[...terms.values()].filter(t=>t.count&&words.every(w=>
+   labelKeys(w).some(k=>normalize(t.words).includes(k)||labelKeys(t.label).includes(k))))
+   .sort((a,b)=>a.label.localeCompare(b.label,'en')||b.count-a.count)
   const shown=found.slice(0,limit)
   $('#tagStats').textContent=shown.length+' shown · '+found.length+' matching of '+terms.size+' labels · '+index.assignments.toLocaleString()+' base assignments across '+index.covered.toLocaleString()+' games. '+index.supplemental+' games have supplemental labels. Additional dataset tags show recorded labels only. Missing labels and content ratings are unknown. − on partial supplemental lists cannot confirm absence.'+warning
   more.hidden=found.length<=limit
@@ -431,7 +451,7 @@ async function loadDiscovery(){
   return
  }
  status.textContent='Checking local descriptions…'
- unpackFile('descriptions.bin').then(data=>{
+ summariesReady=unpackFile('descriptions.bin').then(data=>{
   if(data.revision!==discovery.revision)throw Error('Dataset revision mismatch')
   if(!data.items||typeof data.items!=='object'||Array.isArray(data.items))throw Error('Invalid summary data')
   return data.items
@@ -452,13 +472,108 @@ function feedResult(feed){
   'Saved library · '+(identity.me.ids.length-source.length)+' outside this catalog':
   'Review count first, then recorded peak players, then unknown · not live'}
 }
+const compactHyphens=s=>s.toLowerCase().replace(/(\p{L})[-‐‑](?=\p{L})/gu,'$1')
+function exclusions(raw){
+ const without=[]
+ if(!/\bwithout\b/i.test(raw))return {query:raw,without}
+ const query=raw.replace(/\bwithout\s+(?!paying\b|buying\b|spending\b)(.+?)(?=[,;?!]|\s+(?:without|under|below|up to|at most|less than|for|with|but|no|avoid|excluding|budget|within|cheaper than|\d+[ -]players?)\b|\s*\$|$)/gi,(_,phrase)=>{
+  const terms=compactHyphens(phrase).replace(/^cheap\s+/,'').match(/[\p{L}\d]+/gu)||[]
+  for(const word of terms){
+   if(/^(a|an|the|any|too|much|lots|of|and|or|anyone|please|being)$/.test(word))continue
+   without.push(word)
+  }
+  // Keep recognized negative genre aliases in the original JS parser.
+  return parseLocal('without '+phrase.replace(/^being /i,'')).exclude.map(t=>' no '+t+' ').join(' ')
+ }).replace(/\s+/g,' ').replace(/\b(?:but|and|with)\s*$/i,'').trim()
+ return {query,without}
+}
+const softwareTitle=/\b(?:movie studio|video edit(?:or|ing)|screen recorder)\b/i
+function categories(a,query){
+ const software=/\b(?:software|utilities|video editors?|movie studio|video production)\b/i.test(query)
+ const explicit=pattern=>a.selected?.some(t=>!t.negative&&pattern.test(t.label||t))
+ return {software:software||explicit(softwareTag)||a.scope==='catalog'&&!hideSoftware.checked,
+  adult:includeAdult.checked}
+}
+function filterDiscovery(a,result){
+ const {query,without}=a.constraints||exclusions(a.raw)
+ const {software:allowSoftware,adult:allowAdult}=categories(a,query)
+ result.picks=result.picks.filter(m=>{
+  const row=games.get(m.id)
+  if(!row)return false
+  const names=discovery.names(row)
+  if(!allowSoftware&&(catalogIndex.software.has(m.id)||softwareTitle.test(m.name)||names.some(t=>softwareTag.test(t))))return false
+  if(!allowAdult && (catalogIndex.adult.has(m.id)||names.some(t=>adultTag.test(t))||/\b(?:hentai|nsfw|porn|sex simulator)\b/i.test(m.name)))return false
+  if(!without.length)return true
+  const text=[m.name,...names,...(catalogIndex.extraNames.get(m.id)||[]),...tags.filter((_,i)=>row[3]&(1<<i)),descriptions[m.id]||''].join('\n')
+  return !mentions(text,without)
+ })
+ if(without.length)result.summary+=' · Excluded recorded mentions of '+without.join(', ')+'. Missing details remain unknown.'
+}
+
+// Only promote within a resolved JS result set. For previously unrecognized
+// prose, run the existing JS filter engine on the pilot candidates themselves.
+function pilotPicks(a,options){
+ const q=a.constraints.query.toLowerCase(),f=parseLocal(q)
+ const limits=[]
+ let rest=q.replace(/\b(?:under|less than|below|up to|at most|budget(?: of)?|no more than|within|cheaper than)\s*\$?\s*\d+(?:\.\d{1,2})?|\$\s*\d+(?:\.\d{1,2})?|\b(?:for \d+(?: (?:players?|people))?|(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -]players?|multiplayer|free to play)\b/g,term=>{
+  limits.push(term)
+  return ' '
+ })
+ // Never reinterpret residual quantities or unrecognized limits as vibes.
+ for(const tag of f.exclude)rest=rest.replace(new RegExp('\\b(?:no|avoid|not|exclude|excluding|except) (?:'+aliases[tag]+')\\b'),' ')
+ if(/[\d$]|\b(?:no|not|except|avoid|exclude|excluding|without|under|below|budget|players?|people|less than|at most|within|at least|over|cheaper|more than)\b/.test(rest))return null
+ const hard=[...limits,...f.filters,...f.exclude.map(t=>'no '+t),f.coop?'co-op':'',f.free?'free':''].join(' ').trim()
+ const subset=new Map(a.ids.map(id=>[id,games.get(id)]))
+ if(!hard&&!a.selected.length)return {understood:true,picks:[...subset.values()].map(catalogGame),summary:'Suggested matches'}
+ return search(hard,{...options,scope:'catalog',games:subset,crew:[]})
+}
+async function localHybrid(a){
+ const {query,without}=a.constraints,f=parseLocal(query)
+ if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||!safePrompt(query)||f.bad||f.missing||f.owned||
+    correction(query)!==query||similarityTarget(query)||visualRequest(query)||usesLocalTags(catalogIndex,query)||
+    /^(?:\d+|title |appid |["“])|[%+€£¥]|\b(?:crew|our|owned|library|total|reviews?|positive|steam deck|cross[ -]?play|voice chat|on sale|live price|current price|early access|eur|gbp|cad|aud|jpy)\b/i.test(query))return
+ const players=query.match(/\b(?:for (\d+)|(\d+)[ -]players?)\b/i)
+ try{
+  const response=await fetch('/api/semantic',{method:'POST',credentials:'omit',redirect:'error',
+   headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3500),
+   body:JSON.stringify({query,without,...categories(a,query),budget:f.budget,inclusive:f.inclusive,exclude:f.exclude,
+    players:players?Number(players[1]||players[2]):null})})
+  if(!response.ok)throw Error()
+  const {size,ids,lexical,vector}=await response.json()
+  if(size!==10000||typeof lexical!=='boolean'||typeof vector!=='boolean'||!Array.isArray(ids)||ids.length>200||new Set(ids).size!==ids.length||ids.some(id=>!games.has(id)))throw Error()
+  a.ids=ids
+  a.mode=lexical&&vector?'hybrid':vector?'vector':'lexical'
+ }catch{a.offline=true}
+}
 const pageSize=10
 function showAnswer(a,reuse=false){
  if(!reuse){
-  const options={rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
-  const result=a.feed?feedResult(a.feed):discover(a.raw,options,discovery,a.intent)
+  const options={descriptions,includeAdult:includeAdult.checked,rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
+  let result=a.feed?feedResult(a.feed):discover(a.constraints?.query??a.raw,options,discovery,a.intent)
   a.defaultSort=a.feed==='popular'?'popular':'match'
   if(result.unknown?.length){result.picks=result.unknown;result.showUnknown=true}
+  if(a.scope!=='crew'){
+   const direct=result.similar||result.visual||result.story||result.references||result.choices||result.suggestion||
+    result.showUnknown||result.content||result.needsCrew||/Title search|Exact title|Steam AppID|^Title ·/i.test(result.summary)
+   const pilotOnly=a.ids?.length&&!direct&&!result.understood&&
+    /^(?:Search not understood|Cannot verify “)/.test(result.message||'')&&
+    !/\b(?:\d+ friends?|only|must|never)\b|\d+\s*[-–]\s*\d+/i.test(a.constraints.query)
+   if(pilotOnly)result=pilotPicks(a,options)??result
+   filterDiscovery(a,result)
+   if(a.ids&&!direct){
+    const positions=new Map(a.ids.map((id,i)=>[id,i]))
+    const saved=a.scope==='catalog'&&onlySaved.checked?new Set(identity.me.ids):null
+    const matches=result.picks.some(m=>positions.has(m.id)&&(!saved||saved.has(m.id)))
+    const rank=matches&&!a.order&&(!a.sort||a.sort==='match')
+    if(rank)result.picks.sort((x,y)=>(positions.get(x.id)??Infinity)-(positions.get(y.id)??Infinity))
+    if(pilotOnly){
+     result.picks=result.picks.filter(m=>positions.has(m.id))
+     if(!rank)result.picks.sort((x,y)=>games.get(x.id)[4]-games.get(y.id)[4])
+    }
+    result.source=matches?'Local '+a.mode+(rank?' ranking':' matches')+' · 10,000-game pilot':
+     'Local search · No eligible pilot matches'
+   }else if(a.offline&&!direct)result.source='Local search · Hybrid unavailable'
+  }
   if(!a.standard&&!a.order){
    if(a.sort==='paid')result.picks.sort(paidFirst)
    else if(a.sort==='price')result.picks.sort((x,y)=>(x.cost??Infinity)-(y.cost??Infinity))
@@ -475,7 +590,7 @@ function showAnswer(a,reuse=false){
    result.summary+=' · Saved games only'
    if(!result.picks.length&&result.understood)result.message='No matches in My games. Uncheck Search my games only to try the full catalog.'
   }
-  if(a.scope==='catalog'&&a.feed!=='library'&&!onlySaved.checked&&hideSoftware.checked){
+  if(a.scope==='catalog'&&hideSoftware.checked){
    const before=result.picks.length
    result.picks=result.picks.filter(m=>!discovery.software(m.id))
    const hidden=before-result.picks.length
@@ -544,7 +659,7 @@ function showAnswer(a,reuse=false){
   coverage='<p class="sm">Editorial style match against '+target+'. Points count shared visual cues. Open a game for sources or try “like Silent Hill 2 visually”.</p>'+coverage
  }
  const tools=line('<strong id="resultCount" tabindex="-1">'+progress+'</strong>',picks.length>1&&!a.order&&a.reason!=='waiting'?btn('mixResults','Shuffle'):'')
- const source=a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search'
+ const source=a.result.source||(a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search')
  reply.innerHTML=line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog','Crew + catalog'):summary):'')+'</p>'+(picks.length?reviewSort(a):'')+coverage+tools+text+paging+(picks.length?'<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
  if(a.scope==='solo'){
   const controls=a.result.needsCrew?actions(btn('profile','Add my games','primary'),btn('browse','Browse catalog')):''
@@ -595,6 +710,10 @@ async function ask(raw,localOnly=false){
  const ticket=++turn
  if(board&&!assistant)switchView('browse')
  const state={raw,scope:assistant?(soloAsk()?'solo':'crew'):'catalog',selected:assistant?[]:selectedGenres()}
+ if(state.scope!=='crew'&&answer?.scope===state.scope&&!answer.feed&&answer.sort){
+  state.sort=answer.sort
+  state.standard=answer.standard
+ }
  if(state.scope!=='crew'&&!state.selected.length&&/^(?:what (?:game )?should i play|recommend (?:me )?(?:a game|some games|something)|pick (?:me )?a game)(?: tonight)?[?!.]*$/i.test(raw.trim())){
   state.feed=state.scope==='catalog'&&onlySaved.checked?'library':identity.me.ids.length?'personal':'popular'
   answer=state;showAnswer(state);revealAnswer();return
@@ -653,7 +772,14 @@ async function ask(raw,localOnly=false){
   }catch(e){state.reason=e.status===429?'quota':'unavailable'}
   finally{if(ticket===turn)$('#ask button').disabled=false}
  }
- if(answer===state){
+ if(state.scope!=='crew'&&!optIn&&raw){
+  $('#reply').hidden=true
+  hint.textContent='Searching locally…'
+  state.constraints=exclusions(raw)
+  await Promise.all([localHybrid(state),state.constraints.without.length||/^[\p{L}]+$/u.test(raw)?summariesReady:null])
+  if(ticket===turn)hint.textContent=assistant?crewHint():''
+ }
+ if(answer===state&&ticket===turn){
   showAnswer(state)
   if(!optIn||state.reason==='private'||parseLocal(raw).bad)revealAnswer()
  }
