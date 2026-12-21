@@ -1,0 +1,171 @@
+import {catalogGame,search,contentRequest,parseLocal} from './search.js'
+import {reviewFor} from './match.js'
+import {lookup} from './title-index.js'
+import {themeMask} from './catalog.js'
+
+const normalize=s=>s.toLowerCase().replace(/[-\s]+/g,' ').trim()
+const byName=(a,b)=>a.name.localeCompare(b.name,'en')||a.id-b.id
+export function discoveryIndex(games,tags,data){
+ const rows=new Map(),counts=new Map(),reviews=new Map()
+ const labels=data?.labels||[]
+ if(data&&(data.version!==1||!Number.isSafeInteger(data.revision)||!Array.isArray(labels)||
+  !labels.every(t=>typeof t==='string'&&t.length>0&&t.length<=80)||!Array.isArray(data.rows)||
+  !/^\d{4}-\d\d-\d\d$/.test(data.published)))throw Error('Unsupported discovery data')
+ for(const row of data?.rows||[]){
+  const [id,keys,p,n,day,hash,peak]=row
+  if(!games.has(id))continue
+  if(rows.has(id)||!Array.isArray(keys)||!keys.every(k=>Number.isInteger(k)&&labels[k])||
+   !Number.isSafeInteger(peak)||peak<0||typeof hash!=='string'||hash&&!/^[a-f0-9]{32,64}$/.test(hash)||
+   day!==null&&!/^\d{4}-\d\d-\d\d$/.test(day))throw Error('Invalid discovery row')
+  rows.set(id,row)
+  for(const k of keys)counts.set(k,(counts.get(k)||0)+1)
+  if([p,n].every(v=>Number.isSafeInteger(v)&&v>=0)&&p+n>0&&Number.isSafeInteger(p+n)){
+   reviews.set(id,{id,positive:p,total:p+n,rate:p/(p+n),source:'FronkonGames',day,published:data.published,
+    url:'https://store.steampowered.com/app/'+id+'/#app_reviews_hash'})
+  }
+ }
+ const terms=labels.map((label,k)=>({
+  key:'dataset:'+k,label,display:label,type:'Steam dataset',kind:'dataset',count:counts.get(k)||0,
+  words:normalize(label),filter:negative=>({negative,kind:'dataset',label,description:(negative?'Exclude recorded ':'')+label,
+   accept:id=>{const keys=rows.get(id)?.[1];return !!keys?.length&&keys.includes(k)!==negative}})
+ })).filter(t=>t.count)
+ const themes=g=>tags.filter((_,i)=>g[3]&themeMask&(1<<i))
+ const names=g=>[...new Set([...(rows.get(g[0])?.[1]||[]).map(k=>labels[k]),...themes(g)])]
+ const popularity=(a,b)=>(reviewFor(b.id)?.total||0)-(reviewFor(a.id)?.total||0)||
+  (rows.get(b.id)?.[6]||0)-(rows.get(a.id)?.[6]||0)||a.id-b.id
+ const softwareKeys=new Set(terms.filter(t=>['Software','Utilities','Software Training'].includes(t.label)).map(t=>labels.indexOf(t.label)))
+ const software=id=>rows.get(id)?.[1].some(k=>softwareKeys.has(k))||false
+ const termsByName=new Map(terms.map(t=>[t.words,t]))
+ return {software,rows,reviews,terms,termsByName,names,popularity,published:data?.published,revision:data?.revision}
+}
+
+// A request for style is a preference for documented tags, never a quality score.
+const style=['Cinematic','Beautiful','Realistic','Stylized','Pixel Graphics','Hand-drawn']
+const story=['Story Rich','Narrative','Choices Matter']
+const phrases=[
+ [/\b(?:(?:good|great|beautiful|amazing|stunning|gorgeous|impressive|high quality|nice|best|cool) )?(?:visuals|graphics|art direction|art style)\b/g,style],
+ [/\b(?:story[ -]driven|story rich|storytelling|stories|storyline|story|plot|narrative)\b/g,story],
+ [/\b(?:chill|cozy|cosy|unwind|relaxing)\b/g,['Relaxing','Cozy']],
+ [/\b(?:spooky|scary|creepy|frightening)\b/g,['Horror','Psychological Horror']]
+]
+const fillers=/\b(?:i|i'm|want|would|love|looking|look|can|you|me|my|to|play|please|recommend|suggest|find|show|give|some|something|a|an|the|games?|that|has|have|is|with|and|also|really|very|good|great|amazing|best|fun|strong|immersive|beautiful|nice|tonight|for me)\b/g
+export function discover(raw,options,db,intent){
+ const fallback=()=>{
+  const result=search(raw,options,intent)
+  if(result.similar&&!result.visual&&result.seedId&&db){
+   const seed=options.games.get(result.seedId)
+   const shared=new Set(db.names(seed))
+   const weights=new Map(db.terms.map(t=>[t.label,Math.log1p(options.games.size/t.count)]))
+   for(const m of result.picks){
+    const labels=db.names(options.games.get(m.id))
+    const overlap=labels.filter(t=>shared.has(t))
+    m.affinity=overlap.reduce((sum,t)=>sum+(weights.get(t)||1),0)/Math.sqrt(labels.length||1)
+    m.reason='Shared tags · '+overlap.sort((a,b)=>(weights.get(b)||1)-(weights.get(a)||1)).slice(0,4).join(' · ')
+   }
+   result.picks.sort((a,b)=>b.affinity-a.affinity||db.popularity(a,b))
+   result.summary=result.summary.replace('shared themes first','shared tags weighted by rarity')
+  }
+  return result
+ }
+ const {games,tags,scope,selected=[]}=options
+ if(!db||scope==='crew'||!raw.trim()||contentRequest(raw)||intent||options.omit||
+   /(?:^|\s)like\s|\b(similar|except|nothing|never|but|or|we|our|crew|own|owned|together|friends|reviews?|positive|per|each|total)\b|[%+€£¥]/i.test(raw)||
+   parseLocal(raw).bad||!db.termsByName.has(normalize(raw))&&lookup(games,raw,false,true).length)return fallback()
+ const groups=[],excluded=[],limits=[]
+ let rest=raw.toLowerCase().replace(/[?!,]/g,' ').replace(/\s+/g,' ').trim()
+ rest=rest.replace(/\b(?:i['’]m|i am) looking for\b/g,' ').replace(/\bwith (?:a )?focus on\b/g,' ')
+ // Delegate price handling to the same strict budget parser as regular searches.
+ const budget=rest.match(/\b(?:under|below|less than|up to|at most|cheaper than)\s*\$?\s*\d+(?:\.\d{1,2})?(?![\d.])/)
+ if(budget){limits.push(budget[0]);rest=rest.replace(budget[0],' ').trim()}
+ const termsByLength=[...new Set([...db.termsByName.keys(),...tags.map(normalize)])].sort((a,b)=>b.length-a.length)
+ rest=rest.replace(/\b(?:without|not|no|avoid|exclude|excluding)\s+(.+)$/,(full,tail)=>{
+  const name=termsByLength.find(t=>tail===t||tail.startsWith(t+' '))
+  if(!name||/^(?:co op|free|multiplayer)/.test(name))return full
+  excluded.push(db.termsByName.get(name)?.label||tags.find(t=>normalize(t)===name))
+  return tail.slice(name.length)
+ })
+ if(/\b(without|not|no|avoid|exclude|excluding)\b/.test(rest))return fallback()
+ rest=rest.replace(/\b(?:co[ -]?op|cooperative|multiplayer|free(?: to play)?|for \d+(?: players?)?|\d+[ -]players?)\b/g,token=>{
+  limits.push(token);return ' '
+ })
+ const available=new Set([...db.termsByName.keys(),...tags.map(normalize)])
+ const add=names=>{
+  const labels=names.filter(t=>available.has(normalize(t)))
+  if(labels.length)groups.push(labels)
+  return labels.length?' ':' unmatched '
+ }
+ for(const [pattern,labels] of phrases)rest=rest.replace(pattern,()=>add(labels))
+ // Match the longest dataset phrases first. Never build regexes from CSV text.
+ const words=normalize(rest).split(' ')
+ for(let i=0;i<words.length;i++){
+  if(!words[i])continue
+  for(let end=Math.min(i+6,words.length);end>i;end--){
+   const name=words.slice(i,end).join(' ')
+   const term=db.termsByName.get(name)
+   const label=term?.label||tags.find(t=>normalize(t)===name)
+   if(!label||['free to play','multiplayer','online co op','co op'].includes(name))continue
+   groups.push([label]);words.fill('',i,end);i=end-1;break
+  }
+ }
+ if(!groups.length||words.join(' ').replace(fillers,' ').trim())return fallback()
+ const filters=groups.map(labels=>{
+  const tests=labels.map(label=>db.termsByName.get(normalize(label))?.filter(false)).filter(Boolean)
+  const mask=tags.reduce((m,t,i)=>labels.includes(t)?m|(1<<i):m,0)
+  return {kind:'dataset',description:labels.join(' / '),accept:id=>!!(games.get(id)?.[3]&mask)||tests.some(t=>t.accept(id))}
+ })
+ for(const label of excluded){
+  const test=db.termsByName.get(normalize(label))?.filter(false)
+  const bit=tags.indexOf(label)
+  filters.push({kind:'dataset',description:'Exclude recorded '+label,accept:id=>{
+   const flags=games.get(id)?.[3]||0
+   if(bit<0&&!db.rows.get(id)?.[1].length)return false
+   if(bit>=0&&!(flags&themeMask)&&!db.rows.get(id)?.[1].length)return false
+   return !(bit>=0&&flags&(1<<bit))&&!test?.accept(id)&&!(label==='Horror'&&options.index?.horror.has(id))
+  }})
+ }
+ const result=search(limits.join(' '),{...options,featured:null,selected:[...selected,...filters]})
+ for(const m of result.picks){
+  const recorded=db.names(games.get(m.id))
+  m.reason='Matched · '+[...new Set(groups.flat().filter(t=>recorded.includes(t)))].join(' · ')
+ }
+ result.summary='Recorded tags · '+filters.map(t=>t.description).join(' + ')+(limits.length?' · '+limits.join(' '):'')+(excluded.length?' · absence unverified':'')
+ return result
+}
+
+export function recommendations(games,db,profile,minutes={}){
+ const owned=new Set(profile?.ids||[])
+ const played=[...owned].filter(id=>games.has(id)&&db.names(games.get(id)).length&&Number.isSafeInteger(minutes[id])&&minutes[id]>0)
+ const seeds=played.length?played:[...owned].filter(id=>games.has(id))
+ const weights=new Map()
+ let minimumOverlap=1
+ const frequency=new Map(db.terms.map(t=>[t.label,t.count]))
+ for(const id of seeds){
+  const labels=db.names(games.get(id))
+  if(labels.length>=2)minimumOverlap=2
+  const weight=(played.length?Math.log1p(minutes[id]):1)/Math.sqrt(labels.length||1)
+  for(const label of labels)weights.set(label,(weights.get(label)||0)+weight)
+ }
+ for(const [label,w] of weights)weights.set(label,w*Math.log(1+games.size/(frequency.get(label)||games.size)))
+ const picks=[]
+ if(weights.size)for(const g of games.values()){
+  if(owned.has(g[0]))continue
+  const labels=db.names(g)
+  let score=0,matches=0
+  for(const tag of labels)if(weights.has(tag)){
+   score+=weights.get(tag)
+   matches++
+  }
+  // A single incidental tag is too broad for a multi-tag profile.
+  if(matches>=minimumOverlap)picks.push({...catalogGame(g),affinity:score/Math.sqrt(labels.length)})
+ }
+ picks.sort((a,b)=>b.affinity-a.affinity||db.popularity(a,b))
+ return {understood:true,ranked:true,picks,weights,summary:played.length?
+  'Similar to '+played.length+' played games · weighted by minutes · saved games excluded':
+  'Based on saved games · no usable playtime · saved games excluded',
+  message:picks.length?'':'No shared tags found. Add games with catalog tags or browse all games.'}
+}
+export function sortDiscovery(picks,sort,db){
+ if(sort==='popular')picks.sort(db.popularity)
+ if(sort==='name')picks.sort(byName)
+ return picks
+}

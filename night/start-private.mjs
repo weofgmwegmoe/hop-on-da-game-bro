@@ -1,5 +1,5 @@
 // One backend process, no CLI secrets, npm, browser subprocess or dotenv loader.
-import {existsSync,readFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {createServer} from 'node:net'
 
 process.chdir(import.meta.dirname)
@@ -36,8 +36,11 @@ try{
  // Load the same locked runtime and Worker modules as the local app.
  const {Miniflare,convertV4MiniflareOptions,Log,LogLevel}=await import('miniflare')
  const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'))
- const paths=['worker.js','logic.js','gemini.js','public/lists.js','public/match.js','public/review-data.js','public/title-index.js','public/search.js','public/visuals.js']
- if(existsSync('public/voting.js'))paths.push('public/voting.js')
+ const paths=[
+  'worker.js','logic.js','gemini.js',
+  'public/catalog.js','public/limits.js','public/lists.js','public/match.js',
+  'public/review-data.js','public/title-index.js','public/search.js','public/visuals.js','public/voting.js'
+ ]
  const entry=`import worker,{Night} from './worker.js'
  export {Night}
  export default {fetch(request,env,ctx){

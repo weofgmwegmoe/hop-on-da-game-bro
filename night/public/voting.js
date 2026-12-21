@@ -1,8 +1,8 @@
 // Both the Worker and the offline page use these rules. The first choice
 // remains readable by clients that only understand a single vote.
-const validVoteId=id=>Number.isSafeInteger(id)&&id>0&&id<2147483648
+import {validAppId} from './limits.js'
 export function ballot(p,available){
- const allowed=id=>validVoteId(id)&&(!available||available.has(id))
+ const allowed=id=>validAppId(id)&&(!available||available.has(id))
  const veto=allowed(p.veto)?p.veto:0
  const choices=Array.isArray(p.ranking)?p.ranking:[p.vote]
  const ranking=[...new Set(choices.filter(id=>allowed(id)&&id!==veto))].slice(0,3)
@@ -11,7 +11,7 @@ export function ballot(p,available){
 
 export function vote(p,id,kind='vote'){
  if(!['vote','rank','veto'].includes(kind))throw new RangeError('Choose a voting option.')
- if(!validVoteId(id)&&!(kind==='vote'&&id===0))throw new RangeError('Choose a game in the room.')
+ if(!validAppId(id)&&!(kind==='vote'&&id===0))throw new RangeError('Choose a game in the room.')
  let {ranking,veto}=ballot(p)
  if(kind==='veto'){
   veto=veto===id?0:id
@@ -49,7 +49,7 @@ export function pruneVotes(crew){
 
 export function tally(crew,id){
  let points=0,votes=0,vetoes=0
- if(validVoteId(id))for(const p of crew){
+ if(validAppId(id))for(const p of crew){
   if(p.veto===id){vetoes++;continue}
   const index=Array.isArray(p.ranking)?p.ranking.indexOf(id):p.vote===id?0:-1
   if(index>=0&&index<3){votes++;points+=3-index}

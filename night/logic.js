@@ -1,12 +1,12 @@
+import {validAppId,validLibrary,maxGroups,maxPlayers,maxRoomName,maxNickname,roomHours,maxGames,gameLimitText} from './public/limits.js'
 import {evidenceFields} from './public/lists.js'
 import {ballot,pruneVotes,vote,roomOutcome} from './public/voting.js'
 export const hex=s=>typeof s==='string'&&/^[a-f0-9]{64}$/.test(s)
 export const response=(data,status=200)=>Response.json(data,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}})
 export const fail=(error,status=400)=>response({error},status)
-const title=x=>typeof x==="string"?x.trim().slice(0,32):""
-const app=x=>Number.isSafeInteger(x)&&x>0&&x<2147483648
+const title=x=>typeof x==="string"?x.trim().slice(0,maxRoomName):""
 function player(p){
- if(!title(p?.name)||!Array.isArray(p.ids)||p.ids.length>10000||!p.ids.every(app))return null
+ if(!title(p?.name)||p.name.trim().length>maxNickname||!validLibrary(p.ids))return null
  return {...evidenceFields(p),...(['private','partial','unavailable'].includes(p.visibility)?{visibility:p.visibility}:{}),name:title(p.name),ids:[...new Set(p.ids)],complete:p.complete===true}
 }
 // An alarm may be retried or run after another request renewed the window.
@@ -47,7 +47,7 @@ export async function handle(s,d,now=Date.now()){
  }
  if(d.action==='save'){
   const me=player(d.player)
-  if(!me||!Array.isArray(d.groups)||d.groups.length>24||!d.groups.every(x=>hex(x.id)&&title(x.name)))return fail("Choose a name and up to 24 saved groups.")
+  if(!me||!Array.isArray(d.groups)||d.groups.length>maxGroups||!d.groups.every(x=>hex(x.id)&&title(x.name)))return fail("Choose a name and up to "+maxGroups+" saved groups.")
   await s.put('profile',{me,groups:d.groups.map(x=>({id:x.id,name:title(x.name)}))})
   return response({ok:true})
  }
@@ -61,7 +61,7 @@ export async function handle(s,d,now=Date.now()){
  if(d.action==='create'){
   if(info)return fail("Room already exists.",409)
   if(!title(d.name)||!player(d.player))return fail("Enter a room name and player name.")
-  info={name:title(d.name),owner:d.uid,askHost:d.askHost||null,expires:d.permanent?null:now+12*3600000}
+  info={name:title(d.name),owner:d.uid,askHost:d.askHost||null,expires:d.permanent?null:now+roomHours*3600000}
   if(info.expires)await s.setAlarm(info.expires)
  }
  if(!info)return fail("This room has closed or expired.",404)
@@ -99,8 +99,8 @@ export async function handle(s,d,now=Date.now()){
  }
  if(d.action==='join'||d.action==='create'){
   const p=player(d.player)
-  if(!p)return fail("Check the name and library (maximum 10,000 games).")
-  if(!players.has(key)&&players.size>=12)return fail("This room has 12 players already.",409)
+  if(!p)return fail("Check the name and library (maximum "+gameLimitText+" games).")
+  if(!players.has(key)&&players.size>=maxPlayers)return fail("This room has "+maxPlayers+" players already.",409)
   if([...players].some(([k,v])=>k!==key&&v.name.toLowerCase()===p.name.toLowerCase()))return fail("Pick a different nickname. That one is taken.",409)
   // Join payloads cannot cast votes. Only restore this member's saved ballot.
   const member={...p,...ballot(players.get(key)||{})}
@@ -118,7 +118,7 @@ export async function handle(s,d,now=Date.now()){
   return response({left:true})
  }
  if(d.action==='vote'){
-  if(d.id!==0&&(!app(d.id)||![...players.values()].some(p=>p.ids.includes(d.id))))return fail("Choose a game in the room.")
+  if(d.id!==0&&(!validAppId(d.id)||![...players.values()].some(p=>p.ids.includes(d.id))))return fail("Choose a game in the room.")
   let p
   try{p=vote(players.get(key),d.id,d.kind)}
   catch(err){if(err instanceof RangeError)return fail(err.message);throw err}
@@ -171,12 +171,14 @@ export async function steam(raw,key,get=fetch,timeout=9000){
   const data=await request('IPlayerService/GetOwnedGames',{steamid,include_played_free_games:'1',include_appinfo:'0'})
   if(!data||typeof data!=='object'||Array.isArray(data))throw Error()
   if(!Array.isArray(data.games)||!data.games.length)return fail("Steam could not confirm a library. Your selection is unchanged. Try Pick Manually or Installed Games.",422)
-  if(data.games.length>10000)return fail("Choose a smaller list of games to share.")
-  const ids=[...new Set(data.games.map(g=>g?.appid).filter(app))]
+  if(data.games.length>maxGames)return fail("Choose a smaller list of games to share.")
+  const ids=[...new Set(data.games.map(g=>g?.appid).filter(validAppId))]
   if(!ids.length)return fail("No usable games returned. Your selection is unchanged.",422)
-  if(data.games.some(g=>!app(g?.appid))||('game_count' in data&&data.game_count!==ids.length))
+  if(data.games.some(g=>!validAppId(g?.appid))||('game_count' in data&&data.game_count!==ids.length))
    return fail("Steam returned an inconsistent game list. Your selection is unchanged. Try again later.",502)
-  return response({ids})
+  const minutes=Object.fromEntries(data.games.filter(g=>Number.isSafeInteger(g.playtime_forever)&&g.playtime_forever>0)
+   .map(g=>[g.appid,g.playtime_forever]))
+  return response(Object.keys(minutes).length?{ids,minutes}:{ids})
  }catch(err){
   if([401,403].includes(err.status))return fail("Steam refused the server key. Check the Steam secret.",502)
   if(err.status===429)return fail("Steam has limited imports. Your selection is unchanged. Try again in five minutes or pick games manually.",429)

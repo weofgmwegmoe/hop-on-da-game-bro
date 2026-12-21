@@ -1,3 +1,4 @@
+import {themeMask,isFree,supportsCoop} from './catalog.js'
 import {lookup} from './title-index.js'
 import {visualFor,visualIds,visualMatch,visualRequest} from './visuals.js'
 import {reviewedIds,bestReviewed,reviewFor,rank,compare,modes,verifiedFit} from './match.js'
@@ -427,7 +428,7 @@ function runSearch(question,options,ai){
   }
   seed=choices[0]
   // Skip broad multiplayer, ownership and platform flags.
-  sharedMask=seed[3]&~127
+  sharedMask=seed[3]&themeMask
   if(visual&&!visualFor(seed[0]))return {...fail('No visual evidence for '+seed[1]+'. Try a documented game such as Silent Hill 2. No gameplay tags substituted.'),summary:coverage}
   if(!visual&&!sharedMask)return fail('No theme tags available for '+seed[1]+'. Try a genre instead.')
  }
@@ -458,30 +459,28 @@ function runSearch(question,options,ai){
   const m=constrained?entry:catalogGame(g)
   if(visual)m.visual=style
   else if(seed){
-   let count=0,specific=0
+   let count=0
    for(let bits=mask;bits;bits&=bits-1){
     count++
-    if(!["Indie","Action","Adventure"].includes(tags[31-Math.clz32(bits&-bits)]))specific++
    }
-   m.specific=specific
    m.overlap=count
    m.sharedMask=mask
   }
   picks.push(m)
  }
  const summary=[coverage,seed?'Like '+seed[1]+(visual?' visually':' · shared themes first'):'',featured?'Featured games':'',volume?minimum.toLocaleString()+'+ reviews':'',score?score[1]+'%+ positive':'',result.summary].filter(Boolean).join(' · ')
- const ranked=visual?picks.sort((a,b)=>b.visual.points-a.visual.points||a.id-b.id):seed?bestReviewed(picks).sort((a,b)=>b.overlap-a.overlap||b.specific-a.specific):picks
+ const ranked=visual?picks.sort((a,b)=>b.visual.points-a.visual.points||a.id-b.id):seed?bestReviewed(picks).sort((a,b)=>b.overlap-a.overlap):picks
  if(visual&&!picks.length&&!reviewPool?.total)return {...result,visual,summary,picks:[],message:'No documented visual matches meet every constraint. Unclassified games stay unknown.'}
  const visualFilters=visual?[rest,volume?.[0],score?.[0]].filter(Boolean).join(' '):''
- return {...result,visual,visualFilters,picks:ranked,reviewPool,similar:!!seed,summary,message:picks.length?'':reviewPool?.total&&!reviewPool.known?
+ return {...result,visual,visualFilters,picks:ranked,reviewPool,similar:!!seed,seedId:seed?.[0],summary,message:picks.length?'':reviewPool?.total&&!reviewPool.known?
   'No review snapshots for these games. Remove the review minimum to see them.':'No matches with this evidence.'}
 }
 
-const catalogGame=g=>{
+export const catalogGame=g=>{
   const [id,name,price,flags]=g
   // Most titles have no reviewed mode. Avoid allocating empty crew arrays for them.
   if(!modes[id]){
-   const free=price===0&&Boolean(flags&64)
+   const free=isFree(price,flags)
    return {id,name,price,flags,free,catalog:true,confidence:'Unverified',ready:false,cost:price===0&&!free?null:price}
   }
   const item=compare(g,[])
@@ -606,7 +605,7 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   if(!m.catalog&&group&&!m.fits)return false
   if(f.owned&&m.owned!==crew.length||f.missing&&!m.needed.length)return false
   if(f.free&&(m.catalog?!m.free:m.cost!==0))return false
-  if(f.coop&&(!(m.flags&6)&&!/co-op/i.test(m.mode?.[2]||'')||[730,570,1172470,2357570,578080,252950].includes(m.id)))return false
+  if(f.coop&&!supportsCoop(m))return false
   if(f.exclude.length&&!tags.some((t,i)=>Object.hasOwn(aliases,t)&&(m.flags&(1<<i))))return false
   if(f.filters.some(t=>!has(m,t))||f.exclude.some(t=>has(m,t)))return false
   if(!withinBudget(m,f))return false
@@ -616,9 +615,7 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   }
   return true
  }
- const horror=new Set([739630,1966720,3241660,2881650,381210,1274570,1304930,493520,1326470,550])
- const relevance=m=>f.filters.includes('Horror')&&horror.has(m.id)?1:0
- const picks=(useCrew?pool:[]).filter(fits).sort((a,b)=>relevance(b)-relevance(a)||Number(b.ready)-Number(a.ready)||b.owned-a.owned||b.votes-a.votes||(a.cost??Infinity)-(b.cost??Infinity))
+ const picks=(useCrew?pool:[]).filter(fits).sort((a,b)=>Number(b.ready)-Number(a.ready)||b.owned-a.owned||b.votes-a.votes||(a.cost??Infinity)-(b.cost??Infinity))
  // A group budget cannot be converted into an individual store price.
  if(crewBudget&&size&&(crew.length<count||crew.length>upper))return clarify('The requested size differs from the crew. Specify a per-copy budget for catalog prices.')
  if(canBrowse&&!crewOnly&&!crewBudget&&!f.owned&&!f.missing&&(details||size)){
