@@ -1,0 +1,8 @@
+Hop On Da Game Bro | Private Windows Story
+Base Hop-On-Windows-Search.zip SHA256 E2CCE120D01DE5DBBF1BC0B9065A47CD5F8516C9C8BC50A9AE1030F6D1FFA474
+Extract fully and run night\Start-Local.cmd with Node 24. First launch installs locked dependencies.
+215,492 games, dated US prices, 26 visual profiles. Search runs locally.
+Try story-driven games or cinematic + atmospheric, no horror. Partial evidence only.
+See night\TAGS.md for coverage and replay. Never use missing tags as a safety rating.
+
+Private tag text-search regression fix. Tag data remains separate.

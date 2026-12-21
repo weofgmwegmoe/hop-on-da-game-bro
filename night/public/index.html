@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080f1d"><meta name="referrer" content="no-referrer">
+<title>Hop On Da Game Bro</title>
+<link rel="stylesheet" href="night.css">
+</head><body>
+<header><div class="wrap line"><button data-act="browse" class="logo"><svg width="44" height="38" viewBox="0 0 48 38" aria-hidden="true"><path fill="#65caff" d="M9 7Q14 2 24 6Q34 2 39 7C43 11 51 34 42 35C37 36 33 27 30 27H18C15 27 11 36 6 35C-3 34 5 11 9 7Z"/><path stroke="#06132a" stroke-width="3.5" d="M15 11v12M9 17h12"/><g fill="#06132a"><circle cx="31" cy="19" r="2.5"/><circle cx="36" cy="14" r="2.5"/></g></svg>Hop On Da Game Bro</button><nav><button data-act="browse" class="active" aria-current="page">Search Games</button><button data-act="ask">Ask</button><button data-act="home">Crew</button><button data-act="groups">Groups</button></nav><button class="soft" data-act="profile" id="profile">My library</button></div></header>
+<main class="wrap"><div class="hero"><canvas aria-hidden="true"></canvas><div class="intro"><button id="roomLabel" data-act="groups" class="label">STEAM DISCOVERY · SOLO OR CREW</button><section id="catalogView">
+<h1>What are we playing <em>tonight?</em></h1>
+<form id="catalogForm" role="search"><span aria-hidden="true">⌕</span><input id="question" maxlength="160" placeholder="Search games, tags, or ask…" aria-label="Search games by title, AppID or genre"><button class="primary">Search</button></form>
+<p class="sm" id="searchHint" role="status"></p>
+<div class="entryLinks"><button class="soft" data-act="blendOpen" aria-controls="blend" aria-expanded="false">Genres</button><button class="chip" data-act="example:0">A scary game under $15</button><button class="chip" data-act="example:1">Something cozy</button><button type="button" class="chip" id="storyExample">Story-driven games</button></div>
+<details id="blend"><summary>Genres &amp; themes</summary>
+<p class="sm">Try Story Rich, Emotional Story, Choices Matter or Atmosphere. Cinematic Visuals uses documented camera framing. Pick more than one to blend them. Each checked tag is required. Use − to exclude. Exclusions check recorded labels only and skip games without coverage in that category. Add limits or exclusions like “no PvP” in the search box. Counts show assignments. Free to Play also requires a zero snapshot price in results. Comedy searches the broader Funny tag. Party Game is separate.</p>
+<label>Find tags and features<input type="search" id="tagQuery" placeholder="Try story, cinematic or RPG" autocomplete="off"></label>
+<label class="check"><input type="checkbox" id="contentNotes" autocomplete="off"> Show mature content notes in Search Games</label>
+<small>Developer notices from four Steam pages. Other titles are unknown. This setting stays on this page.</small>
+<details><summary>Import local tags</summary>
+<p class="sm">Use permitted public metadata only. JSON or packed HTAG2 (.gz), up to 32 MiB. See TAGS.md for the schema. One file per page load. Reload to remove it. Complete means the supplied list is complete, never that an unlisted trait is absent.</p>
+<label>Local tag file<input type="file" id="localTags" accept=".json,.gz"></label>
+<p class="sm" id="importStatus" role="status">No local tag file loaded.</p></details>
+<p class="sm" id="tagStats"   role="status"></p>
+<fieldset id="genres"></fieldset>
+<button type="button" class="soft" id="moreTags" hidden>Show more tags</button>
+<button type="submit" form="catalogForm" class="soft">Search with tags</button></details>
+<div id="selectedTags" aria-label="Selected tags"></div></section>
+<section id="assistantView" hidden>
+<h1>Ask about <em id="askSubject">games</em></h1>
+<p class="sm" id="crewHint" role="status"></p>
+<form id="ask"><span aria-hidden="true">✦</span><input id="crewQuestion" maxlength="160" placeholder="What can we play under $15?" aria-label="Ask about games"><button class="primary">Ask ↗</button></form>
+<div id="quick"></div>
+<button class="chip" data-act="browse">← Back to Search Games</button>
+<div id="aiMode"  hidden><label><input type="checkbox" id="aiConsent"> Use Gemini to understand my questions</label><p class="sm">When checked, Ask may send game-search wording to Google. Free-tier prompts may be reviewed. Leave out personal details. For solo story ranking, Gemini may compare up to eight public titles, Steam AppIDs, labels and notes with your story preferences. For these comparisons the original question stays here. Libraries stay local to search. Limits apply. Unavailable requests use local search.</p></div></section></div></div>
+<div id="discovery" class="grid"><div id="reply" role="status" hidden></div>
+<aside id="soloTools"><section class="card"><h2>Explore Steam</h2><a href="https://store.steampowered.com/charts/topselling/global" target="_blank" rel="noopener noreferrer">Steam Top Sellers ↗</a>
+<button class="mini" data-act="example:5">Cinematic Visuals <span>↗</span></button>
+<button class="mini" data-act="example:2">Like Lethal Company <span>↗</span></button>
+<button class="mini" data-act="example:3">90% positive or better <span>↗</span></button>
+<button class="mini" data-act="example:4">Free to play <span>↗</span></button>
+<button class="mini" data-act="deals">Current Deals <span>↗</span></button>
+<p class="sm" id="coverage"></p>
+<button class="chip" data-act="connections">Connections</button>
+<small class="optionalNote">No keys needed for search or manual libraries.</small></section>
+<section class="card"><h2>Playing together?</h2><p class="sm">Compare libraries, vote and share a game night plan.</p>
+<button class="soft" data-act="home">Open Crew →</button></section></aside></div>
+<p id="syncState" role="status" hidden></p>
+<div hidden id="dash" aria-live="polite">Opening the Steam catalog…</div>
+<footer class="line"><span id="stamp"></span><button data-act="setup">Connections</button><button data-act="privacy">Privacy &amp; data</button></footer></main>
+<dialog><div class="line"><h2 id="heading"></h2><button class="x" aria-label="Close" data-act="close">×</button></div><div id="panel"></div><p id="error" role="alert"></p></dialog>
+<div id="notice" hidden role="status"></div>
+<script type="module" src="app.js"></script></body></html>

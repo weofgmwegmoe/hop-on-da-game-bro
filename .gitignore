@@ -1,0 +1,12 @@
+node_modules/
+.wrangler/
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+*.pem
+*.key
+*.zip
+Hop-On-Private-Tags.gz
+fronkon-games.csv
+__pycache__/

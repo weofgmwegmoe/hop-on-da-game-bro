@@ -1,0 +1,89 @@
+import {spawn,spawnSync} from 'node:child_process'
+import {existsSync} from 'node:fs'
+import {createServer} from 'node:net'
+import {devNull} from 'node:os'
+import {setTimeout as delay} from 'node:timers/promises'
+
+// Never pass ambient provider credentials to npm, Wrangler or the default browser.
+for(const name of ['STEAM_API_KEY','GEMINI_API_KEY','GEMINI_TESTERS','HOP_SHARE_ASK'])delete process.env[name]
+process.chdir(import.meta.dirname)
+const win=process.platform==='win32'
+const smoke=process.env.HOP_LOCAL_SMOKE==='1'
+const port=smoke?18787:8787, inspector=smoke?19230:9230
+const origin='http://localhost:'+port
+const cli='node_modules/wrangler/wrangler-dist/cli.js'
+const quiet={stdio:'ignore',windowsHide:true}
+function fail(message){
+ console.error(message)
+ process.exit(1)
+}
+async function checkPort(port){
+ const probe=createServer()
+ try{
+  await new Promise((ok,reject)=>probe.once('error',reject).listen(port,'127.0.0.1',ok))
+ }catch{
+  fail('Local port '+port+' is unavailable. Close the other Game Night window or the program using this port and try again.')
+ }
+ await new Promise(ok=>probe.close(ok))
+}
+
+// The original Worker and the in-progress Worker both serve these three routes.
+async function ready(){
+ const options={redirect:'error',signal:AbortSignal.timeout(2000)}
+ try{
+  const home=await fetch(origin,options)
+  if(!home.ok||!(await home.text()).includes('<title>Hop On Da Game Bro</title>'))return false
+  const catalog=await fetch(origin+'/games.bin',{...options,method:'HEAD'})
+  if(!catalog.ok||catalog.headers.get('content-type')?.includes('text/html')||catalog.headers.get('content-length')==='0')return false
+  const res=await fetch(origin+'/api/status',{...options,method:'POST',
+   headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({token:'0'.repeat(64)})})
+  const status=await res.json()
+  return res.ok&&status.steam===false&&status.gemini===false
+ }catch{return false}
+}
+
+if(!['package.json','package-lock.json','wrangler.jsonc','public/index.html','public/games.bin','worker.js'].every(x=>existsSync(x)))
+ fail('Project files are missing. Extract the full project before launching.')
+await checkPort(port)
+await checkPort(inspector)
+if(!existsSync(cli)){
+ console.log('Installing the locked local tools. First launch needs internet access.')
+ const args=['ci','--no-audit','--no-fund']
+ const install=win?spawnSync('cmd.exe',['/d','/c','npm.cmd',...args],quiet):spawnSync('npm',args,quiet)
+ if(install.status!==0||!existsSync(cli))fail('Install failed. Check Node 24, npm, internet access and folder write permissions.')
+}
+console.log('Starting Game Night on this PC...')
+process.env.WRANGLER_SEND_METRICS='false'
+process.env.CLOUDFLARE_LOAD_DEV_VARS_FROM_DOT_ENV='false'
+process.env.CLOUDFLARE_INCLUDE_PROCESS_ENV='false'
+// Explicit empty env file bypasses automatic .dev.vars loading. Never echo server output.
+const server=spawn(process.execPath,[cli,'dev','--local','--ip','127.0.0.1','--port',String(port),
+ '--inspector-port',String(inspector),...(smoke?['--persist-to','.wrangler/rc-smoke']:[]),'--env-file',devNull],quiet)
+let stopping=false
+function stop(){
+ stopping=true
+ if(server.exitCode===null&&!server.signalCode)server.kill()
+}
+process.on('SIGINT',stop)
+process.on('SIGTERM',stop)
+server.on('error',()=>fail('Cannot start the local Worker. Check your Node 24 installation.'))
+server.on('exit',()=>{
+ if(!stopping)fail('Game Night stopped. Check ports 8787 and 9230 and run npm ci in the night folder to repair the local tools.')
+})
+const deadline=Date.now()+60000
+while(!stopping){
+ if(await ready()){
+  if(stopping)break
+  console.log('Game Night ready at '+origin+'/  Keep this window open. Press Ctrl+C to stop.')
+  if(!smoke&&win&&spawnSync('cmd.exe',['/d','/c','start',origin+'/'],quiet).status!==0)
+   console.log('Open the address above in your browser.')
+  break
+ }
+ if(Date.now()>=deadline){
+  console.error('Startup timed out. Check the catalog, local Worker and ports 8787 and 9230, then retry.')
+  process.exitCode=1
+  stop()
+  break
+ }
+ await delay(350)
+}

@@ -1,0 +1,7165 @@
+{
+  "endpoint": "https://query.wikidata.org/sparql",
+  "license": "CC0",
+  "catalog": "59f916ed939ce65b3e407c1081a1fe8b395084f14db7fa79586bf0c41c1277f5",
+  "utc": "2026-12-20T13:54:40.496888-07:00",
+  "batches": [
+    {
+      "query": "SELECT DISTINCT ?app ?game ?genre ?name WHERE { VALUES ?app { \"206440\" \"207610\" \"258520\" \"264710\" \"268910\" \"337340\" \"367520\" \"368370\" \"383870\" \"420530\" \"481510\" \"501300\" \"606150\" \"632470\" \"638230\" \"739630\" \"753640\" \"787480\" \"917720\" \"936790\" \"972660\" \"990080\" \"990630\" \"1055540\" \"1086940\" \"1091500\" \"1102130\" \"1122720\" \"1145360\" \"1150690\" } ?game wdt:P1733 ?app; wdt:P136 ?genre. ?genre rdfs:label ?name. FILTER(lang(?name)=\"en\") } LIMIT 1000",
+      "ids": [
+        206440,
+        207610,
+        258520,
+        264710,
+        268910,
+        337340,
+        367520,
+        368370,
+        383870,
+        420530,
+        481510,
+        501300,
+        606150,
+        632470,
+        638230,
+        739630,
+        753640,
+        787480,
+        917720,
+        936790,
+        972660,
+        990080,
+        990630,
+        1055540,
+        1086940,
+        1091500,
+        1102130,
+        1122720,
+        1145360,
+        1150690
+      ],
+      "rows": [
+        {
+          "app": {
+            "type": "literal",
+            "value": "383870"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19627426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "481510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19383244"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "264710"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21039915"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1055540"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q66035140"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "337340"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21655205"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "206440"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1711379"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "990630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q86835642"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "936790"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106030331"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1102130"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q51844095"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "420530"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q31670747"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "501300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q28451186"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "420530"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q31670747"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "753640"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19631660"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "264710"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21039915"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "638230"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q677274"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "739630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99990957"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "787480"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q92111420"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q689445"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "visual novel"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1150690"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105618699"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q604725"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "psychological horror fiction"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "337340"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21655205"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q689445"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "visual novel"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1122720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q76122450"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q584105"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "music video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "206440"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1711379"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "990080"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99397854"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1150690"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105618699"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "632470"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q127164835"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "917720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106960062"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1086940"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q64441774"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "972660"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q80533334"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q828322"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "platform game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "268910"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18149495"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q828322"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "platform game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1091500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3182559"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1145360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q59756366"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "990080"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99397854"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "606150"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q55641138"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1145360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q59756366"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1143132"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "roguelike"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "972660"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q80533334"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1036289"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "construction and management simulation"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "606150"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q55641138"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1143132"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "roguelike"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "606150"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q55641138"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1198141"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "business simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "368370"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q20538669"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1635956"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "interactive film"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "638230"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q677274"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3739535"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "art game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "936790"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106030331"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2628513"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "graphic adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "207610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q939588"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2628513"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "graphic adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "383870"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19627426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q33183362"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "walking simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "481510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19383244"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q33183362"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "walking simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "638230"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q677274"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q33183362"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "walking simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "258520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q16743220"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q33183362"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "walking simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "501300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q28451186"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q33183362"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "walking simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1091500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3182559"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "753640"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19631660"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "936790"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106030331"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "337340"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21655205"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5923834"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "Japanese role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "481510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19383244"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q7644030"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "supernatural fiction"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "207610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q939588"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5383567"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "episodic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "337340"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21655205"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q11590806"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "point-and-click adventure"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "264710"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21039915"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21030988"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "917720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106960062"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q11590806"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "point-and-click adventure"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "367520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q29300592"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19643088"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "Metroidvania"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "268910"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18149495"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q60480500"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "run and gun"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "383870"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19627426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q60617825"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "mystery video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1091500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3182559"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54323360"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cyberpunk video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "481510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19383244"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q85341917"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "LGBT-themed video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "481510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19383244"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q85422949"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "video game with LGBT character"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "367520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q29300592"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q85422949"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "video game with LGBT character"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1145360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q59756366"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105098453"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "roguelite"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "753640"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19631660"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q132886776"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "Metroidbrainia"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "481510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q19383244"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105702814"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "halloween video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "207610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q939588"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123198231"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "zombie apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "367520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q29300592"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109603400"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "soulsvania"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "367520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q29300592"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q116790414"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "2D platform game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "368370"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q20538669"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q132151524"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "murder mystery game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "368370"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q20538669"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q132886776"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "Metroidbrainia"
+          }
+        }
+      ]
+    },
+    {
+      "query": "SELECT DISTINCT ?app ?game ?genre ?name WHERE { VALUES ?app { \"1154810\" \"1158850\" \"1174180\" \"1182310\" \"1182620\" \"1182900\" \"1196590\" \"1222140\" \"1262350\" \"1292940\" \"1332010\" \"1373960\" \"1455840\" \"1578650\" \"1659420\" \"1693980\" \"1850570\" \"1888930\" \"1909750\" \"1991300\" \"2124490\" \"2134770\" \"2215430\" \"2253200\" \"2322010\" \"2379780\" \"2420110\" \"2461850\" \"2531310\" \"2677660\" } ?game wdt:P1733 ?app; wdt:P136 ?genre. ?genre rdfs:label ?name. FILTER(lang(?name)=\"en\") } LIMIT 1000",
+      "ids": [
+        1154810,
+        1158850,
+        1174180,
+        1182310,
+        1182620,
+        1182900,
+        1196590,
+        1222140,
+        1262350,
+        1292940,
+        1332010,
+        1373960,
+        1455840,
+        1578650,
+        1659420,
+        1693980,
+        1850570,
+        1888930,
+        1909750,
+        1991300,
+        2124490,
+        2134770,
+        2215430,
+        2253200,
+        2322010,
+        2379780,
+        2420110,
+        2461850,
+        2531310,
+        2677660
+      ],
+      "rows": [
+        {
+          "app": {
+            "type": "literal",
+            "value": "1182620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q108842674"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1373960"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123117469"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1182310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q114267840"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1222140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21246348"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1332010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96247255"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1158850"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107234728"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1909750"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129170133"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23916"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "adventure video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1332010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96247255"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1455840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106235199"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1693980"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107616212"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2124490"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q114770599"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2531310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123473426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1888930"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113377532"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1196590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216515"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1262350"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109828410"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1850570"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107218167"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2420110"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216443"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1196590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216515"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1196590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216515"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1174180"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27438121"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1182900"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107214641"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2420110"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216443"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2215430"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107398164"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2531310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123473426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1659420"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q108482649"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2677660"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q124312399"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1888930"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113377532"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2461850"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q78418853"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2322010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99397916"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1578650"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q111926668"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1222140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21246348"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1693980"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107616212"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1262350"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109828410"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2134770"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q116894120"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q588289"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "city-building game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1455840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106235199"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q588289"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "city-building game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1888930"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113377532"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q858523"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "stealth game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1182900"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107214641"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q858523"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "stealth game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1850570"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107218167"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q858523"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "stealth game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2215430"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107398164"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q858523"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "stealth game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2531310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123473426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q858523"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "stealth game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1455840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q106235199"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1050023"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "casual game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1991300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q126329384"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1050023"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "casual game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1578650"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q111926668"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1154810"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99654276"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1265717"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "dungeon crawl"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2322010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99397916"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1163960"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "hack and slash"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2134770"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q116894120"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1265717"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "dungeon crawl"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2253200"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q135025459"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1610017"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "simulation video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1991300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q126329384"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1610017"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "simulation video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2420110"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216443"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1262350"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109828410"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q122229711"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "lesbian romance fiction"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1850570"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107218167"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2420110"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216443"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2531310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123473426"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1888930"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113377532"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1332010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96247255"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1693980"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107616212"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q85422949"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "video game with LGBT character"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1154810"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q99654276"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105098453"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "roguelite"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1262350"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109828410"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113940337"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cosmic horror video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2379780"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q124357469"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q85797695"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "roguelike deck-building game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1332010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96247255"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2628513"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "graphic adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1332010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96247255"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2420110"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96216443"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1182310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q114267840"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q11590806"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "point-and-click adventure"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1222140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21246348"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1635956"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "interactive film"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1222140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21246348"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54323360"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cyberpunk video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1332010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96247255"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54323360"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cyberpunk video game"
+          }
+        }
+      ]
+    },
+    {
+      "query": "SELECT DISTINCT ?app ?game ?genre ?name WHERE { VALUES ?app { \"2713000\" \"2947440\" \"440\" \"550\" \"570\" \"620\" \"730\" \"4000\" \"105600\" \"108600\" \"219150\" \"230410\" \"238960\" \"239140\" \"252490\" \"271590\" \"292030\" \"322330\" \"359550\" \"381210\" \"413150\" \"413410\" \"431240\" \"438100\" \"548430\" \"553850\" \"578080\" \"632360\" \"892970\" \"945360\" } ?game wdt:P1733 ?app; wdt:P136 ?genre. ?genre rdfs:label ?name. FILTER(lang(?name)=\"en\") } LIMIT 1000",
+      "ids": [
+        2713000,
+        2947440,
+        440,
+        550,
+        570,
+        620,
+        730,
+        4000,
+        105600,
+        108600,
+        219150,
+        230410,
+        238960,
+        239140,
+        252490,
+        271590,
+        292030,
+        322330,
+        359550,
+        381210,
+        413150,
+        413410,
+        431240,
+        438100,
+        548430,
+        553850,
+        578080,
+        632360,
+        892970,
+        945360
+      ],
+      "rows": [
+        {
+          "app": {
+            "type": "literal",
+            "value": "548430"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q55381944"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "730"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q111165107"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q279446"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "4000"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q837923"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "578080"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q28937399"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "550"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q472909"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "359550"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q17183996"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q279446"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "271590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q17452"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "440"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q382108"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "239140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13415292"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "570"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q771541"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "219150"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3389836"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "570"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q771541"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "239140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13415292"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2947440"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q114772020"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "108600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3603390"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "381210"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q24514682"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "550"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q472909"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "271590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q17452"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "105600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q332697"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "252490"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q15304961"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2713000"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q134739548"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "413410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1035512"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "271590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q14594724"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "239140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13415292"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "271590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q17452"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "632360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q62569141"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "230410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q7969348"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "553850"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q118645527"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "578080"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q28937399"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "105600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q332697"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "108600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3603390"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "239140"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q13415292"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "413410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1035512"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q689445"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "visual novel"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "945360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96417649"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1050023"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "casual game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "238960"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3790509"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1163960"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "hack and slash"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "431240"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23303477"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1050023"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "casual game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "570"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q771541"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1189206"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "multiplayer online battle arena"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "271590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q14594724"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1199309"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "life simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "238960"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3790509"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "292030"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4267401"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "271590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q17452"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1610017"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "simulation video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "359550"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q17183996"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1260861"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "252490"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q15304961"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4282636"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "shooter game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "413410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1035512"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5366097"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "school anime and manga"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "945360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96417649"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q7888616"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "party video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "413410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1035512"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q9326077"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "speculative fiction"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "892970"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105100327"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21030988"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "252490"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q15304961"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21030988"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "4000"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q837923"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q11756212"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "physics game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "322330"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q22344573"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21030988"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "105600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q332697"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q25397095"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "sandbox game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "632360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q62569141"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "230410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q7969348"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "945360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96417649"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "4000"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q837923"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q25397095"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "sandbox game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q279446"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "578080"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q28937399"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q30607131"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "battle royale game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "548430"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q55381944"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129695809"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horde shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "553850"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q118645527"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129695809"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horde shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "945360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q96417649"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q133927160"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "social deduction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "550"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q472909"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129695809"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horde shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "413150"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23013817"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q124694932"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "farm life sim"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "238960"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3790509"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q111184276"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "dark fantasy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q279446"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "413410"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1035512"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q60617825"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "mystery video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "431240"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q23303477"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61791393"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "miniature golf video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "550"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q472909"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "438100"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q47044629"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109594644"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "social VR"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "632360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q62569141"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105098453"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "roguelite"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "292030"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4267401"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q42409239"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "fantasy video game"
+          }
+        }
+      ]
+    },
+    {
+      "query": "SELECT DISTINCT ?app ?game ?genre ?name WHERE { VALUES ?app { \"960090\" \"1172470\" \"1240440\" \"1245620\" \"1593500\" \"1623730\" \"1966720\" \"10\" \"20\" \"30\" \"40\" \"50\" \"60\" \"70\" \"80\" \"130\" \"220\" \"240\" \"280\" \"300\" \"320\" \"340\" \"360\" \"380\" \"400\" \"420\" \"500\" \"630\" \"1002\" \"1200\" } ?game wdt:P1733 ?app; wdt:P136 ?genre. ?genre rdfs:label ?name. FILTER(lang(?name)=\"en\") } LIMIT 1000",
+      "ids": [
+        960090,
+        1172470,
+        1240440,
+        1245620,
+        1593500,
+        1623730,
+        1966720,
+        10,
+        20,
+        30,
+        40,
+        50,
+        60,
+        70,
+        80,
+        130,
+        220,
+        240,
+        280,
+        300,
+        320,
+        340,
+        360,
+        380,
+        400,
+        420,
+        500,
+        630,
+        1002,
+        1200
+      ],
+      "rows": [
+        {
+          "app": {
+            "type": "literal",
+            "value": "20"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1799621"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "130"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q831796"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "30"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q771553"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "320"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1325680"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1045397"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "280"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1199351"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "50"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q693937"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "80"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q847820"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1240440"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54913666"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1172470"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61478103"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1240440"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q109979227"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1200"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1517369"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "400"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q274897"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "70"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q279744"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "400"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q274897"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "380"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18951"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "240"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q473673"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "10"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q163628"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "340"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q223629"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q323981"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "420"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q553308"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "40"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q647642"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "60"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q657483"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "220"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q193581"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "360"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q55354219"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1966720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123404756"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1593500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18345138"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1623730"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113989188"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q323981"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1200"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1517369"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1260861"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "960090"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q65555252"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1137896"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tower defense"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "240"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q473673"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1260861"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "10"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q163628"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1260861"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1172470"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61478103"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1260861"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1002"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q7282779"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q846224"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "fighting game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "380"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18951"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "420"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q553308"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "220"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q193581"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "130"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q831796"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "70"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q279744"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q650023"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "50"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q693937"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "400"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q274897"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q650023"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4282636"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "shooter game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1245620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q64826862"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1966720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q123404756"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q11338014"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horror video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1623730"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113989188"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q21030988"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "320"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1325680"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1245620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q64826862"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q105475134"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "soulslike"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1245620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q64826862"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q111184276"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "dark fantasy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "380"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18951"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "340"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q223629"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q323981"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "420"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q553308"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "220"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q193581"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1623730"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113989188"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q117474613"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "monster-taming game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q323981"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129695809"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horde shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "220"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q193581"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129722891"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1172470"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61478103"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q30607131"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "battle royale game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1172470"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61478103"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q104830011"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "hero shooter"
+          }
+        }
+      ]
+    },
+    {
+      "query": "SELECT DISTINCT ?app ?game ?genre ?name WHERE { VALUES ?app { \"1250\" \"1300\" \"1313\" \"1500\" \"1510\" \"1520\" \"1530\" \"1600\" \"1610\" \"1620\" \"1630\" \"1640\" \"1670\" \"1690\" \"1700\" \"1840\" \"1900\" \"1930\" \"2100\" \"2200\" \"2210\" \"2270\" \"2280\" \"2310\" \"2320\" \"2400\" \"2420\" \"2450\" \"2500\" \"2520\" } ?game wdt:P1733 ?app; wdt:P136 ?genre. ?genre rdfs:label ?name. FILTER(lang(?name)=\"en\") } LIMIT 1000",
+      "ids": [
+        1250,
+        1300,
+        1313,
+        1500,
+        1510,
+        1520,
+        1530,
+        1600,
+        1610,
+        1620,
+        1630,
+        1640,
+        1670,
+        1690,
+        1700,
+        1840,
+        1900,
+        1930,
+        2100,
+        2200,
+        2210,
+        2270,
+        2280,
+        2310,
+        2320,
+        2400,
+        2420,
+        2450,
+        2500,
+        2520
+      ],
+      "rows": [
+        {
+          "app": {
+            "type": "literal",
+            "value": "2450"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2907015"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q136348914"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q217423"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2210"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q290534"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2320"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q737103"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2200"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q726545"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2400"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1988834"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2280"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q189784"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2270"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q18940"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1250"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q130887"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1703254"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q32554"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cracker"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5618087"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q978362"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q210552"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1900"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2361677"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1530"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2656289"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2420"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q110817150"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5216145"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1530"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2656289"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1700"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q717733"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4037416"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1250"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q130887"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q333967"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "survival horror"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2100"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q588328"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1930"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2005086"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1422746"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2520"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5618087"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q828322"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "platform game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2009998"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1044478"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "shoot 'em up"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q136348914"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1077883"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "biopunk"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2210"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q290534"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1077883"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "biopunk"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2996015"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1529437"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1703254"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1610017"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "simulation video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1690"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3492572"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2176159"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "turn-based strategy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1640"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2384157"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2176159"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "turn-based strategy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q844355"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2176159"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "turn-based strategy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4037416"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2176159"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "turn-based strategy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1250"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q130887"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q129695809"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horde shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2280"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q189784"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q15613992"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "arcade"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q217423"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2210"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q290534"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2320"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q737103"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2280"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q189784"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1670"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q6072892"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4451239"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tank simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q210552"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2313710"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time tactics"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2280"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q189784"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q11338014"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "horror video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1500"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q210552"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5188177"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "hybrid literary genre"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2200"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q726545"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q56324412"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "arena shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1510"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1703254"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54323360"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cyberpunk video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1900"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2361677"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q115101598"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "post-apocalyptic video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q844355"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107542373"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space opera video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1690"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q3492572"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107542373"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space opera video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "1300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q136348914"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54323360"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "cyberpunk video game"
+          }
+        }
+      ]
+    },
+    {
+      "query": "SELECT DISTINCT ?app ?game ?genre ?name WHERE { VALUES ?app { \"2540\" \"2590\" \"2600\" \"2610\" \"2620\" \"2630\" \"2640\" \"2700\" \"2710\" \"2720\" \"2800\" \"2810\" \"2820\" \"2840\" \"2850\" \"2870\" \"2900\" \"2910\" \"2920\" \"2990\" \"3010\" \"3020\" \"3050\" \"3130\" \"3170\" \"3230\" \"3260\" \"3270\" \"3300\" \"3310\" } ?game wdt:P1733 ?app; wdt:P136 ?genre. ?genre rdfs:label ?name. FILTER(lang(?name)=\"en\") } LIMIT 1000",
+      "ids": [
+        2540,
+        2590,
+        2600,
+        2610,
+        2620,
+        2630,
+        2640,
+        2700,
+        2710,
+        2720,
+        2800,
+        2810,
+        2820,
+        2840,
+        2850,
+        2870,
+        2900,
+        2910,
+        2920,
+        2990,
+        3010,
+        3020,
+        3050,
+        3130,
+        3170,
+        3230,
+        3260,
+        3270,
+        3300,
+        3310
+      ],
+      "rows": [
+        {
+          "app": {
+            "type": "literal",
+            "value": "3300"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5111288"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3260"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q7398549"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3310"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5118429"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q54767"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "puzzle video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3020"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q585271"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2640"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q846863"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2399944"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2630"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q210298"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2620"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q211096"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3270"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q685178"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q185029"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "first-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2710"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343120"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3230"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5532833"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3130"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q16951473"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q208189"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time strategy"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1487484"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q343568"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action-adventure game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113831245"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q270948"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "action game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3050"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q110736713"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q860750"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "racing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1755927"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q744038"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "role-playing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2990"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1355158"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q860750"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "racing video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2610"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1487484"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q380266"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "third-person shooter"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2720"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113831245"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q472055"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "strategy video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2850"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4053285"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q578868"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "vehicle simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2820"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1321049"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1892535"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space flight simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2870"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4021242"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1892535"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space flight simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2810"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q666156"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1892535"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space flight simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2870"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4021242"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61507686"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space trading and combat game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2810"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q666156"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61507686"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space trading and combat game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2820"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1321049"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61507686"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space trading and combat game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1190522"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61507686"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space trading and combat game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2800"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2270204"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q61507686"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space trading and combat game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2700"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q901405"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1036289"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "construction and management simulation"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2900"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4642330"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1080071"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "submarine simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2920"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q239201"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1080071"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "submarine simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2850"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4053285"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1198141"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "business simulation game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2820"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1321049"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1190522"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2800"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2270204"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q6290007"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space simulator"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2590"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2399944"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2910"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5458392"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2313710"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "real-time tactics"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3230"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q5532833"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2870"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q4021242"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q27670585"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "science fiction video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1755927"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q113259250"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "vampire video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1190522"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1610017"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "simulation video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3170"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1742176"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1529437"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "tactical role-playing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2600"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1755927"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q85422949"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "video game with LGBT character"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "3010"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q8044966"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q95124454"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "arcade racing game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2810"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q666156"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107542373"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space opera video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2820"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1321049"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107542373"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space opera video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2840"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q1190522"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107542373"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space opera video game"
+          }
+        },
+        {
+          "app": {
+            "type": "literal",
+            "value": "2800"
+          },
+          "game": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q2270204"
+          },
+          "genre": {
+            "type": "uri",
+            "value": "http://www.wikidata.org/entity/Q107542373"
+          },
+          "name": {
+            "xml:lang": "en",
+            "type": "literal",
+            "value": "space opera video game"
+          }
+        }
+      ]
+    }
+  ]
+}

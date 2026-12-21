@@ -1,0 +1,1519 @@
+{
+ "version": 1,
+ "source": "Editorial • Steam store descriptions and visual profile sources (TAGS.md) + Wikidata P1733/P136 CC0",
+ "revision": "2026-12-20.1 2026-12-20T13:54:40.496888-07:00 7d41b41755a83e609e49bf3eabd8228f836012fc1d5228b4c3d7e516f14c7ac3",
+ "terms": [
+  {
+   "label": "Story Rich",
+   "kind": "tag",
+   "id": 1
+  },
+  {
+   "label": "Emotional Story",
+   "kind": "tag",
+   "id": 2
+  },
+  {
+   "label": "Choices Matter",
+   "kind": "tag",
+   "id": 3
+  },
+  {
+   "label": "Atmosphere",
+   "kind": "tag",
+   "id": 4
+  },
+  {
+   "label": "Cinematic Visuals",
+   "kind": "tag",
+   "id": 5
+  },
+  {
+   "label": "Mystery",
+   "kind": "genre",
+   "id": 6
+  },
+  {
+   "label": "Management",
+   "kind": "genre",
+   "id": 7
+  },
+  {
+   "label": "Point and Click",
+   "kind": "genre",
+   "id": 8
+  },
+  {
+   "label": "Action RPG",
+   "kind": "genre",
+   "id": 9
+  },
+  {
+   "label": "Dungeon Crawler",
+   "kind": "genre",
+   "id": 10
+  },
+  {
+   "label": "Deckbuilder",
+   "kind": "genre",
+   "id": 11
+  },
+  {
+   "kind": "genre",
+   "id": 1001,
+   "label": "Tactical Shooter"
+  },
+  {
+   "kind": "genre",
+   "id": 1002,
+   "label": "First-Person Shooter"
+  },
+  {
+   "kind": "genre",
+   "id": 1003,
+   "label": "Horde Shooter"
+  },
+  {
+   "kind": "genre",
+   "id": 1004,
+   "label": "Survival Horror"
+  },
+  {
+   "kind": "genre",
+   "id": 1005,
+   "label": "Real-Time Strategy"
+  },
+  {
+   "kind": "genre",
+   "id": 1006,
+   "label": "Real-Time Tactics"
+  },
+  {
+   "kind": "genre",
+   "id": 1007,
+   "label": "Turn-Based Strategy"
+  },
+  {
+   "kind": "genre",
+   "id": 1008,
+   "label": "Tactical RPG"
+  },
+  {
+   "kind": "genre",
+   "id": 1009,
+   "label": "Platformer"
+  },
+  {
+   "kind": "genre",
+   "id": 1010,
+   "label": "Action Adventure"
+  },
+  {
+   "kind": "genre",
+   "id": 1011,
+   "label": "Third-Person Shooter"
+  },
+  {
+   "kind": "genre",
+   "id": 1012,
+   "label": "Space Trading and Combat"
+  },
+  {
+   "kind": "genre",
+   "id": 1013,
+   "label": "Space Flight Simulator"
+  },
+  {
+   "kind": "genre",
+   "id": 1014,
+   "label": "Business Simulation"
+  },
+  {
+   "kind": "genre",
+   "id": 1015,
+   "label": "Submarine Simulator"
+  },
+  {
+   "kind": "genre",
+   "id": 1016,
+   "label": "Sandbox"
+  },
+  {
+   "kind": "genre",
+   "id": 1017,
+   "label": "Graphic Adventure"
+  },
+  {
+   "kind": "genre",
+   "id": 1018,
+   "label": "Hack and Slash"
+  },
+  {
+   "kind": "genre",
+   "id": 1019,
+   "label": "Walking Simulator"
+  },
+  {
+   "kind": "genre",
+   "id": 1020,
+   "label": "Run and Gun"
+  },
+  {
+   "kind": "genre",
+   "id": 1021,
+   "label": "JRPG"
+  },
+  {
+   "kind": "genre",
+   "id": 1022,
+   "label": "Visual Novel"
+  },
+  {
+   "kind": "genre",
+   "id": 1023,
+   "label": "Metroidvania"
+  },
+  {
+   "kind": "genre",
+   "id": 1024,
+   "label": "Interactive Film"
+  },
+  {
+   "kind": "genre",
+   "id": 1025,
+   "label": "Battle Royale"
+  },
+  {
+   "kind": "genre",
+   "id": 1026,
+   "label": "Rhythm and Music"
+  },
+  {
+   "kind": "genre",
+   "id": 1027,
+   "label": "Psychological Horror"
+  },
+  {
+   "kind": "genre",
+   "id": 1028,
+   "label": "Stealth"
+  },
+  {
+   "kind": "genre",
+   "id": 1029,
+   "label": "Cosmic Horror"
+  },
+  {
+   "kind": "genre",
+   "id": 1030,
+   "label": "City Builder"
+  }
+ ],
+ "apps": [
+  {
+   "appId": 1888930,
+   "tag": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "genre": [
+    1004,
+    1010,
+    1028
+   ],
+   "evidence": "Joel and Ellie on the road, shadowed ruins",
+   "horror": true
+  },
+  {
+   "appId": 2531310,
+   "tag": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "genre": [
+    1004,
+    1010,
+    1028
+   ],
+   "evidence": "Ellie and Abby, reclaimed Seattle",
+   "horror": true
+  },
+  {
+   "appId": 1086940,
+   "tag": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "genre": [],
+   "evidence": "Party loyalties shaped by decisions in the Underdark and beyond"
+  },
+  {
+   "appId": 1659420,
+   "tag": [
+    1,
+    4,
+    5
+   ],
+   "genre": [
+    1010
+   ],
+   "evidence": "Two treasure hunters confront their pasts amid dramatic landscapes"
+  },
+  {
+   "appId": 1174180,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    1010
+   ],
+   "evidence": "Arthur and a gang on the run across the changing frontier"
+  },
+  {
+   "appId": 2677660,
+   "tag": [
+    1,
+    4,
+    5
+   ],
+   "genre": [
+    6,
+    1010
+   ],
+   "evidence": "Archaeological intrigue in immersive temples"
+  },
+  {
+   "appId": 383870,
+   "tag": [
+    1,
+    2,
+    4
+   ],
+   "genre": [
+    6,
+    1019
+   ],
+   "evidence": "Radio connection and a wilderness mystery"
+  },
+  {
+   "appId": 638230,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1019,
+    1010
+   ],
+   "evidence": "Desert glides and ruined architecture"
+  },
+  {
+   "appId": 1332010,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    6,
+    1017
+   ],
+   "evidence": "A lost cat seeks home in a forgotten cybercity"
+  },
+  {
+   "appId": 1373960,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "A nun between visions and reality in alternate Russia"
+  },
+  {
+   "appId": 2461850,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    1010
+   ],
+   "evidence": "Senua faces myth and torment in Iceland"
+  },
+  {
+   "appId": 2215430,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1010,
+    1028
+   ],
+   "evidence": "Wind across fields"
+  },
+  {
+   "appId": 2420110,
+   "tag": [
+    4
+   ],
+   "genre": [
+    9,
+    1010
+   ],
+   "evidence": "Drowned cities and forest"
+  },
+  {
+   "appId": 2322010,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1018,
+    1010
+   ],
+   "evidence": "Contrasting realms"
+  },
+  {
+   "appId": 1850570,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1028
+   ],
+   "evidence": "Isolation through scale"
+  },
+  {
+   "appId": 1182900,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1010,
+    1028
+   ],
+   "evidence": "Threat of rats in darkness"
+  },
+  {
+   "appId": 1055540,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Peaceful mountain trails"
+  },
+  {
+   "appId": 2713000,
+   "tag": [
+    1
+   ],
+   "genre": [
+    1010
+   ],
+   "evidence": "Sophia and the Minotaur prequel"
+  },
+  {
+   "appId": 258520,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6,
+    1019
+   ],
+   "evidence": "First-person investigation"
+  },
+  {
+   "appId": 264710,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1010
+   ],
+   "evidence": "Underwater light"
+  },
+  {
+   "appId": 1262350,
+   "tag": [
+    4
+   ],
+   "genre": [
+    6,
+    1029,
+    1004,
+    1011
+   ],
+   "evidence": "Cosmic mystery in a dystopian future",
+   "horror": true
+  },
+  {
+   "appId": 2124490,
+   "tag": [
+    4,
+    5
+   ],
+   "genre": [
+    1004
+   ],
+   "evidence": "Fog and dread",
+   "horror": true
+  },
+  {
+   "appId": 2947440,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1004
+   ],
+   "evidence": "Distorted town",
+   "horror": true
+  },
+  {
+   "appId": 1693980,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1004,
+    1011
+   ],
+   "evidence": "Fog aboard a mining ship",
+   "horror": true
+  },
+  {
+   "appId": 739630,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1004
+   ],
+   "evidence": "Haunted hiding places",
+   "horror": true
+  },
+  {
+   "appId": 1196590,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1002,
+    1004
+   ],
+   "evidence": "Confined village pursuit",
+   "horror": true
+  },
+  {
+   "appId": 206440,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [],
+   "evidence": "Memory reconstruction and a dying wish"
+  },
+  {
+   "appId": 337340,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [
+    8,
+    1021,
+    1022
+   ],
+   "evidence": "Doctors revisit a lifetime for a final wish"
+  },
+  {
+   "appId": 1182620,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Time-loop murder investigation"
+  },
+  {
+   "appId": 972660,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [
+    7,
+    1009
+   ],
+   "evidence": "Caring for spirits and letting go"
+  },
+  {
+   "appId": 501300,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    6,
+    1019
+   ],
+   "evidence": "Family histories inside a strange house"
+  },
+  {
+   "appId": 481510,
+   "tag": [
+    1
+   ],
+   "genre": [
+    1019
+   ],
+   "evidence": "Character-led hometown exploration"
+  },
+  {
+   "appId": 753640,
+   "tag": [],
+   "genre": [
+    6,
+    1010
+   ],
+   "evidence": "Open-world mystery"
+  },
+  {
+   "appId": 1150690,
+   "tag": [
+    1,
+    3
+   ],
+   "genre": [
+    1027
+   ],
+   "evidence": "Decisions determine fate",
+   "horror": true
+  },
+  {
+   "appId": 1991300,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [],
+   "evidence": "Family and friends face tragedy"
+  },
+  {
+   "appId": 368370,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6,
+    1024
+   ],
+   "evidence": "Nonlinear crime investigation in video"
+  },
+  {
+   "appId": 1222140,
+   "tag": [
+    1,
+    3
+   ],
+   "genre": [
+    1024,
+    1010
+   ],
+   "evidence": "Branching android drama"
+  },
+  {
+   "appId": 207610,
+   "tag": [
+    1,
+    3
+   ],
+   "genre": [
+    1017
+   ],
+   "evidence": "Episodic decisions with lasting consequences"
+  },
+  {
+   "appId": 936790,
+   "tag": [
+    1
+   ],
+   "genre": [
+    1017
+   ],
+   "evidence": "Alex and supernatural empathy"
+  },
+  {
+   "appId": 1909750,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "Coming of age in haunted 1980s Japan"
+  },
+  {
+   "appId": 1182310,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    8
+   ],
+   "evidence": "Folk horror on isolated moors",
+   "horror": true
+  },
+  {
+   "appId": 1102130,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Florence breaks her daily routine"
+  },
+  {
+   "appId": 917720,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6,
+    8
+   ],
+   "evidence": "Detective in virtual worlds"
+  },
+  {
+   "appId": 1158850,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Courtroom deduction"
+  },
+  {
+   "appId": 787480,
+   "tag": [
+    1
+   ],
+   "genre": [
+    1022
+   ],
+   "evidence": "Fourteen courtroom episodes"
+  },
+  {
+   "appId": 990630,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Lost ember searches for home"
+  },
+  {
+   "appId": 2253200,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Jonathan enters the afterlife",
+   "horror": true
+  },
+  {
+   "appId": 632470,
+   "tag": [],
+   "genre": [
+    6
+   ],
+   "evidence": "Detective investigation"
+  },
+  {
+   "appId": 1292940,
+   "tag": [],
+   "genre": [
+    8
+   ],
+   "evidence": "Rusty Lake anthology"
+  },
+  {
+   "appId": 606150,
+   "tag": [],
+   "genre": [
+    9,
+    1014
+   ],
+   "evidence": "Shopkeeper action RPG"
+  },
+  {
+   "appId": 990080,
+   "tag": [],
+   "genre": [
+    9
+   ],
+   "evidence": "Wizarding action RPG"
+  },
+  {
+   "appId": 1091500,
+   "tag": [
+    4
+   ],
+   "genre": [
+    9
+   ],
+   "evidence": "Night City action RPG"
+  },
+  {
+   "appId": 1154810,
+   "tag": [],
+   "genre": [
+    10
+   ],
+   "evidence": "Failed startup ruins"
+  },
+  {
+   "appId": 2379780,
+   "tag": [],
+   "genre": [
+    11
+   ],
+   "evidence": "Poker deck construction"
+  },
+  {
+   "appId": 2134770,
+   "tag": [],
+   "genre": [
+    7,
+    10,
+    1030
+   ],
+   "evidence": "Town and dungeon management"
+  },
+  {
+   "appId": 1455840,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1030
+   ],
+   "evidence": "Peaceful tiled landscapes"
+  },
+  {
+   "appId": 1122720,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1026
+   ],
+   "evidence": "Dreamlike arcade dance"
+  },
+  {
+   "appId": 268910,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1020,
+    1009
+   ],
+   "evidence": "1930s cartoon audiovisual design"
+  },
+  {
+   "appId": 420530,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Surreal world and a child guide"
+  },
+  {
+   "appId": 367520,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1009,
+    1023
+   ],
+   "evidence": "Ruined insect kingdom"
+  },
+  {
+   "appId": 1578650,
+   "tag": [
+    4
+   ],
+   "genre": [
+    1010
+   ],
+   "evidence": "Life on a lawless orbital station"
+  },
+  {
+   "appId": 10,
+   "tag": [],
+   "genre": [
+    1001,
+    1002
+   ]
+  },
+  {
+   "appId": 20,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 30,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 40,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 50,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 60,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 70,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 80,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 130,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 220,
+   "tag": [],
+   "genre": [
+    1002
+   ],
+   "horror": true
+  },
+  {
+   "appId": 240,
+   "tag": [],
+   "genre": [
+    1001,
+    1002
+   ]
+  },
+  {
+   "appId": 280,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 300,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 320,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 340,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 380,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 400,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 420,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 440,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 500,
+   "tag": [],
+   "genre": [
+    1003,
+    1002,
+    1004
+   ],
+   "horror": true
+  },
+  {
+   "appId": 550,
+   "tag": [],
+   "genre": [
+    1003,
+    1002,
+    1004
+   ],
+   "horror": true
+  },
+  {
+   "appId": 570,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 620,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 730,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 1200,
+   "tag": [],
+   "genre": [
+    1001,
+    1002
+   ]
+  },
+  {
+   "appId": 1250,
+   "tag": [],
+   "genre": [
+    1003,
+    1002,
+    1004
+   ],
+   "horror": true
+  },
+  {
+   "appId": 1300,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 1500,
+   "tag": [],
+   "genre": [
+    1005,
+    1006
+   ]
+  },
+  {
+   "appId": 1520,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 1530,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 1610,
+   "tag": [],
+   "genre": [
+    1007
+   ]
+  },
+  {
+   "appId": 1620,
+   "tag": [],
+   "genre": [
+    1008
+   ]
+  },
+  {
+   "appId": 1630,
+   "tag": [],
+   "genre": [
+    1007
+   ]
+  },
+  {
+   "appId": 1640,
+   "tag": [],
+   "genre": [
+    1007
+   ]
+  },
+  {
+   "appId": 1690,
+   "tag": [],
+   "genre": [
+    1007
+   ]
+  },
+  {
+   "appId": 1900,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 1930,
+   "tag": [],
+   "genre": [
+    9
+   ]
+  },
+  {
+   "appId": 2100,
+   "tag": [],
+   "genre": [
+    9
+   ]
+  },
+  {
+   "appId": 2200,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2210,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2270,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2280,
+   "tag": [],
+   "genre": [
+    1002
+   ],
+   "horror": true
+  },
+  {
+   "appId": 2310,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2320,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2400,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2450,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2520,
+   "tag": [],
+   "genre": [
+    1009
+   ]
+  },
+  {
+   "appId": 2590,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2610,
+   "tag": [],
+   "genre": [
+    1010,
+    1011
+   ]
+  },
+  {
+   "appId": 2620,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2630,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2640,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 2700,
+   "tag": [],
+   "genre": [
+    7
+   ]
+  },
+  {
+   "appId": 2710,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 2800,
+   "tag": [],
+   "genre": [
+    1012
+   ]
+  },
+  {
+   "appId": 2810,
+   "tag": [],
+   "genre": [
+    1013,
+    1012
+   ]
+  },
+  {
+   "appId": 2820,
+   "tag": [],
+   "genre": [
+    1013,
+    1012
+   ]
+  },
+  {
+   "appId": 2840,
+   "tag": [],
+   "genre": [
+    1012
+   ]
+  },
+  {
+   "appId": 2850,
+   "tag": [],
+   "genre": [
+    1014
+   ]
+  },
+  {
+   "appId": 2870,
+   "tag": [],
+   "genre": [
+    1013,
+    1012
+   ]
+  },
+  {
+   "appId": 2900,
+   "tag": [],
+   "genre": [
+    1015
+   ]
+  },
+  {
+   "appId": 2910,
+   "tag": [],
+   "genre": [
+    1006
+   ]
+  },
+  {
+   "appId": 2920,
+   "tag": [],
+   "genre": [
+    1015
+   ]
+  },
+  {
+   "appId": 3020,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 3130,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 3170,
+   "tag": [],
+   "genre": [
+    1008
+   ]
+  },
+  {
+   "appId": 3230,
+   "tag": [],
+   "genre": [
+    1005
+   ]
+  },
+  {
+   "appId": 3270,
+   "tag": [],
+   "genre": [
+    1002
+   ]
+  },
+  {
+   "appId": 4000,
+   "tag": [],
+   "genre": [
+    1002,
+    1016
+   ]
+  },
+  {
+   "appId": 105600,
+   "tag": [],
+   "genre": [
+    1016,
+    1010
+   ]
+  },
+  {
+   "appId": 108600,
+   "tag": [],
+   "genre": [
+    1004
+   ],
+   "horror": true
+  },
+  {
+   "appId": 230410,
+   "tag": [],
+   "genre": [
+    1011
+   ]
+  },
+  {
+   "appId": 238960,
+   "tag": [],
+   "genre": [
+    1018,
+    9
+   ]
+  },
+  {
+   "appId": 239140,
+   "tag": [],
+   "genre": [
+    1004,
+    1010
+   ],
+   "horror": true
+  },
+  {
+   "appId": 252490,
+   "tag": [],
+   "genre": [
+    1010
+   ]
+  },
+  {
+   "appId": 292030,
+   "tag": [],
+   "genre": [
+    9
+   ]
+  },
+  {
+   "appId": 359550,
+   "tag": [],
+   "genre": [
+    1001,
+    1002
+   ]
+  },
+  {
+   "appId": 381210,
+   "tag": [],
+   "genre": [
+    1004
+   ],
+   "horror": true
+  },
+  {
+   "appId": 413410,
+   "tag": [],
+   "genre": [
+    1010,
+    6,
+    1022
+   ]
+  },
+  {
+   "appId": 548430,
+   "tag": [],
+   "genre": [
+    1003,
+    1002
+   ]
+  },
+  {
+   "appId": 553850,
+   "tag": [],
+   "genre": [
+    1003,
+    1011
+   ]
+  },
+  {
+   "appId": 578080,
+   "tag": [],
+   "genre": [
+    1002,
+    1025,
+    1011
+   ]
+  },
+  {
+   "appId": 632360,
+   "tag": [],
+   "genre": [
+    1011
+   ]
+  },
+  {
+   "appId": 1145360,
+   "tag": [],
+   "genre": [
+    9
+   ]
+  },
+  {
+   "appId": 1172470,
+   "tag": [],
+   "genre": [
+    1001,
+    1002,
+    1025
+   ]
+  },
+  {
+   "appId": 1245620,
+   "tag": [],
+   "genre": [
+    9
+   ]
+  },
+  {
+   "appId": 1593500,
+   "tag": [],
+   "genre": [
+    1010
+   ]
+  },
+  {
+   "appId": 1623730,
+   "tag": [],
+   "genre": [
+    1010
+   ]
+  },
+  {
+   "appId": 1966720,
+   "tag": [],
+   "genre": [
+    1010
+   ],
+   "horror": true
+  }
+ ]
+}

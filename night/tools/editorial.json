@@ -1,0 +1,616 @@
+{
+ "version": 1,
+ "source": "Editorial • Steam store descriptions and visual profile sources (TAGS.md)",
+ "revision": "2026-12-20.1",
+ "terms": [
+  {
+   "label": "Story Rich",
+   "kind": "tag",
+   "id": 1
+  },
+  {
+   "label": "Emotional Story",
+   "kind": "tag",
+   "id": 2
+  },
+  {
+   "label": "Choices Matter",
+   "kind": "tag",
+   "id": 3
+  },
+  {
+   "label": "Atmosphere",
+   "kind": "tag",
+   "id": 4
+  },
+  {
+   "label": "Cinematic Visuals",
+   "kind": "tag",
+   "id": 5
+  },
+  {
+   "label": "Mystery",
+   "kind": "genre",
+   "id": 6
+  },
+  {
+   "label": "Management",
+   "kind": "genre",
+   "id": 7
+  },
+  {
+   "label": "Point and Click",
+   "kind": "genre",
+   "id": 8
+  },
+  {
+   "label": "Action RPG",
+   "kind": "genre",
+   "id": 9
+  },
+  {
+   "label": "Dungeon Crawler",
+   "kind": "genre",
+   "id": 10
+  },
+  {
+   "label": "Deckbuilder",
+   "kind": "genre",
+   "id": 11
+  }
+ ],
+ "apps": [
+  {
+   "appId": 1888930,
+   "tag": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "genre": [],
+   "evidence": "Joel and Ellie on the road, shadowed ruins",
+   "horror": true
+  },
+  {
+   "appId": 2531310,
+   "tag": [
+    1,
+    2,
+    4,
+    5
+   ],
+   "genre": [],
+   "evidence": "Ellie and Abby, reclaimed Seattle",
+   "horror": true
+  },
+  {
+   "appId": 1086940,
+   "tag": [
+    1,
+    3,
+    4,
+    5
+   ],
+   "genre": [],
+   "evidence": "Party loyalties shaped by decisions in the Underdark and beyond"
+  },
+  {
+   "appId": 1659420,
+   "tag": [
+    1,
+    4,
+    5
+   ],
+   "genre": [],
+   "evidence": "Two treasure hunters confront their pasts amid dramatic landscapes"
+  },
+  {
+   "appId": 1174180,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "Arthur and a gang on the run across the changing frontier"
+  },
+  {
+   "appId": 2677660,
+   "tag": [
+    1,
+    4,
+    5
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Archaeological intrigue in immersive temples"
+  },
+  {
+   "appId": 383870,
+   "tag": [
+    1,
+    2,
+    4
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Radio connection and a wilderness mystery"
+  },
+  {
+   "appId": 638230,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Desert glides and ruined architecture"
+  },
+  {
+   "appId": 1332010,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "A lost cat seeks home in a forgotten cybercity"
+  },
+  {
+   "appId": 1373960,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "A nun between visions and reality in alternate Russia"
+  },
+  {
+   "appId": 2461850,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "Senua faces myth and torment in Iceland"
+  },
+  {
+   "appId": 2215430,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Wind across fields"
+  },
+  {
+   "appId": 2420110,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Drowned cities and forest"
+  },
+  {
+   "appId": 2322010,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Contrasting realms"
+  },
+  {
+   "appId": 1850570,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Isolation through scale"
+  },
+  {
+   "appId": 1182900,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Threat of rats in darkness"
+  },
+  {
+   "appId": 1055540,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Peaceful mountain trails"
+  },
+  {
+   "appId": 2713000,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Sophia and the Minotaur prequel"
+  },
+  {
+   "appId": 258520,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "First-person investigation"
+  },
+  {
+   "appId": 264710,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Underwater light"
+  },
+  {
+   "appId": 1262350,
+   "tag": [
+    4
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Cosmic mystery in a dystopian future",
+   "horror": true
+  },
+  {
+   "appId": 2124490,
+   "tag": [
+    4,
+    5
+   ],
+   "genre": [],
+   "evidence": "Fog and dread",
+   "horror": true
+  },
+  {
+   "appId": 2947440,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Distorted town",
+   "horror": true
+  },
+  {
+   "appId": 1693980,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Fog aboard a mining ship",
+   "horror": true
+  },
+  {
+   "appId": 739630,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Haunted hiding places",
+   "horror": true
+  },
+  {
+   "appId": 1196590,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Confined village pursuit",
+   "horror": true
+  },
+  {
+   "appId": 206440,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [],
+   "evidence": "Memory reconstruction and a dying wish"
+  },
+  {
+   "appId": 337340,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [],
+   "evidence": "Doctors revisit a lifetime for a final wish"
+  },
+  {
+   "appId": 1182620,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Time-loop murder investigation"
+  },
+  {
+   "appId": 972660,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [
+    7
+   ],
+   "evidence": "Caring for spirits and letting go"
+  },
+  {
+   "appId": 501300,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Family histories inside a strange house"
+  },
+  {
+   "appId": 481510,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Character-led hometown exploration"
+  },
+  {
+   "appId": 753640,
+   "tag": [],
+   "genre": [
+    6
+   ],
+   "evidence": "Open-world mystery"
+  },
+  {
+   "appId": 1150690,
+   "tag": [
+    1,
+    3
+   ],
+   "genre": [],
+   "evidence": "Decisions determine fate"
+  },
+  {
+   "appId": 1991300,
+   "tag": [
+    1,
+    2
+   ],
+   "genre": [],
+   "evidence": "Family and friends face tragedy"
+  },
+  {
+   "appId": 368370,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Nonlinear crime investigation in video"
+  },
+  {
+   "appId": 1222140,
+   "tag": [
+    1,
+    3
+   ],
+   "genre": [],
+   "evidence": "Branching android drama"
+  },
+  {
+   "appId": 207610,
+   "tag": [
+    1,
+    3
+   ],
+   "genre": [],
+   "evidence": "Episodic decisions with lasting consequences"
+  },
+  {
+   "appId": 936790,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Alex and supernatural empathy"
+  },
+  {
+   "appId": 1909750,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "Coming of age in haunted 1980s Japan"
+  },
+  {
+   "appId": 1182310,
+   "tag": [
+    1,
+    4
+   ],
+   "genre": [],
+   "evidence": "Folk horror on isolated moors",
+   "horror": true
+  },
+  {
+   "appId": 1102130,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Florence breaks her daily routine"
+  },
+  {
+   "appId": 917720,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Detective in virtual worlds"
+  },
+  {
+   "appId": 1158850,
+   "tag": [
+    1
+   ],
+   "genre": [
+    6
+   ],
+   "evidence": "Courtroom deduction"
+  },
+  {
+   "appId": 787480,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Fourteen courtroom episodes"
+  },
+  {
+   "appId": 990630,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Lost ember searches for home"
+  },
+  {
+   "appId": 2253200,
+   "tag": [
+    1
+   ],
+   "genre": [],
+   "evidence": "Jonathan enters the afterlife",
+   "horror": true
+  },
+  {
+   "appId": 632470,
+   "tag": [],
+   "genre": [
+    6
+   ],
+   "evidence": "Detective investigation"
+  },
+  {
+   "appId": 1292940,
+   "tag": [],
+   "genre": [
+    8
+   ],
+   "evidence": "Rusty Lake anthology"
+  },
+  {
+   "appId": 606150,
+   "tag": [],
+   "genre": [
+    9
+   ],
+   "evidence": "Shopkeeper action RPG"
+  },
+  {
+   "appId": 990080,
+   "tag": [],
+   "genre": [
+    9
+   ],
+   "evidence": "Wizarding action RPG"
+  },
+  {
+   "appId": 1091500,
+   "tag": [
+    4
+   ],
+   "genre": [
+    9
+   ],
+   "evidence": "Night City action RPG"
+  },
+  {
+   "appId": 1154810,
+   "tag": [],
+   "genre": [
+    10
+   ],
+   "evidence": "Failed startup ruins"
+  },
+  {
+   "appId": 2379780,
+   "tag": [],
+   "genre": [
+    11
+   ],
+   "evidence": "Poker deck construction"
+  },
+  {
+   "appId": 2134770,
+   "tag": [],
+   "genre": [
+    7
+   ],
+   "evidence": "Town and dungeon management"
+  },
+  {
+   "appId": 1455840,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Peaceful tiled landscapes"
+  },
+  {
+   "appId": 1122720,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Dreamlike arcade dance"
+  },
+  {
+   "appId": 268910,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "1930s cartoon audiovisual design"
+  },
+  {
+   "appId": 420530,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Surreal world and a child guide"
+  },
+  {
+   "appId": 367520,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Ruined insect kingdom"
+  },
+  {
+   "appId": 1578650,
+   "tag": [
+    4
+   ],
+   "genre": [],
+   "evidence": "Life on a lawless orbital station"
+  }
+ ]
+}
