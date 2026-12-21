@@ -101,6 +101,50 @@ Hybrid filled six of eight vague prompts versus one for JS. Literal time and bra
 - The Pages workflow is manual and public-only. Hosted execution and clean-machine setup were not tested. Keep private data outside the static assets.
 - Full-catalog readiness remains unproven. Measure resource needs and evaluate held-out queries before deciding whether to scale.
 
-### Suggested Milestone 6 prompt
+## Milestone 6
 
-Project Hop On Da Game Bro, branch codex/m2-hybrid-search. Milestone 6 only. Check git status, pull --ff-only, read AGENTS.md and PROGRESS.md and preserve local edits. Assess full-catalog feasibility offline at $0 using the existing Python 3.12 semantic/.venv/m2 and verified 10k pilot. Estimate memory, disk, build time and query latency with uncertainty. Design a held-out evaluation for vague intent, exact tag searches and adult opt-in, and propose staged rollout, acceptance thresholds and rollback. Preserve frozen judgments, catalog files, JS eligibility, explicit Sort, library, Crew, accounts, invites, voting and opt-in art. No new dependencies, downloads, re-embedding, index changes or scaling. Document findings and stop for approval before any build.
+**Decision — retain the 10k pilot.** The local machine appears to have room for a separate candidate, but responsiveness and relevance remain open. Stop for approval before any build. No dependencies, downloads, paid calls, embedding generation, catalog changes, index changes or expansion in M6. Cost was $0.
+
+### Read-only evidence
+
+Windows, existing Python 3.12.14 in `night/semantic/.venv/m2`, offline cached encoder, one process. Opened `server.Pilot()` without starting HTTP. The hybrid table and unique AppID map both counted 10,000, including all 75 frozen IDs. FTS and IVF Flat each reported 10,000 indexed and zero unindexed rows. File lengths totaled 4.36 MB for games and 53.58 MB for hybrid. The separate model cache was 67.18 MB. The host reported 34.05 GB physical RAM, 18.27 GB available and 697 GB free disk at sampling. Units are decimal.
+
+Windows process working set rose from 98 MB after imports to 299 MB after pilot initialization, peaking at 328 MB during startup and 342 MB through probing. Recursive Python object sizes with shared objects counted once were 8.49 MB for rows and 6.10 MB for text. The hybrid Arrow table was 21.22 MB. These overlap process memory.
+
+For each limit, replayed the first 31 stored vectors in table order through exact cosine with `bypass_vector_index()`, selecting AppID and distance, converting to Python lists and sorting by distance then ID. Discarded the first per limit. Median / nearest-rank P95 over 30 warm calls were **15.18 / 21.42 ms** at 100 and **27.83 / 31.24 ms** at 10,000. This isolates vector work. It excludes query encoding, FTS, eligibility, fusion, transport and rendering. Sequential self-matches on warm data cannot establish user latency.
+
+### Capacity scenarios
+
+Use the documented 215,492 games in BUILD.txt, without scanning catalog files. Multiply row costs by 21.5492. These planning ranges are sensitivity scenarios, not confidence intervals or measured production limits.
+
+| Resource | Estimate and assumptions |
+| --- | --- |
+| Disk | 384 float32 values per game give 331 MB raw. The same two-table layout at 57.94 MB × 21.55 gives 1.25 GB **including** vectors and indexes. Allow 0.9–1.9 GB at 0.7–1.5× average bytes per row, plus existing environment, model and pilot. Reserve 6 GB free for candidate, staging and temporary files. Compression, vocabulary and retained versions can change this. |
+| RAM | Projected Python rows and text total 314 MB, plus roughly 285 MB if the remaining startup footprint stays fixed. One full Arrow materialization adds about 457 MB. Budget 1–3 GB for one service including caches, sorts and copies. For a build reserve 4–8 GB for source dictionaries, duplicated text, Arrow, NumPy, verification lists and index scratch. This is a provisional allowance without a measured build peak. Measure browser and Node separately. |
+| CPU build | M2 took 205.49 s for 10k with eight encoder threads, about 49 games/s. A fresh full pass at that rate takes 73.8 min. At half to double throughput allow 37–148 min for embedding, plus a provisional 15–60 min for preparation, writes, indexes and verification, roughly 1–3.5 h overall. Token lengths, padding, CPU contention and index construction dominate uncertainty. Pilot titles and tags alone covered 3,166 rows without descriptions. |
+| Warm latency | Linear vector P95 scenarios give 462 ms at depth 100 and 673 ms exhausting candidates. Budget, exclusions or players can trigger full materialization and sorting, which may grow faster than linearly. For browser P95, keeping M5 JS time fixed and scaling the entire hybrid increment gives 138 + (268 − 138) × 21.55 ≈ 2,940 ms. If only 10% of that increment scales, about 535 ms. These are illustrative 0.5–3 s scenarios. Differences of percentiles cannot isolate components. Cold reads and queued requests could exceed the 3.5 s browser timeout. |
+
+### Resolve before expansion
+
+- `semantic/build.py` writes a 15.48 MB IvfFlat index (about 334 MB extrapolated) that `search.py` bypasses. Decide whether to omit it in a future separate build or test approximate recall against exact search first. Leave the pilot intact.
+- `semantic/server.py` uses single-threaded HTTPServer. The parent watcher does not parallelize searches. Measure queue delay, cancellation and memory with overlapping requests before choosing bounded concurrency.
+- `public/discovery.js` regexes and `semantic/search.py` adult/software lists duplicate policy. For example, JS matches “adults content” while the Python set omits it. Add shared parity cases including title rules before consolidating. JS remains authoritative.
+
+### Proposed held-out evaluation
+
+1. Freeze a new private set before tuning. Collect 60 unseen vague prompts balanced across mood, social play and mechanics, 60 exact labels sampled evenly from low, middle and high loaded frequency bands, and 30 adult-intent prompts with recorded eligible positives plus 30 neutral controls. Exclude prior prompts, paraphrases and tuning families. Keep the frozen 30 and M5 probes separate for regression only.
+2. Compare JS only, unchanged M5 and each approved candidate in randomized paired Chrome runs on identical catalog, summaries, settings and hardware with remote art off. Exercise exact labels via typing and picker separately. Replay adult and neutral cases off, explicitly on, then reset, including service failure. Opt-in changes eligibility only. Include known-empty combinations and budget, exclusion, verified player, saved-only and explicit Sort cases as separate controls.
+3. Pool unique top 20 IDs per prompt across arms plus independent eligible samples outside the pilot. Two reviewers blind to rank and arm grade 0 unrelated, 1 partial, 2 strong. Adjudicate differences and freeze before scoring. Report actual titles, empties, judged coverage, macro NDCG@10 and pooled Recall@20 (grades ≥1) per slice. Pool recall is incomplete. Use the full JS-eligible exact label set for tag precision and possible hit counts. Report zero-positive cases separately. Use paired 95% bootstrap intervals by prompt family. If results are inconclusive, hold and collect fresh cases. Never tune on the holdout.
+
+### Proposed rollout and gates
+
+- First validate fallback and the evaluation harness at 10k. After separate approval per build, use isolated versioned candidates at 25k, 100k, then full size, sampled by review and description coverage without forcing relevant IDs. Verify source revision, unique IDs, row counts and index coverage. Refit estimates after each stage. Use separate development cases at intermediate sizes and reserve the sealed evaluation for the locked final candidate.
+- Require vague NDCG@10 at least 5 percentage points above M5 with paired lower bound above zero, pooled recall no lower than M5 and ≤10% empty on answerable prompts. Require 100% picker precision, typed tag precision@10 ≥95% and no regression versus JS, counting missing slots against available positives. Require zero recorded adult leaks off or after reset, ≥95% top-10 hit rate on answerable adult prompts when enabled and no neutral NDCG drop over 2 points versus M5. Missing labels remain unknown.
+- Require zero hard-filter violations and full regression passes for JS fallback, Sort, library, Crew, accounts, invites, voting and opt-in art. Measure submission to first DOM update over five cold starts and three warm passes per arm, single and four simultaneous clients. Require warm P95 ≤750 ms solo and ≤1.5 s overlapping, no timeouts, service peak ≤3 GB, build peak ≤8 GB and candidate disk ≤1.9 GB. Record cold readiness separately.
+- Keep any passing candidate local and opt-in. On any failed gate halt promotion, stop the candidate, restore the previous launcher and untouched 10k path, then verify size, default hiding, Sort and stopped-service JS fallback. Use JS alone if pilot checks fail. No automatic promotion or deployment.
+
+### Cleanup
+
+Removed the test-only currentDeals ranking stub, its dedicated helpers and four obsolete tests. Shared group pricing and its safeguards remain. Updated BUILD.txt to reflect the public repository.
+
+Node 24.24.0 passed 112/112 tests. M6 did not rerun Chrome or score new queries.

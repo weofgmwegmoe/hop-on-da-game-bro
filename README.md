@@ -44,6 +44,12 @@ The corrected Chrome co-op and stopped-service tests passed. All 116 Node tests 
 
 From `night`, run `npm test`, `node test/semantic.mjs`, then `node test/semantic.mjs --benchmark`. In PowerShell set `$env:HOP_TEST_NO_PYTHON='1'` for the JS benchmark, then clear it with `Remove-Item Env:HOP_TEST_NO_PYTHON`. Use the existing local Chrome test setup described above. Smoke-only `HOP_TEST_RANK` values `base`, `40`, `50`, `60`, `light` and `none` reproduce the ranking comparisons. Keep the frozen queries, binaries and verified pilot unchanged. No full-catalog build is authorized.
 
+### M6 offline feasibility
+
+Keep using the optional 10,000-game pilot. The existing Python 3.12 setup verified all 75 reference IDs at $0. The database occupies 57.94 MB and the cached-vector probe peaked at 342 MB of Python process memory.
+
+For the documented 215,492 games, plan for roughly 1.25 GB of database files, 1–3 GB of service memory and about 74 minutes of CPU embedding at the pilot rate. Allow more for build workspace and indexing. Exact search could take hundreds of milliseconds or several seconds per request. Full-catalog speed and relevance remain unverified. See [measurements, uncertainty, held-out tests and rollback](PROGRESS.md#milestone-6). Any build requires separate approval.
+
 ### Ranking and limits
 
 - Popularity ranks by review volume, followed by entries with only a recorded peak concurrent player count, then unknowns. The date is the source row update or the export date when the observation date is unavailable. Neither is a live measurement. Best Reviewed ranks positive share for games with at least 500 reviews.

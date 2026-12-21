@@ -212,14 +212,7 @@ export function bestReviewed(items,lookup=reviewFor){
  return rated.map(x=>x.item).concat(rest)
 }
 
-// No verified price feed yet. Never populate these from the catalog price,
-// event membership, query strings, localStorage, or user-supplied content.
-// A trusted adapter must supply independently checked single-game package
-// identities and at most one current observation per package.
-const steamPackages=new Map()
-const steamQuotes=[]
 export const maxQuoteAge=60*60*1000
-export const saleReviewFloor=0.8
 
 function quoteTime(value){
  if(typeof value!=='string'||!/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z$/.test(value))return NaN
@@ -231,7 +224,7 @@ const validCents=n=>Number.isSafeInteger(n)&&n>0&&n<=99999999
 const validStamp=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&Number.isFinite(quoteTime(s+'T00:00:00Z'))
 function normalizeOffer(raw,packages,now){
  if(!raw||raw.store!=='Steam'||raw.region!=='US'||raw.currency!=='USD'||raw.available!==true)return null
- const {id,packageId,edition,baseCents,currentCents,url,fetchedAt,expiresAt=null}=raw
+ const {id,packageId,edition,currentCents,url,fetchedAt,expiresAt=null}=raw
  if(![id,packageId].every(n=>Number.isSafeInteger(n)&&n>0&&n<=4294967295))return null
  const expected=packages?.get(packageId)
  if(expected?.id!==id||expected.edition!==edition||typeof edition!=='string'||!edition.trim()||edition.length>80)return null
@@ -242,15 +235,9 @@ function normalizeOffer(raw,packages,now){
  if(!(observed<=seen))return null
  const until=Math.min(observed+maxQuoteAge,expiresAt===null?Infinity:quoteTime(expiresAt))
  if(!Number.isFinite(now)||!(seen<=now&&now<until))return null
- return {id,packageId,edition,store:'Steam',region:'US',currency:'USD',baseCents,currentCents,
+ return {id,packageId,edition,store:'Steam',region:'US',currency:'USD',currentCents,
   url,fetchedAt,expiresAt,until}
 }
-export function normalizeDeal(raw,packages,now){
- const offer=normalizeOffer(raw,packages,now)
- if(!offer||!validCents(offer.baseCents)||offer.currentCents>=offer.baseCents)return null
- return {...offer,savings:(offer.baseCents-offer.currentCents)/offer.baseCents}
-}
-
 // Trusted inputs must be supplied separately from player or room data.
 // No package mapping or offer ships enabled. Never reuse a snapshot as a quote.
 export function groupPricing(m,stamp,{expected,quote,now=Date.now()}={}){
@@ -263,27 +250,6 @@ export function groupPricing(m,stamp,{expected,quote,now=Date.now()}={}){
  const offer=normalizeOffer({...quote,fetchedAt:quote.fetchedAt??quote.observedAt},
   new Map([[expected.packageId,expected]]),now)
  return {estimateCents,exactCents:offer?m.copyCount*offer.currentCents:null}
-}
-
-export function currentDeals(games,sort,{quotes=steamQuotes,packages=steamPackages,now=Date.now(),lookup=reviewFor}={}){
- if(!['discount','reviewed'].includes(sort)||!Array.isArray(quotes)||quotes.length>40)return []
- const duplicates=new Set(),seen=new Set(),out=[]
- for(const q of quotes){
-  if(seen.has(q?.packageId))duplicates.add(q?.packageId)
-  seen.add(q?.packageId)
- }
- for(const raw of quotes){
-  if(duplicates.has(raw?.packageId))continue
-  const d=normalizeDeal(raw,packages,now)
-  if(!d||!games.has(d.id))continue
-  if(sort==='reviewed'){
-   const r=lookup(d.id)
-   if(!r||r.id!==d.id||!(r.total>=reviewMinimum&&r.rate>=saleReviewFloor&&r.rate<=1))continue
-  }
-  out.push(d)
- }
- out.sort((a,b)=>b.savings-a.savings||a.currentCents-b.currentCents||a.packageId-b.packageId)
- return sort==='reviewed'?bestReviewed(out,lookup):out
 }
 
 // Public copy contains only the catalog title, tally, aggregate conditions

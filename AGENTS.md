@@ -13,3 +13,7 @@
 - Derive labels and counts from loaded metadata. Hide recorded adult content by default. Require explicit opt-in and use ordinary relevance and review weights. Preserve JS price, player, saved-library and Sort constraints even if Python fails.
 - Preserve accounts, Crew, invitations, ranked-choice voting and opt-in artwork. Keep secrets, private imports, CSVs, descriptions.bin, models, virtual environments and pilot data out of Git and Pages.
 - M4 accepted. M5 Chrome baseline is 32.22% Recall@20 and 21.41% NDCG@10 with equal fusion, versus 11.11% and 11.03% JS only. See PROGRESS.md for limits. No full-catalog build authorized.
+
+## Milestone 6 decision
+
+Keep the verified 10k service as the local baseline. M6 measured only the existing pilot. See [capacity estimates and proposed gates](PROGRESS.md#milestone-6) before planning any change. Stop for explicit approval before any build, embedding run, index change or expansion. Never overwrite the pilot. Resolve the unused IVF index, serialized requests and duplicated filters before scaling. Keep new held-out judgments separate from frozen regression data and tuning.
