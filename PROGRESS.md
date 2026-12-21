@@ -14,6 +14,8 @@
 
 ## Milestone 2 — Offline hybrid retrieval
 
+Historical offline results below used the earlier fusion formula.
+
 All three modes used the same 30 frozen queries and the verified M1 pool of 10,000 games with all 75 reference AppIDs. M0 used the full catalog and a different retrieval implementation, so its scores are not directly comparable.
 
 | Mode | Recall@20 | NDCG@10 | Zero results | Mean latency | P95 latency |
@@ -29,6 +31,8 @@ All three modes used the same 30 frozen queries and the verified M1 pool of 10,0
 - Latencies cover warm retrieval, including query embedding where applicable. They exclude model loading and filter parsing.
 
 ## Milestone 3 — Offline retrieval quality
+
+Historical offline results below used the earlier fusion formula.
 
 The M2 rerun reproduced all three relevance scores and zero-result rates on the same 30 queries, 10,000 games and 75 reference AppIDs. M3 reused the cached vectors with exact flat cosine search. API cost was $0.
 
@@ -293,3 +297,13 @@ These 15 frozen prompts had no judged hit in the wide top 20, including the sing
 ### Exact Milestone 9 prompt
 
 > Project Hop On Da Game Bro. Start with git status, git pull --ff-only, AGENTS.md and PROGRESS.md. Branch codex/m9-blind-eval from verified codex/m8-dehardcode-relevance. Keep 10k default, 50k wide smoke-only and both databases read-only. Lock ranking and follow the zero-tolerance anti-hardcoding standard. Use existing offline Python 3.12 m2 and Node dependencies at $0. Validate M6 paired Chrome collection, randomized blinded pools, two-reviewer adjudication, coverage and family bootstrap scoring with synthetic data. Inventory missing private inputs and judgments. Never invent grades, expose holdouts or tune on them. Measure cold and warm solo and four-client latency, including the JS eligibility process. Report unresolved M8 failures separately. Preserve frozen fixtures, JS fallback, filters, Sort, accounts, Crew, invitations, voting and opt-ins. Run M8 regression checks and git diff --check. Update AGENTS.md, PROGRESS.md and README.md. Commit and push verified changes only to codex/m9-blind-eval, excluding local data. No build, re-embedding, index changes, promotion, deployment, merge, expansion or 215k run.
+
+## PR 2 cleanup on e64cd2f
+
+The cleanup retains M8's shared JS eligibility and catalog-based title and spelling resolution. PR 2 keeps the default depth and offset at 100 and 60. The smoke-only wide profile uses depth 500 and offset 150 as in acfe576. The M8 wide measurements above used offset 60. The staged reference calculation now checks the PR profile. No new live pilot scores were measured.
+
+- Node 24 passed 118/118. The local artwork manifest matches all 40 files. Static checks found none of the prohibited title, typo, mood or ID shortcuts. Python 3.12 matched acfe576 for ordered IDs and traces in 16 fixed-input comparisons across two sizes, two profiles, single and multi-term queries, with and without blocked terms. These checks used synthetic candidates.
+- Browser-only Chrome exercised the original ten prompts, Start fresh and eight further rewordings. Both four-player horror requests returned five matches, led by Deep Rock Galactic. Two-player co-op returned 22 with couch support unchecked. Short, City Builder and Souls-like returned 1,769, 1,581 and 1,189 respectively. The missing reference returned no invented matches and offered free Building or Survival searches. The broad request returned popular multiplayer games led by Counter-Strike 2. Twenty additional parser variations were checked separately.
+- Changed two rejection expectations. In quality.test.js the budget remains strict while the unsupported mood stays unchecked. In search-index.test.js exploration results stay in the unknown list with jump scares unverified and unsupported scenery disclosed.
+- The separate frozen 30 browser-only run at 4814262 scored 14.44% Recall@20 and 10.20% NDCG@10 with 11 prompts containing a judged hit. The sole empty prompt was “I want to solve a mystery by piecing together clues myself”. Popular fallback improves coverage but can return unrelated games. These are exposed regression results, separate from the live hybrid tables above.
+- No build, deployment, embedding, index change or pilot expansion. Cost was $0.

@@ -2,7 +2,7 @@
 
 ## Run it yourself
 
-1. [Download the branch ZIP](https://github.com/weofgmwegmoe/hop-on-da-game-bro/archive/refs/heads/codex/m2-hybrid-search.zip) and extract the whole folder. Or run `git clone --branch codex/m2-hybrid-search https://github.com/weofgmwegmoe/hop-on-da-game-bro.git`.
+1. [Download the branch ZIP](https://github.com/weofgmwegmoe/hop-on-da-game-bro/archive/refs/heads/codex/hop-on-cleanup.zip) and extract the whole folder. Or run `git clone --branch codex/hop-on-cleanup https://github.com/weofgmwegmoe/hop-on-da-game-bro.git`.
 2. Install Node.js 24 LTS with npm. Open PowerShell in the extracted or cloned folder, then run `cd night`. On a fresh machine run `npm ci --no-audit --no-fund` once with internet access to install the locked tools. For offline setup use `npm ci --offline --no-audit --no-fund` with a populated npm cache. A ZIP alone cannot bootstrap an offline machine.
 3. Double-click **Start-Local.cmd** in `night` or run `node start-local.mjs`. Keep the window open and visit [localhost](http://localhost:8787/). No keys or Python needed. Ctrl+C stops the launcher.
 4. Type your own words in **Search Games**. Open **Tags & genres** to search all loaded labels by name, combine required labels or exclude them with −. Counts are per source before filtering. **Include 18+ and mature tags** resets to off on reload. Enabling it removes the content restriction for ordinary ranking. Missing tags can't establish suitability.
@@ -17,6 +17,12 @@
 ## Discovery
 
 Open `night/Start-Local.cmd` with Node 24. Browse by popularity, search by title or tags, or save a library for personal recommendations. Try “great visuals and a good story under $30” or “cozy farming”. My games limits searches to saved AppIDs. Crew keeps its own ownership and player-limit checks.
+
+Search Games keeps the filters it understands and lists unchecked words. A request for four friends means four players total. Playing with three friends adds you as the fourth. Counts require a verified mode. A Short tag gives no exact duration. If no title or specific filter is recognized, the catalog can suggest popular multiplayer games. **Start fresh** removes the previous query from a refinement.
+
+Similar-game searches use shared tags and show up to 20 games with at least 100 reviews and 70% positive feedback. A missing reference cannot supply a price comparison. Try a genre and a specific limit instead.
+
+Run `node --test test/*.test.js` from `night/` with Node 24. This suite needs no package install. GitHub Actions runs it on pushes and pull requests.
 
 The [FronkonGames Steam Games Dataset v66](https://www.kaggle.com/datasets/fronkongames/steam-games-dataset/versions/66) adds recorded genres, tags, aggregate reviews, peak concurrent player counts and Steam image identifiers by AppID. It matches 155,015 of 215,492 entries. Missing data stays unknown. Steam cover requests are optional and reveal the requested AppID to Steam. Local art is the default. Enable **Load covers from Steam** to request covers.
 
