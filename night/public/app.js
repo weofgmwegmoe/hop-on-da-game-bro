@@ -544,6 +544,7 @@ const pageSize=10
 function showAnswer(a,reuse=false){
  if(!reuse){
   const options={descriptions,discovery,includeAdult:includeAdult.checked,rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
+  if(a.scope==='catalog'&&onlySaved.checked)options.saved=new Set(identity.me.ids)
   let result=a.feed?feedResult(a.feed):discover(a.constraints?.query??a.raw,options,discovery,a.intent)
   a.defaultSort=a.feed==='popular'?'popular':'match'
   if(result.unknown?.length){result.picks=result.unknown;result.showUnknown=true}
@@ -557,7 +558,7 @@ function showAnswer(a,reuse=false){
    filterDiscovery(a,result)
    if(a.ids&&!direct){
     const positions=new Map(a.ids.map((id,i)=>[id,i]))
-    const saved=a.scope==='catalog'&&onlySaved.checked?new Set(identity.me.ids):null
+    const saved=options.saved
     const matches=result.picks.some(m=>positions.has(m.id)&&(!saved||saved.has(m.id)))
     const rank=matches&&!a.order&&(!a.sort||a.sort==='match')
     if(rank)result.picks.sort((x,y)=>(positions.get(x.id)??Infinity)-(positions.get(y.id)??Infinity))
@@ -655,7 +656,8 @@ function showAnswer(a,reuse=false){
  }
  const tools=line('<strong id="resultCount" tabindex="-1">'+progress+'</strong>',picks.length>1&&!a.order&&a.reason!=='waiting'?btn('mixResults','Shuffle'):'')
  const source=a.result.source||(a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search')
- reply.innerHTML=line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog','Crew + catalog'):summary):'')+'</p>'+(picks.length?reviewSort(a):'')+coverage+tools+text+paging+(picks.length?'<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
+ const refining=a.refinement?'<p>Refining “'+esc(a.refinement.previous)+'” '+btn('fresh','Start fresh')+'</p>':''
+ reply.innerHTML=refining+line('<span class="scroll"><b>'+esc(a.raw||(a.feed?({personal:'For you',library:'My games',popular:'Popular'})[a.feed]:'Selected genres'))+'</b></span>',btn('hide','×','x'))+'<p class="sm">'+esc(source)+(a.scope==='crew'?'':' · Steam US price snapshot '+esc(stamp))+(summary?' · '+esc(a.order||!a.standard?summary.replace('Crew first + catalog','Crew + catalog'):summary):'')+'</p>'+(picks.length?reviewSort(a):'')+coverage+tools+text+paging+(picks.length?'<small>Genre matches use catalog tags. A tag can be a secondary theme.</small>':'')
  if(a.scope==='solo'){
   const controls=a.result.needsCrew?actions(btn('profile','Add my games','primary'),btn('browse','Browse catalog')):''
   reply.insertAdjacentHTML('beforeend',controls)
@@ -714,7 +716,9 @@ async function ask(raw,localOnly=false){
   answer=state;showAnswer(state);revealAnswer();return
  }
  if(!localOnly&&answer?.scope===state.scope&&answer.result?.understood&&answer.raw&&raw!==answer.raw){
-  state.raw=raw=refine(answer.raw,raw)
+  const combined=refine(answer.raw,raw)
+  if(combined!==raw)state.refinement={previous:answer.raw,input:raw}
+  state.raw=raw=combined
   $(assistant?'#crewQuestion':'#question').value=raw
  }
  const hint=$(assistant?'#crewHint':'#searchHint')
@@ -1240,6 +1244,12 @@ async function action(str){
  case 'editAsk':
   if(answer){$('#crewQuestion').value=answer.raw;$('#crewQuestion').focus();$('#crewQuestion').select()}
   break
+ case 'fresh':{
+  const input=answer.refinement.input
+  $(assistant?'#crewQuestion':'#question').value=input
+  await ask(input,true)
+  break
+ }
  case 'quick':$('#crewQuestion').value=prompts()[n];ask(prompts()[n]);break
  case 'omitTag':case 'exactTags':
   if(answer){
