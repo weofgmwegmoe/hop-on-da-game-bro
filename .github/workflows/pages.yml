@@ -19,7 +19,7 @@ jobs:
       - name: Stage browser assets only
         run: |
           mkdir site
-          cp -R night/public/{art,fonts,index.html,*.js,*.css,tag-data.json,story-titles.json,games.bin,discovery.bin} site/
+          cp -R night/public/{art,data,fonts,catalog-data.json,index.html,*.js,*.css,tag-data.json,story-titles.json,games.bin,discovery.bin} site/
           cp night/THIRD_PARTY_NOTICES.md site/
       - uses: actions/upload-pages-artifact@v3
         with:

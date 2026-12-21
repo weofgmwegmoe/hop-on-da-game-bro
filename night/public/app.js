@@ -1,4 +1,4 @@
-import metadata from './catalog-data.json' with {type:'json'}
+import {artIds,contentNotes} from './data/display.js'
 import {themeMask,checkCatalog} from './catalog.js'
 import {validLibrary,maxGames,maxPlayers,maxGroups,maxNickname,maxRoomName,roomHours,gameLimitText} from './limits.js'
 import {contentAllowed} from './content-policy.js'
@@ -81,7 +81,6 @@ function remoteCover(id){
  const hash=discovery?.rows.get(id)?.[5]
  return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/'+(hash?hash+'/':'')+'header.jpg'
 }
-const artIds=metadata.artIds
 function art(m){
  const img=artIds.includes(m.id)?'art/'+m.id+'.jpg':remoteCover(m.id)
  const title=esc(m.name)
@@ -425,8 +424,6 @@ async function genrePicker(){
  }
  render()
 }
-// Solo display only. Steam developer notices by AppID, reviewed 2026-12-20.
-const contentNotes=new Map(metadata.contentNotes)
 async function unpackFile(file){
  const r=await fetch(file)
  if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error('Missing '+file)

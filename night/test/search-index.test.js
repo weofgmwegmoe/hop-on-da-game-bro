@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {artIds} from '../public/data/display.js'
+import {readFileSync,readdirSync} from 'node:fs'
 import {gunzipSync} from 'node:zlib'
 import {search,parseLocal} from '../public/search.js'
 const {rows,tags}=JSON.parse(gunzipSync(readFileSync(new URL('../public/games.bin',import.meta.url))))
@@ -48,4 +49,9 @@ test('art stays local and broken covers retain accessible titles',()=>{
  assert.match(art,/coverTitle.*title/)
  assert.match(art,/target\.remove\(\)/)
  assert.doesNotMatch(art,/https?:|slice\(0,2\)/)
+})
+
+test('art manifest matches every shipped cover exactly once',()=>{
+ const files=readdirSync(new URL('../public/art/',import.meta.url))
+ assert.deepEqual(artIds.map(id=>id+'.jpg').sort(),files.sort())
 })

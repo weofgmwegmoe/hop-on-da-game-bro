@@ -38,7 +38,7 @@ try{
  const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'))
  const paths=[
   'worker.js','logic.js','gemini.js',
-  'public/content-policy.js','public/catalog.js','public/limits.js','public/lists.js','public/match.js',
+  'public/content-policy.js','public/catalog.js','public/limits.js','public/lists.js','public/match.js','public/data/modes.js',
   'public/review-data.js','public/title-index.js','public/search.js','public/visuals.js','public/voting.js'
  ]
  const entry=`import worker,{Night} from './worker.js'
