@@ -50,6 +50,23 @@ Keep using the optional 10,000-game pilot. The existing Python 3.12 setup verifi
 
 For the documented 215,492 games, plan for roughly 1.25 GB of database files, 1–3 GB of service memory and about 74 minutes of CPU embedding at the pilot rate. Allow more for build workspace and indexing. Exact search could take hundreds of milliseconds or several seconds per request. Full-catalog speed and relevance remain unverified. See [measurements, uncertainty, held-out tests and rollback](PROGRESS.md#milestone-6). Any build requires separate approval.
 
+### M7 staged 50k pilot
+
+Keep 10k as the default. On the frozen 30, Chrome with 50k scored 13.33% Recall@20 and 7.01% NDCG@10 with 3.33% empty, 475.60 ms P95 and zero hard-filter violations. Both relevance scores fell from M5. Hold expansion.
+
+Normal launches still use the original 10k pilot. The larger database is local and available only through the smoke harness. See [M7 measurements and recommendation](PROGRESS.md#milestone-7).
+
+With the existing offline setup and both databases present, run from `night` in PowerShell with the existing Playwright installation resolvable by Node.
+
+```powershell
+npm test
+semantic\.venv\m2\Scripts\python.exe test\staged.py
+$env:HOP_TEST_50K='1'
+try { node test/semantic.mjs --benchmark } finally { Remove-Item Env:HOP_TEST_50K }
+```
+
+Only for a separately authorized 50k build or recovery, use `semantic\.venv\m2\Scripts\python.exe semantic\build.py --staged-50k`. It needs the matching local summaries and cached model. Repeating the command reuses committed embeddings by AppID, model name and document hash, then recreates the staged hybrid table and text index. A crash can require replaying the in-flight batch of up to 32 or repeating finalization. Keep `semantic/staged-50k.sqlite` and `semantic/staged-50k.lancedb/` private. No full build is authorized.
+
 ### Ranking and limits
 
 - Popularity ranks by review volume, followed by entries with only a recorded peak concurrent player count, then unknowns. The date is the source row update or the export date when the observation date is unavailable. Neither is a live measurement. Best Reviewed ranks positive share for games with at least 500 reviews.

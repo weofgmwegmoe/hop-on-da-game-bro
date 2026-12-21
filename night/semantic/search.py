@@ -6,14 +6,23 @@ import json
 import re
 import subprocess
 
-from build import HERE, SIZE
+from build import HERE
 
-ADULT = {"adult", "adult content", "adult only", "adults only", "nsfw", "sexual content",
-         "nudity", "hentai", "erotica", "pornography", "18+", "adults", "mature", "mature content", "sex",
-         "partial nudity", "erotic", "porn"}
-SOFTWARE = {"software", "utilities", "software training", "video production", "audio production",
-            "photo editing", "design & illustration", "animation & modeling", "web publishing",
-            "game development"}
+
+def policy():
+    source = (HERE.parent / "public/content-policy.js").read_text(encoding="utf8")
+    patterns = dict(re.findall(r"^export const (\w+)=/(.+)/i$", source, re.M))
+    if patterns.keys() != {"adultTag", "adultTitle", "softwareTag", "softwareTitle"}:
+        raise ValueError("Unexpected shared content policy")
+    return {key: re.compile(value, re.I | re.ASCII) for key, value in patterns.items()}
+
+
+POLICY = policy()
+
+
+def flagged(row, kind):
+    return bool(POLICY[kind + "Title"].search(row["title"])) or any(
+        POLICY[kind + "Tag"].fullmatch(tag) for tag in row["tags"])
 
 
 MODES = ("lexical", "vector", "hybrid")
@@ -110,12 +119,11 @@ class Search:
         self.fits = fits
         self.aliases = aliases
         self.rows = {r["appid"]: r for r in table.to_arrow().select(
-            ["appid", "price", "flags", "tags", "reviews"]).to_pylist()}
+            ["appid", "title", "price", "flags", "tags", "reviews"]).to_pylist()}
 
     def eligible(self, i, f):
         row = self.rows[i]
-        labels = {tag.strip().lower() for tag in row["tags"]}
-        if (not f.adult and labels & ADULT) or (not f.software and labels & SOFTWARE):
+        if (not f.adult and flagged(row, "adult")) or (not f.software and flagged(row, "software")):
             return False
         if f.budget is not None:
             price = row["price"]
@@ -140,7 +148,7 @@ class Search:
 
         def ranked(query, field, similarity, floor, peak):
             # Exhaust constrained lists so filtering never starves the top 100.
-            rows = query.select(["appid", field]).limit(SIZE if constrained else DEPTH).to_list()
+            rows = query.select(["appid", field]).limit(len(self.rows) if constrained else DEPTH).to_list()
             rows.sort(key=lambda r: (-similarity(r[field]), r["appid"]))
             allowed = []
             for row in rows:
@@ -159,7 +167,7 @@ class Search:
         if mode != "lexical":
             vector = next(iter(self.model.query_embed(
                 "Represent this sentence for searching relevant passages: " + terms)))
-            # Exact flat cosine over 10k cached vectors. No IVF approximation.
+            # Exact flat cosine over cached vectors. No IVF approximation.
             query = self.table.search(vector).distance_type("cosine").bypass_vector_index()
             semantic = ranked(query, "_distance", lambda d: 1 - d, MIN_COSINE, MIN_PEAK)
         return lexical, semantic

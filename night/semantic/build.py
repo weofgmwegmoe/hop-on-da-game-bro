@@ -1,67 +1,69 @@
-r"""Build the local pilot. From night/semantic in PowerShell run
-    python -m venv .venv
-    .\.venv\Scripts\python -m pip install -r requirements.txt
-    .\.venv\Scripts\python build.py
-Requires the local public/descriptions.bin produced by Import-Descriptions.cmd.
-
-For M2 use Python 3.12 with requirements.txt and fastembed==0.10.0.
-Cache the model once with python -c "from build import encoder; encoder(download=True)"
-Then python build.py --vectors reads the existing pilot offline.
-"""
+"""Offline staged build. Repeat .venv/m2/Scripts/python build.py --staged-50k to resume."""
 import gzip
 import hashlib
 import json
+import os
+import sqlite3
 import sys
+from contextlib import closing
 from pathlib import Path
 from time import perf_counter
 
+os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", LANCEDB_DISABLE_TELEMETRY="1")
+
 import lancedb
-from lancedb.index import BTree, FTS, IvfFlat
+from lancedb.index import FTS
 import pyarrow as pa
 
 HERE = Path(__file__).resolve().parent
 DB = HERE / "pilot.lancedb"
 SIZE = 10_000
-PARTITIONS = 64
+STAGED = HERE / "staged-50k.lancedb"
+STAGED_SIZE = 50_000
 MODEL = "BAAI/bge-small-en-v1.5"
 
 
-def encoder(download=False):
-    import os
-    if not download:
-        os.environ["HF_HUB_OFFLINE"] = "1"
+def encoder():
     from fastembed import TextEmbedding
     return TextEmbedding(model_name=MODEL, cache_dir=str(HERE / ".venv" / "models"),
-                         threads=8, local_files_only=not download)
+                         threads=8, local_files_only=True)
 
 
-def build_vectors(model):
+def checkpoint_vectors(data, model, path, batch=32):
+    """Commit each encoder batch, binding cached vectors to model, ID and exact input."""
     import numpy as np
 
-    db = lancedb.connect(str(DB))
-    data = db.open_table("games").to_arrow().sort_by("appid")
-    texts = data["text"].to_pylist()  # M1 joins title, tags and optional description.
-    if len(texts) != SIZE or not all(texts):
-        raise ValueError("Expected 10,000 nonempty pilot documents")
-    # Batch similar lengths to reduce CPU padding, then restore AppID order.
-    start = perf_counter()
-    order = sorted(range(SIZE), key=lambda i: len(texts[i]))
-    vectors = np.empty((SIZE, 384), dtype=np.float32)
-    for i, vector in zip(order, model.embed([texts[i] for i in order], batch_size=32), strict=True):
-        vectors[i] = vector
-    elapsed = perf_counter() - start
+    ids = data["appid"].to_pylist()
+    texts = data["text"].to_pylist()
+    if len(set(ids)) != len(ids) or not all(texts):
+        raise ValueError("Duplicate ID or missing document")
+    keys = [hashlib.sha256((MODEL + "\0" + t).encode()).digest() for t in texts]
+    vectors = np.empty((len(ids), 384), dtype=np.float32)
+    with closing(sqlite3.connect(path)) as cache:
+        cache.execute("PRAGMA synchronous=FULL")
+        cache.execute("CREATE TABLE IF NOT EXISTS vectors "
+                      "(appid INTEGER PRIMARY KEY, digest BLOB NOT NULL, value BLOB NOT NULL)")
+        positions = {i: n for n, i in enumerate(ids)}
+        for i, digest, blob in cache.execute("SELECT * FROM vectors"):
+            if i in positions and keys[positions[i]] == digest:
+                vectors[positions.pop(i)] = np.frombuffer(blob, dtype=np.float32)
+        order = sorted(positions.values(), key=lambda n: len(texts[n]))
+        print("Pending embeddings", len(order), flush=True)
+        for start in range(0, len(order), batch):
+            group = order[start:start + batch]
+            output = model.embed([texts[n] for n in group], batch_size=batch)
+            for n, vector in zip(group, output, strict=True):
+                vectors[n] = vector
+            if not np.allclose(np.linalg.norm(vectors[group], axis=1), 1, atol=1e-4):
+                raise ValueError("Invalid embedding batch")
+            with cache:
+                cache.executemany("INSERT OR REPLACE INTO vectors VALUES (?, ?, ?)",
+                                  [(ids[n], keys[n], vectors[n].tobytes()) for n in group])
+            if start % (batch * 32) == 0:
+                print("Committed", start + len(group), flush=True)
     if not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4):
-        raise ValueError("Invalid BGE embeddings")
-    print(f"Embedding {elapsed:.2f}s, raw vectors {vectors.nbytes:,} bytes", flush=True)
-    column = pa.FixedSizeListArray.from_arrays(pa.array(vectors.ravel()), vectors.shape[1])
-    table = db.create_table("hybrid", data.append_column("vector", column), mode="overwrite")
-    table.create_index("text", config=FTS())
-    table.create_index("vector", config=IvfFlat(distance_type="cosine", num_partitions=PARTITIONS))
-    for index in table.list_indices():
-        stats = table.index_stats(index.name)
-        if stats.num_indexed_rows != SIZE or stats.num_unindexed_rows:
-            raise ValueError(f"Incomplete index {stats}")
-    return table
+        raise ValueError("Invalid checkpoint")
+    return pa.FixedSizeListArray.from_arrays(pa.array(vectors.ravel()), 384)
 
 
 def load(name):
@@ -89,7 +91,7 @@ def prepare():
     excerpts = {int(k): v.strip() for k, v in descriptions["items"].items() if v.strip()}
     if not required or required - games.keys():
         raise ValueError(f"Check frozen references. Missing {sorted(required - games.keys())}")
-    if not len(required) <= SIZE <= len(games):
+    if not len(required) <= STAGED_SIZE <= len(games):
         raise ValueError("Pilot size incompatible with reference or catalog count")
 
     def reviews(i):
@@ -111,7 +113,7 @@ def prepare():
     population = allocated = 0
     for tier in tiers.values():
         population += len(tier)
-        target = round(SIZE * population / len(games))
+        target = round(STAGED_SIZE * population / len(games))
         pool = sorted((i for i in tier if i not in required), key=order)
         slots = target - allocated - (len(tier) - len(pool))
         if not 0 <= slots <= len(pool):
@@ -142,48 +144,23 @@ def prepare():
 def main():
     start = perf_counter()
     data, required = prepare()
-    db = lancedb.connect(str(DB))
+    if len(data) != STAGED_SIZE or len(required) != 75:
+        raise ValueError("Unexpected sample or fixture")
+    model = encoder()
     ready = perf_counter()
-    table = db.create_table("games", data, mode="overwrite")
-    written = perf_counter()
-    table.create_index("appid", config=BTree())
-    keyed = perf_counter()
+    vectors = checkpoint_vectors(data, model, HERE / "staged-50k.sqlite")
+    encoded = perf_counter()
+    db = lancedb.connect(str(STAGED))
+    table = db.create_table("hybrid", data.append_column("vector", vectors), mode="overwrite")
     table.create_index("text", config=FTS())
-    indexed = perf_counter()
-
-    table = lancedb.connect(str(DB)).open_table("games")
-    stored = table.to_arrow().sort_by("appid")
-    ids = stored["appid"].to_pylist()
-    if len(ids) != SIZE or len(set(ids)) != SIZE or required.difference(ids):
-        raise ValueError("Incorrect pilot size, duplicate IDs or missing references")
-    if stored.to_pylist() != data.to_pylist():
-        raise ValueError("Stored metadata differs from input")
-    indices = table.list_indices()
-    if {tuple(index.columns) for index in indices} != {("appid",), ("text",)}:
-        raise ValueError(f"Unexpected indices {indices}")
-    for index in indices:
-        stats = table.index_stats(index.name)
-        if stats.num_indexed_rows != SIZE or stats.num_unindexed_rows:
-            raise ValueError(f"Incomplete index {stats}")
-    print(f"{len(set(ids))} unique AppIDs, {len(required)} reference AppIDs verified")
-    print("Sorted AppID SHA256", hashlib.sha256(",".join(map(str, ids)).encode()).hexdigest())
-    rows = stored.to_pylist()
-    for group, subset in (("pilot", rows), ("references", [r for r in rows if r["appid"] in required])):
-        print(group, {field: sum(bool(r[field]) for r in subset)
-                      for field in ("title", "tags", "description", "reviews")},
-              "known prices", sum(r["price"] is not None for r in subset))
-    size = sum(p.stat().st_size for p in DB.rglob("*") if p.is_file())
-    print(f"{size:,} bytes in {DB}")
-    print(f"Prepare {ready-start:.3f}s, write {written-ready:.3f}s, "
-          f"AppID index {keyed-written:.3f}s, full-text index {indexed-keyed:.3f}s, "
-          f"{SIZE/(indexed-written):,.0f} rows/s indexing, "
-          f"total including verification {perf_counter()-start:.3f}s")
+    stored = table.to_arrow()
+    if not stored.drop(["vector"]).equals(data) or not stored["vector"].equals(pa.chunked_array([vectors])):
+        raise ValueError("Stored data differs from source")
+    print(f"Setup {ready-start:.2f}s, embeddings + checkpoints {encoded-ready:.2f}s, "
+          f"total through verification {perf_counter()-start:.2f}s")
 
 
 if __name__ == "__main__":
-    if sys.argv[1:] == ["--vectors"]:
-        build_vectors(encoder())
-    elif len(sys.argv) == 1:
-        main()
-    else:
-        raise SystemExit("Usage: python build.py [--vectors]")
+    if sys.argv[1:] != ["--staged-50k"] or sys.version_info[:2] != (3, 12):
+        raise SystemExit("Usage: Python 3.12 build.py --staged-50k")
+    main()

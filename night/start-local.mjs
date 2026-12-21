@@ -64,16 +64,17 @@ const probe=createServer()
 await new Promise((ok,reject)=>probe.once('error',reject).listen(0,'127.0.0.1',ok))
 const workerPort=probe.address().port
 await new Promise(ok=>probe.close(ok))
+const staged=smoke&&process.env.HOP_TEST_50K==='1'
 let pilot,pilotPort
 const python='semantic/.venv/m2/'+(win?'Scripts/python.exe':'bin/python')
-if(!(smoke&&process.env.HOP_TEST_NO_PYTHON)&&existsSync(python)&&existsSync('semantic/pilot.lancedb')&&existsSync('semantic/.venv/models')){
+if(!(smoke&&process.env.HOP_TEST_NO_PYTHON)&&existsSync(python)&&existsSync(staged?'semantic/staged-50k.lancedb':'semantic/pilot.lancedb')&&existsSync('semantic/.venv/models')){
  pilot=spawn(python,['-B','semantic/server.py'],{windowsHide:true,stdio:['pipe','pipe','ignore']})
  pilot.stdin.on('error',()=>{})
  createInterface({input:pilot.stdout}).on('line',line=>{
   const ready=/^READY (\d+)$/.exec(line)
   if(ready){
    pilotPort=Number(ready[1])
-   console.log('Local hybrid search ready (10,000 games).')
+   console.log('Local hybrid search ready ('+(staged?'50,000':'10,000')+' games).')
   }
  })
  pilot.on('error',()=>{pilotPort=null;console.log('Local hybrid search unavailable.')})

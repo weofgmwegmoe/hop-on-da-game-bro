@@ -14,3 +14,5 @@ night/tools/*.csv
 __pycache__/
 /night/semantic/.venv/
 /night/semantic/pilot.lancedb/
+/night/semantic/staged-50k.lancedb/
+/night/semantic/staged-50k.sqlite*

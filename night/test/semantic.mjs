@@ -15,6 +15,7 @@ const games=new Map(read('games.bin').rows.map(row=>[row[0],row]))
 const {rows,labels}=read('discovery.bin')
 const tags=new Map(rows.map(([id,keys])=>[id,keys]))
 const descriptions=read('descriptions.bin').items
+const pilotSize=process.env.HOP_TEST_50K==='1'?50000:10000
 const origin='http://localhost:18787'
 const launcher=fork(new URL('../start-local.mjs',import.meta.url),[],{
  env:{...process.env,HOP_LOCAL_SMOKE:'1'},silent:true,windowsHide:true})
@@ -55,9 +56,9 @@ try{
   assert.ok(ids.length,await page.innerText('#reply'))
   if(online){
    const body=await res.json()
-   assert.equal(body.size,10000)
+   assert.equal(body.size,pilotSize)
    const mode=body.vector&&body.lexical?'hybrid':body.vector?'vector':'lexical'
-   assert.ok(status.includes('Local '+mode+' ranking')&&status.includes('10,000-game pilot'),status)
+   assert.ok(status.includes('Local '+mode+' ranking')&&status.includes(pilotSize.toLocaleString('en-US')+'-game pilot'),status)
    if(mode==='hybrid')hybridSeen=true
    const promoted=ids.filter(id=>body.ids.includes(id))
    assert.ok(promoted.length)
@@ -95,7 +96,7 @@ try{
  await restricted.fill('#question','zombie')
  await restricted.press('#question','Enter')
  await restricted.waitForSelector('#reply #resultCount')
- assert.match(await restricted.innerText('#reply'),/10,000-game pilot/)
+ assert.ok((await restricted.innerText('#reply')).includes(pilotSize.toLocaleString('en-US')+'-game pilot'))
  assert.deepEqual(new Set(await restricted.locator('#reply .pick').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.act.split(':')[1])))),new Set(seeded))
  await restricted.close()
  assert.ok(recovered.every(id=>tags.get(id)?.some(k=>labels[k]==='Zombies')))

@@ -14,6 +14,11 @@
 - Preserve accounts, Crew, invitations, ranked-choice voting and opt-in artwork. Keep secrets, private imports, CSVs, descriptions.bin, models, virtual environments and pilot data out of Git and Pages.
 - M4 accepted. M5 Chrome baseline is 32.22% Recall@20 and 21.41% NDCG@10 with equal fusion, versus 11.11% and 11.03% JS only. See PROGRESS.md for limits. No full-catalog build authorized.
 
-## Milestone 6 decision
+## Milestone 7 standing rules
 
-Keep the verified 10k service as the local baseline. M6 measured only the existing pilot. See [capacity estimates and proposed gates](PROGRESS.md#milestone-6) before planning any change. Stop for explicit approval before any build, embedding run, index change or expansion. Never overwrite the pilot. Resolve the unused IVF index, serialized requests and duplicated filters before scaling. Keep new held-out judgments separate from frozen regression data and tuning.
+Keep 10k as the default. On the frozen 30, Chrome with 50k scored 13.33% Recall@20 and 7.01% NDCG@10 with 3.33% empty, 475.60 ms P95 and zero hard-filter violations. Both relevance scores fell from M5. Hold expansion.
+
+- Keep the original 10k database and launcher default. Only smoke tests may select the separate 50k candidate. Never overwrite the original. Stop for explicit approval before any further build, embedding run, index change, promotion or expansion. No 215k run.
+- Keep SQLite checkpoints, generated databases, local models and private inputs out of Git and Pages. Resume only the approved candidate. Use exact cosine until a separate comparison justifies a vector index.
+- Maintain tag and title policy in `night/public/content-policy.js`. Keep regex syntax compatible with JS and Python. Exercise all four opt-in combinations and concurrent HTTP requests with `night/test/staged.py`.
+- Keep frozen regressions, exact-label probes and independent human judgments separate. Never tune on held-out data. See [M7 results](PROGRESS.md#milestone-7) and the [M6 rollout gates](PROGRESS.md#milestone-6).

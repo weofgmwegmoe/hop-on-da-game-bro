@@ -1,4 +1,4 @@
-"""Run with the semantic venv's python night/test/hybrid.py after build.py --vectors."""
+"""Run with the semantic venv's python night/test/hybrid.py against the original 10k pilot."""
 import hashlib
 import json
 from math import ceil, log2
@@ -48,7 +48,7 @@ def check_boundaries(search):
             if search.eligible(i, Filters(budget=3000)):
                 raise ValueError(f"Unknown price passed: {i}")
         elif (search.eligible(i, Filters(budget=price)) or
-              not search.eligible(i, Filters(budget=price, inclusive=True))):
+              not search.eligible(i, Filters(budget=price, inclusive=True, adult=True, software=True))):
             raise ValueError(f"Wrong price boundary: {i}")
         if "Horror" in row["tags"] and search.eligible(i, Filters(exclude=("Horror",))):
             raise ValueError(f"Excluded game passed: {i}")

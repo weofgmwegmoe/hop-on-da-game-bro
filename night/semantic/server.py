@@ -5,7 +5,7 @@ import re
 import sys
 import threading
 from collections import defaultdict
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from math import log10
 
 if sys.version_info[:2] != (3, 12):
@@ -13,7 +13,7 @@ if sys.version_info[:2] != (3, 12):
 
 os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", LANCEDB_DISABLE_TELEMETRY="1")
 import lancedb
-from build import DB, SIZE, encoder
+from build import DB, SIZE, STAGED, STAGED_SIZE, encoder
 from search import Filters, Search, clean_query, rules
 
 
@@ -30,13 +30,14 @@ def forms(word):
 
 
 class Pilot(Search):
-    def __init__(self):
-        if not DB.is_dir():
-            raise FileNotFoundError(DB)
-        table = lancedb.connect(str(DB)).open_table("hybrid")
+    def __init__(self, db=DB, size=SIZE):
+        self.size = size
+        if not db.is_dir():
+            raise FileNotFoundError(db)
+        table = lancedb.connect(str(db)).open_table("hybrid")
         _, fits, aliases = rules([])
         super().__init__(table, encoder(), fits, aliases)
-        if len(self.rows) != SIZE or table.count_rows() != SIZE:
+        if len(self.rows) != size or table.count_rows() != size:
             raise ValueError("Unexpected pilot size")
         self.text = {r["appid"]: r["text"] for r in table.to_arrow().select(
             ["appid", "text"]).to_pylist()}
@@ -68,15 +69,6 @@ class Pilot(Search):
         if not isinstance(blocked, list) or any(not isinstance(t, str) or not t for t in blocked):
             raise ValueError()
         for i in list(scores):
-            title = self.text[i].splitlines()[0]
-            if not filters.software and re.search(
-                    r"\b(?:movie studio|video edit(?:or|ing)|screen recorder)\b", title, re.I):
-                del scores[i]
-                continue
-            if not filters.adult and re.search(
-                    r"\b(?:hentai|nsfw|porn|sex simulator)\b", title, re.I):
-                del scores[i]
-                continue
             if blocked:
                 words = self.text[i].lower()
                 tokens = re.findall(r"[^\W_]+", words)
@@ -95,7 +87,7 @@ class Pilot(Search):
             scores[i] *= 1 + min(4, log10(1 + count)) * (0.10 if vibe else 0.05)
             if vibe and count < 10:
                 scores[i] *= 0.65
-        return {"size": SIZE, "ids": sorted(scores, key=lambda i: (-scores[i], i)),
+        return {"size": self.size, "ids": sorted(scores, key=lambda i: (-scores[i], i)),
                 "lexical": bool(lexical), "vector": bool(vector)}
 
 
@@ -124,9 +116,14 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+def loopback():
+    return ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+
+
 if __name__ == "__main__":
-    with HTTPServer(("127.0.0.1", 0), Handler) as server:
-        server.pilot = Pilot()
+    with loopback() as server:
+        staged = os.getenv("HOP_LOCAL_SMOKE") == "1" and os.getenv("HOP_TEST_50K") == "1"
+        server.pilot = Pilot(STAGED, STAGED_SIZE) if staged else Pilot()
         # EOF also covers a closed console or an abruptly terminated launcher.
         def watch_parent():
             sys.stdin.buffer.read()

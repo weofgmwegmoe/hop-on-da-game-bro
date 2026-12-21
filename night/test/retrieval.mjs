@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {verifiedFit} from '../public/match.js'
-import {adultTag,softwareTag} from '../public/discovery.js'
+import {contentAllowed} from '../public/content-policy.js'
 import {parseLocal} from '../public/search.js'
 
 const {queries}=JSON.parse(readFileSync(new URL('experience.json',import.meta.url)))
@@ -38,7 +38,7 @@ export async function benchmark(page,games,tags,labels,descriptions){
    document.querySelector('#catalogForm').requestSubmit()
   }),query)
   const status=await page.locator('#reply p.sm').first().innerText()
-  if(status.includes('10,000-game pilot'))live++
+  if(status.includes(process.env.HOP_TEST_50K==='1'?'50,000-game pilot':'10,000-game pilot'))live++
   if(!process.env.HOP_TEST_NO_PYTHON)assert.ok(!status.includes('Hybrid unavailable'),query)
   const read=()=>page.locator('#reply .pick').evaluateAll(nodes=>nodes.map(n=>Number(n.dataset.act.split(':')[1])))
   const ids=await read()
@@ -49,7 +49,7 @@ export async function benchmark(page,games,tags,labels,descriptions){
   for(const id of ids){
    const [,title,price,flags]=games.get(id)
    const names=(tags.get(id)||[]).map(i=>labels[i])
-   if(names.some(t=>adultTag.test(t)||softwareTag.test(t))||
+   if(!contentAllowed(title,names)||
      budget!==null&&(price===null||price>=budget||!price&&!(flags&64))||
      /three friends/i.test(query)&&!verifiedFit(id,4)||
      /without killing/i.test(query)&&/\bkillings?\b/i.test([title,...names,descriptions[id]].join(' '))){
@@ -61,6 +61,7 @@ export async function benchmark(page,games,tags,labels,descriptions){
  const rows=[]
  for(const {query,relevant} of queries){
   const {ids,ms}=await run(query)
+  if(!ids.length)console.log('Empty',query)
   const hits=ids.flatMap((id,i)=>relevant.includes(id)?[i]:[])
   const dcg=hits.filter(i=>i<10).reduce((s,i)=>s+discount(i),0)
   rows.push({ms,empty:+!ids.length,recall:hits.length/relevant.length,

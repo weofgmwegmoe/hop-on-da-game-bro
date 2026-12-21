@@ -1,3 +1,4 @@
+import {adultTag,softwareTag} from './content-policy.js'
 import {catalogGame,search,contentRequest,parseLocal} from './search.js'
 import {reviewFor} from './match.js'
 import {lookup} from './title-index.js'
@@ -26,8 +27,7 @@ export function mentions(text,terms){
    i>0&&forms(words[i-1]+w).some(k=>keys.includes(k)))
  })
 }
-export const adultTag=/^(?:adult(?:s?(?: only| content)?)?|mature(?: content)?|nsfw|sexual content|sex|(?:partial )?nudity|hentai|erotica?|porn(?:ography)?|18\+)$/i
-export const softwareTag=/^(?:software|utilities|software training|video production|audio production|photo editing|design & illustration|animation & modeling|web publishing|game development)$/i
+export {adultTag,softwareTag}
 export function blockedLabels(terms,pattern){
  const ids=new Set()
  for(const t of terms)if(pattern.test(t.label))for(const id of t.ids||[])ids.add(id)

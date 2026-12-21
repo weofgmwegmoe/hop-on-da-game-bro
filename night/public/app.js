@@ -1,5 +1,6 @@
 import {themeMask,checkCatalog} from './catalog.js'
 import {validLibrary,maxGames,maxPlayers,maxGroups,maxNickname,maxRoomName,roomHours,gameLimitText} from './limits.js'
+import {contentAllowed} from './content-policy.js'
 import {normalize,labelKeys,mentions,adultTag,softwareTag,blockedLabels,discover,discoveryIndex,recommendations,sortDiscovery} from './discovery.js'
 import {catalogGame} from './search.js'
 import {addDatasetReviews} from './match.js'
@@ -487,7 +488,6 @@ function exclusions(raw){
  }).replace(/\s+/g,' ').replace(/\b(?:but|and|with)\s*$/i,'').trim()
  return {query,without}
 }
-const softwareTitle=/\b(?:movie studio|video edit(?:or|ing)|screen recorder)\b/i
 function categories(a,query){
  const software=/\b(?:software|utilities|video editors?|movie studio|video production)\b/i.test(query)
  const explicit=pattern=>a.selected?.some(t=>!t.negative&&pattern.test(t.label||t))
@@ -501,8 +501,8 @@ function filterDiscovery(a,result){
   const row=games.get(m.id)
   if(!row)return false
   const names=discovery.names(row)
-  if(!allowSoftware&&(catalogIndex.software.has(m.id)||softwareTitle.test(m.name)||names.some(t=>softwareTag.test(t))))return false
-  if(!allowAdult && (catalogIndex.adult.has(m.id)||names.some(t=>adultTag.test(t))||/\b(?:hentai|nsfw|porn|sex simulator)\b/i.test(m.name)))return false
+  if(!contentAllowed(m.name,names,{software:allowSoftware,adult:allowAdult})||
+     !allowSoftware&&catalogIndex.software.has(m.id)||!allowAdult&&catalogIndex.adult.has(m.id))return false
   if(!without.length)return true
   const text=[m.name,...names,...(catalogIndex.extraNames.get(m.id)||[]),...tags.filter((_,i)=>row[3]&(1<<i)),descriptions[m.id]||''].join('\n')
   return !mentions(text,without)
@@ -540,7 +540,8 @@ async function localHybrid(a){
     players:players?Number(players[1]||players[2]):null})})
   if(!response.ok)throw Error()
   const {size,ids,lexical,vector}=await response.json()
-  if(size!==10000||typeof lexical!=='boolean'||typeof vector!=='boolean'||!Array.isArray(ids)||ids.length>200||new Set(ids).size!==ids.length||ids.some(id=>!games.has(id)))throw Error()
+  if(![10000,50000].includes(size)||typeof lexical!=='boolean'||typeof vector!=='boolean'||!Array.isArray(ids)||ids.length>200||new Set(ids).size!==ids.length||ids.some(id=>!games.has(id)))throw Error()
+  a.pilotSize=size
   a.ids=ids
   a.mode=lexical&&vector?'hybrid':vector?'vector':'lexical'
  }catch{a.offline=true}
@@ -570,7 +571,7 @@ function showAnswer(a,reuse=false){
      result.picks=result.picks.filter(m=>positions.has(m.id))
      if(!rank)result.picks.sort((x,y)=>games.get(x.id)[4]-games.get(y.id)[4])
     }
-    result.source=matches?'Local '+a.mode+(rank?' ranking':' matches')+' · 10,000-game pilot':
+    result.source=matches?'Local '+a.mode+(rank?' ranking':' matches')+' · '+a.pilotSize.toLocaleString('en-US')+'-game pilot':
      'Local search · No eligible pilot matches'
    }else if(a.offline&&!direct)result.source='Local search · Hybrid unavailable'
   }

@@ -148,3 +148,54 @@ Use the documented 215,492 games in BUILD.txt, without scanning catalog files. M
 Removed the test-only currentDeals ranking stub, its dedicated helpers and four obsolete tests. Shared group pricing and its safeguards remain. Updated BUILD.txt to reflect the public repository.
 
 Node 24.24.0 passed 112/112 tests. M6 did not rerun Chrome or score new queries.
+
+## Milestone 7
+
+**Hold at 10k.** Main fast-forwarded to `94e5cc1`. The separate 50k candidate lost 18.89 percentage points of Chrome recall and 14.40 points of NDCG. Latency rose despite unchanged equal fusion and review weights. The service-only comparison also regressed. No full build, deployment, dependency change or paid call. Cost was $0.
+
+### One verification pass
+
+| Arm | Recall@20 | NDCG@10 | Empty | Mean ms | P95 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| M5 Chrome 10k, historical | 32.22% | 21.41% | 3.33% | 100.09 | 268.30 |
+| M7 Chrome 50k | 13.33% | 7.01% | 3.33% | 163.60 | 475.60 |
+| M7 service 10k | 27.78% | 18.31% | 3.33% | 39.39 | 58.60 |
+| M7 service 50k | 12.22% | 6.23% | 0% | 107.96 | 219.13 |
+| Held-out exact labels, 10k service | 26.32% | 73.55% | 0% | 33.78 | 36.16 |
+| Held-out exact labels, 50k service | 6.65% | 72.57% | 0% | 81.95 | 89.69 |
+
+First four rows use the frozen 30 with incomplete binary judgments and all references forced into the sample. They were used for earlier tuning. Chrome measures submission to first DOM update across the full catalog with local summaries, remote art off and JS eligibility. Pilot matches appeared on 28/30. Only “Something scary to play with three friends” was empty. Service rows time warm Python rank calls with query embedding, outside parsing, HTTP and rendering. Only “Give me goosebumps” was empty on 10k. P95 is nearest rank.
+
+The separate label check locks 20 hash-selected labels per 10k frequency tercile before ranking. Both arms had 56 answerable queries. Software Training, Audio Production, NSFW and Nudity had no eligible positives under default settings and were excluded. All eligible exact tag assignments in each pilot count as positives. Larger pools increase the recall denominator while results are capped at 20. No independent human-graded holdout was available. Tag overlap cannot establish vague-query quality.
+
+Node 24.24.0 passed 112/112. The Python 3.12.14 harness verified 50,000 distinct AppIDs, zero duplicates, 75/75 references, one FTS index covering 50,000 rows and no vector index. Five loopback handlers crossed a barrier and returned 200 JSON in 164.75–199.45 ms, with no dropped requests. The shared tag/title policy matched on 50,000 rows plus six edge cases across four settings. Adult and software opt-ins followed the ordinary review and fusion formula. The synthetic interruption recovered 8 committed rows and computed the remaining 9, matching the uninterrupted 17 exactly. A Windows memory-handle error was fixed before timing. An initial test incorrectly assumed opt-in could never shift ranks. The corrected check recomputed scores for each eligible pool. Only affected or unfinished checks were resumed.
+
+Zero hard-filter violations in Chrome and service probes. The service checked all returned IDs for horror under $15 (188), adventure excluding horror and shooters (190), four-player multiplayer (10), four-player multiplayer under $60 without horror (6) and adventure under $0 (0). The two player probes took 621.91 and 656.49 ms. Coverage depends on recorded metadata.
+
+### Chrome spot checks
+
+These seven probes appeared in M5. They remain separate from the scored queries. Titles are in displayed order.
+
+| Query | First five |
+| --- | --- |
+| zombie | Rage Against The Zombies · Zombie Apocalypse · Zombie Friday · The Zombie Neighborhood · Survival Zombies The Inverted Evolution |
+| vampire | Cute Bite · DARK · Vampire's Kiss · Voltaire: The Vegan Vampire · Vampire: The Masquerade - Bloodlines |
+| dinosaur | VR Dinosaur Hunter · Animals Memory: Dinosaurs · Dino Delivery · Dinosaurs A Prehistoric Adventure 2 · Dinosaur Forest |
+| pirate | Virtual Pirate VR · Save the Pirate: Sea Story · Pirates of Black Cove · Like a Dragon: Pirate Yakuza in Hawaii · Robot Pirates |
+| cooking | Cook For Love · Mary Le Chef - Cooking Passion · Enkindle · All Hail The Cook-o-tron · Chefs Together |
+| detective | Cat Detective Albert Wilde · Detective Agency Gray Tie 2 - Collector's Edition · Detectives United: Origins Collector's Edition · Detective Montgomery Fox: The Revenge of Victor Draven · Detective Grimoire |
+| platform | Platform Challenge · Platformity · Disconnect · Bargain Platformer · White platform |
+
+Six of eight unjudged M5 vague probes returned hits. “feels like exploring an abandoned mall at 2am” and “a game that hits like a movie with tough choices” remained empty.
+
+### Build and capacity
+
+Revision 66, 2026-12-02 catalog. The review-stratified sample matched description coverage (68.36%) and the share with 1,000+ reviews (3.29%). The original 10k database remains unchanged. The staged table uses exact cosine and stores metadata once. Windows denied the first manifest commit after about 589 seconds. Recovery reused all 50,000 embeddings with zero pending and completed setup, reload, indexing and verification in 3.58 seconds. Allow about 593 seconds of active build time including the failed write, about 10 minutes elapsed including retry. M2 reported 205.49 seconds for embedding alone. The initial builder peaked at 827 MB through the failed write. The retry peak was not sampled.
+
+Decimal file sizes were 96.65 MB for the active candidate, 114.34 MB for SQLite checkpoints and 92.07 MB of isolated failed-write scratch under the ignored environment. Original 10k was 57.94 MB including two tables and IVF. Python peak working set through frozen calls was 350 MB on 10k and 559 MB on 50k, rising to 879 MB during five overlapping 50k requests. Browser and Node memory excluded.
+
+**215,492 planning only.** At 4.31× the staged rows, expect about 43 minutes of CPU build time at observed throughput. Allow 30–90 minutes for throughput variance and retries. Budget 4–8 GB build RAM (linear peak about 3.6 GB), 1.4 GB solo service and about 2.8 GB overlapping (linear 10k–50k peak trend plus scaled concurrency increment). Allow roughly 417 MB active DB and 493 MB checkpoints plus temporary files. Extending the 10k–50k Chrome deltas linearly gives about 426 ms mean and 1.33 s P95. Scaling all of 50k P95 gives 2.05 s. The slow combined probe could approach 2.83 s before rendering. These are scenarios from small samples. Constrained full sorts and concurrent requests could exceed the 3.5 s deadline. Both Chrome projections miss the 750 ms solo gate.
+
+### Exact Milestone 8 prompt
+
+> Project Hop On Da Game Bro. Start with git status, git pull --ff-only, AGENTS.md and PROGRESS.md. Branch codex/m8-relevance from verified codex/m7-staged-50k. Keep the default 10k service and existing 50k smoke candidate read-only. Do not build, re-embed, change indexes, deploy, merge or run 215k. Stay offline and at $0 with the existing Python 3.12 m2 environment and dependencies. Diagnose 10k versus 50k losses by separating lexical and vector candidate coverage, filter attrition, fusion, review weighting and final JS promotion. Profile constrained sorting and overlapping requests. Use separate development prompts for general fixes. Never tune on frozen queries or holdouts, hardcode games or special-case queries. Preserve the frozen fixture, binaries, visual design, JS fallback and filters, explicit Sort, Crew, invitations, ranked voting, accounts and opt-in artwork and 18+ behavior. Prepare the M6 blinded evaluation and report missing judgments explicitly. Run one paired verification pass with npm test, staged.py, Chrome benchmarks, concurrency, fallback, parity, hard filters, resource measurements and git diff --check. Record actual top fives and empties, compare against M5 and M7, and apply the M6 gates. Update AGENTS.md, PROGRESS.md and README.md. Commit and push verified changes only to the M8 branch, excluding local data. Stop before any expansion.
