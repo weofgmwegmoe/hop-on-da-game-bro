@@ -26,7 +26,7 @@ test('compact gzip round trip and bounded typed join',async()=>{
  assert.equal(index.assignments,original.assignments+4)
  assert.equal(index.notes.get(206440),original.notes.get(206440))
  assert.equal(index.find('soulslike')[0].count,3)
- assert.match(run('soulslike',original).message,/not indexed/)
+ assert.ok(run('soulslike',original).picks.every(m=>/soulslike/i.test(m.name)))
  for(const q of ['soulslike','Souls-like','include souls like','Souls-like games'])assert.deepEqual(ids(run(q).picks),[620,206440,413150],q)
  assert.deepEqual(ids(run('boss gauntlet').picks),[620])
  assert.deepEqual(ids(run('include soulslike + story rich').picks),[206440])

@@ -1,50 +1,22 @@
 """Offline pilot retrieval. No relevance judgments or application state needed."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass, field, replace
 from math import log10
+from time import perf_counter
 import json
-import re
+from threading import Lock
+from weakref import finalize
 import subprocess
 
 from build import HERE
 
 
-def policy():
-    source = (HERE.parent / "public/content-policy.js").read_text(encoding="utf8")
-    patterns = dict(re.findall(r"^export const (\w+)=/(.+)/i$", source, re.M))
-    if patterns.keys() != {"adultTag", "adultTitle", "softwareTag", "softwareTitle"}:
-        raise ValueError("Unexpected shared content policy")
-    return {key: re.compile(value, re.I | re.ASCII) for key, value in patterns.items()}
-
-
-POLICY = policy()
-
-
-def flagged(row, kind):
-    return bool(POLICY[kind + "Title"].search(row["title"])) or any(
-        POLICY[kind + "Tag"].fullmatch(tag) for tag in row["tags"])
-
-
 MODES = ("lexical", "vector", "hybrid")
 DEPTH = 100
-FREE_FLAG = 1 << 6  # catalog.js
-THEME_MASK = ~((FREE_FLAG << 1) - 1)
-COUNTS = "zero one two three four five six seven eight nine ten eleven twelve".split()
-PARTY = re.compile(r"\b(\d+|" + "|".join(COUNTS) + r")[ -](players?|friends?)\b")
-# Mirror parseLocal's budgetPattern. Only remove prices that it recognized.
-BUDGET = re.compile(
-    r"(?:\b(?:under|less than|below|up to|at most|budget(?: of)?|no more than|within|"
-    r"cheaper than)\s*\$?|\$)\s*\d+(?:\.\d{1,2})?(?![\d.])(?: each| per (?:person|copy|player))?")
-STOP = set("""
-    a an the and or but of to in for with by on at from as is are be that where what how
-    i me my myself we us our you them its it this something anything some any can could
-    would should will want like please hey give let find suggest recommend show looking
-    game games play playing tonight really good great get feels feel makes make
-""".split())
 MIN_BM25 = 0.5  # Common tags such as multiplayer have low inverse document frequency.
 MIN_PEAK = 0.62  # Reject weak neighborhoods before applying any popularity bonus.
 MIN_COSINE = 0.56
-LEXICAL_WEIGHT = 0.6
+LEXICAL_WEIGHT = 0.5
 
 
 @dataclass(frozen=True)
@@ -55,61 +27,104 @@ class Filters:
     players: int | None = None
     adult: bool = False
     software: bool = False
+    terms: str | None = field(default=None, compare=False)
 
 
-def rules(questions):
+def node_json(script, data):
+    result = subprocess.run(["node", "--input-type=module", "-e", script],
+                            cwd=HERE.parent / "public", input=json.dumps(data),
+                            capture_output=True, encoding="utf-8", check=True, timeout=10)
+    return json.loads(result.stdout)
+
+
+def _rules(questions):
     # Read the app's local parser and checked PC modes once, outside retrieval.
     script = """
-    import {parseLocal, aliases} from './search.js'
+    import {freeFlag,themeMask} from './catalog.js'
+    import {parseLocal, aliases, semanticInput} from './search.js'
     import {verifiedFit, modes} from './match.js'
     import {readFileSync} from 'node:fs'
     const questions = JSON.parse(readFileSync(0, 'utf8'))
     const fits = Array.from({length: 13}, (_, n) =>
       Object.keys(modes).map(Number).filter(id => verifiedFit(id, n)))
-    console.log(JSON.stringify([questions.map(q => parseLocal(q)), fits, aliases]))
+    console.log(JSON.stringify([questions.map(q => ({...parseLocal(q),...semanticInput(q)})), fits, aliases, freeFlag, themeMask]))
     """
-    result = subprocess.run(["node", "--input-type=module", "-e", script],
-                            cwd=HERE.parent / "public", input=json.dumps(questions),
-                            capture_output=True, encoding="utf-8")
-    if result.returncode:
-        raise RuntimeError(result.stderr)
-    parsed, fits, aliases = json.loads(result.stdout)
-    filters = []
-    for q, f in zip(questions, parsed, strict=True):
-        count = PARTY.search(q.lower())
-        players = None
-        if count:
-            players = int(count[1]) if count[1].isdigit() else COUNTS.index(count[1])
-            if count[2].startswith("friend"):
-                players += 1  # Include the person asking.
-        filters.append(Filters(f["budget"], f["inclusive"], tuple(f["exclude"]), players))
-    return filters, {n: set(ids) for n, ids in enumerate(fits)}, aliases
+    parsed, fits, aliases, free, mask = node_json(script, questions)
+    filters = [Filters(f["budget"], f["inclusive"], tuple(f["exclude"]), f["players"],
+                       terms=f["terms"]) for f in parsed]
+    return filters, {n: set(ids) for n, ids in enumerate(fits)}, aliases, free, mask
+
+
+_, FITS, ALIASES, FREE_FLAG, THEME_MASK = _rules([])
+
+
+def rules(questions):
+    return _rules(questions)[:3] if questions else ([], FITS, ALIASES)
 
 
 def clean_query(question, filters, aliases):
-    text = " ".join(question.lower().replace("™", "").replace("®", "").split())
-    if filters.budget is not None:
-        text = BUDGET.sub(" ", text, count=1)
-    if filters.players is not None:
-        text = PARTY.sub(" ", text, count=1)
-    for tag in filters.exclude:
-        text = re.sub(r"\b(?:anything but|no|not|avoid|without|except|exclude|excluding|"
-                      r"nothing|isn['’]?t)\s+(?:too\s+|any\s+)?(?:" + aliases[tag] + r")\b",
-                      " ", text)
-    words = re.findall(r"[^\W_]+(?:-[^\W_]+)*", text)
-    return " ".join(w for w in words if w not in STOP)
+    if filters.terms is not None:
+        return filters.terms
+    return rules([question])[0][0].terms
 
 
-def fuse(lexical, semantic, rows, lexical_weight=LEXICAL_WEIGHT):
-    # Weighted reciprocal ranks. Review volume can boost gated hits by at most
-    # 20%, saturating at 10k reviews. Missing counts confer no bonus.
+def fuse(lexical, semantic, rows, lexical_weight=LEXICAL_WEIGHT, *, wide=False,
+         prose=False, blocked=(), limit=20, trace=None):
     scores = defaultdict(float)
     for ids, weight in ((lexical, lexical_weight), (semantic, 1 - lexical_weight)):
         for rank, appid in enumerate(ids, 1):
             scores[appid] += weight / (60 + rank)
+    for i in blocked:
+        scores.pop(i, None)
+
+    def ordered():
+        return sorted(scores, key=lambda i: (-scores[i], i))
+
+    if trace is not None:
+        trace.update(lexical=lexical, vector=semantic, eligible=list(scores), fusion=ordered()[:20])
     for i in scores:
-        scores[i] *= 1 + min(0.20, 0.05 * log10(1 + (rows[i]["reviews"] or 0)))
-    return sorted(scores, key=lambda i: (-scores[i], i))[:20]
+        count = rows[i]["reviews"] or 0
+        volume = log10(1 + count)
+        if wide:
+            # Only boost retrieved, eligible hits. Saturate at 100k reviews.
+            scores[i] *= (1 + min(5, volume)) ** 2
+        else:
+            scores[i] *= 1 + min(4, volume) * (0.10 if prose else 0.05)
+            if prose and count < 10:
+                scores[i] *= 0.65
+    return ordered()[:limit]
+
+
+def stop_bridge(proc):
+    proc.stdin.close()
+    proc.wait(timeout=5)
+    proc.stdout.close()
+
+
+class Eligibility:
+    """One local JS interpreter per pilot. Only the pipe exchange is serialized."""
+    def __init__(self, rows):
+        self.lock = Lock()
+        self.proc = subprocess.Popen(["node", str(HERE / "eligibility.mjs")],
+                                     stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                                     text=True, encoding="utf8")
+        finalize(self, stop_bridge, self.proc)
+        for offset in range(0, len(rows), 1000):
+            count = self.request(batch=rows[offset:offset + 1000])
+            if count != min(offset + 1000, len(rows)):
+                raise ValueError("Incomplete eligibility data")
+
+    def request(self, **payload):
+        message = json.dumps(payload) + "\n"
+        with self.lock:
+            self.proc.stdin.write(message)
+            self.proc.stdin.flush()
+            return json.loads(self.proc.stdout.readline())
+
+    def allowed(self, ids, filters):
+        fields = asdict(filters)
+        del fields["terms"]
+        return set(self.request(ids=ids, filters=fields))
 
 
 class Search:
@@ -119,26 +134,17 @@ class Search:
         self.fits = fits
         self.aliases = aliases
         self.rows = {r["appid"]: r for r in table.to_arrow().select(
-            ["appid", "title", "price", "flags", "tags", "reviews"]).to_pylist()}
+            ["appid", "title", "price", "flags", "tags", "reviews", "text"]).to_pylist()}
+
+        self.policy = Eligibility(list(self.rows.values()))
+        self.default_ids = self.policy.allowed(list(self.rows), Filters())
 
     def eligible(self, i, f):
-        row = self.rows[i]
-        if (not f.adult and flagged(row, "adult")) or (not f.software and flagged(row, "software")):
-            return False
-        if f.budget is not None:
-            price = row["price"]
-            if price is None or (price == 0 and not row["flags"] & FREE_FLAG):
-                return False
-            if price > f.budget or (price == f.budget and not f.inclusive):
-                return False
-        if f.exclude:
-            tags = set(row["tags"])
-            if (not row["flags"] & THEME_MASK or not tags.intersection(self.aliases)
-                    or tags.intersection(f.exclude)):
-                return False
-        return f.players is None or i in self.fits.get(f.players, ())
+        if f == Filters():
+            return i in self.default_ids
+        return i in self.policy.allowed([i], f)
 
-    def candidates(self, question, mode, filters):
+    def candidates(self, question, mode, filters, *, depth=DEPTH, trace=None):
         if mode not in MODES:
             raise ValueError(mode)
         terms = clean_query(question, filters, self.aliases)
@@ -147,17 +153,45 @@ class Search:
         constrained = filters.budget is not None or filters.exclude or filters.players is not None
 
         def ranked(query, field, similarity, floor, peak):
-            # Exhaust constrained lists so filtering never starves the top 100.
-            rows = query.select(["appid", field]).limit(len(self.rows) if constrained else DEPTH).to_list()
-            rows.sort(key=lambda r: (-similarity(r[field]), r["appid"]))
+            # Exhaust constrained lists so filtering never starves the requested depth.
+            start = perf_counter()
+            source = query.select(["appid", field]).limit(len(self.rows) if constrained else depth)
+            if depth > DEPTH:
+                import numpy as np
+                batch = source.to_arrow()
+                fetched = perf_counter()
+                ids = batch["appid"].to_numpy()
+                values = batch[field].to_numpy()
+                keys = values if field == "_distance" else -values
+                order = np.lexsort((ids, keys))
+                pairs = zip(ids[order].tolist(), values[order].tolist())
+            else:
+                rows = source.to_list()
+                fetched = perf_counter()
+                rows.sort(key=lambda r: (-similarity(r[field]), r["appid"]))
+                pairs = ((r["appid"], r[field]) for r in rows)
+            ordered = perf_counter()
+            if trace is not None:
+                pairs = list(pairs)
+                trace[field] = [i for i, v in pairs if similarity(v) >= floor]
+                trace[field + "_ms"] = [1000*(fetched-start), 1000*(ordered-fetched)]
+            if filters == Filters():
+                eligible = self.default_ids
+            else:
+                pairs = list(pairs)
+                eligible = self.policy.allowed([i for i, v in pairs if similarity(v) >= floor], filters)
             allowed = []
-            for row in rows:
-                if similarity(row[field]) < (floor if allowed else peak):
+            for appid, value in pairs:
+                if similarity(value) < (floor if allowed else peak):
                     break
-                if self.eligible(row["appid"], filters):
-                    allowed.append(row["appid"])
-                    if len(allowed) == DEPTH:
+                if appid in eligible:
+                    allowed.append(appid)
+                    if len(allowed) == depth:
                         break
+                elif trace is not None:
+                    trace.setdefault("rejected", set()).add(appid)
+            if trace is not None and not allowed and peak > floor:
+                trace["weak"] = trace[field]
             return allowed
 
         lexical, semantic = [], []
@@ -172,6 +206,16 @@ class Search:
             semantic = ranked(query, "_distance", lambda d: 1 - d, MIN_COSINE, MIN_PEAK)
         return lexical, semantic
 
-    def search(self, question, mode, filters=Filters()):
-        lexical, semantic = self.candidates(question, mode, filters)
-        return fuse(lexical, semantic, self.rows)
+    def search(self, question, mode, filters=Filters(), *, wide=False, blocked=(), limit=20,
+               trace=None, channels=None):
+        if filters.terms is None:
+            filters = replace(filters, terms=clean_query(question, filters, self.aliases))
+        lexical, semantic = self.candidates(question, mode, filters,
+                                            depth=500 if wide else DEPTH, trace=trace)
+        terms = filters.terms
+        if channels is not None:
+            channels.update(lexical=bool(lexical), vector=bool(semantic))
+        if blocked:
+            blocked = self.policy.request(ids=list(set(lexical + semantic)), without=blocked)
+        return fuse(lexical, semantic, self.rows, wide=wide, prose=len(terms.split()) >= 2,
+                    blocked=blocked, limit=limit, trace=trace)

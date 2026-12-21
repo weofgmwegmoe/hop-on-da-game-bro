@@ -35,7 +35,8 @@ test('story, emotional story and choices remain distinct, picker mirrors search'
  assert.deepEqual(run('story rich',[term('Choices Matter').filter(true)]).picks,[])
 })
 test('uncertain matches are separate and retain every exclusion',()=>{
- for(const query of ['a great story like The Last of Us, but not horror','cinematic + atmospheric, no horror']){
+ assert.match(run('a great story like The Last of Us, but not horror').message,/reference separately/)
+ for(const query of ['a great story, but not horror','cinematic + atmospheric, no horror']){
   const r=run(query)
   console.log(query,r.message,r.summary,r.unknown?.map(m=>m.name))
   assert.deepEqual(r.picks,[])

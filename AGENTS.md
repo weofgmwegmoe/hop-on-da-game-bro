@@ -22,3 +22,16 @@ Keep 10k as the default. On the frozen 30, Chrome with 50k scored 13.33% Recall@
 - Keep SQLite checkpoints, generated databases, local models and private inputs out of Git and Pages. Resume only the approved candidate. Use exact cosine until a separate comparison justifies a vector index.
 - Maintain tag and title policy in `night/public/content-policy.js`. Keep regex syntax compatible with JS and Python. Exercise all four opt-in combinations and concurrent HTTP requests with `night/test/staged.py`.
 - Keep frozen regressions, exact-label probes and independent human judgments separate. Never tune on held-out data. See [M7 results](PROGRESS.md#milestone-7) and the [M6 rollout gates](PROGRESS.md#milestone-6).
+
+## Zero-tolerance anti-hardcoding standard
+
+- Never hardcode game titles, AppIDs, test-case phrases, mood regexes, or hand-typed typo lists in production code to fake search quality.
+- Every search/ranking fix must be general, data-driven, and work on unseen queries and unseen games across the full catalog.
+- Never duplicate ranking or filter logic across JS and Python — keep one shared source of truth.
+- If a query fails without a hack, report it honestly as a failure instead of patching around it with a special case.
+
+## Milestone 8
+
+Keep 10k default and both databases read-only. The experimental wider 50k ranker requires the local smoke harness, HOP_TEST_50K=1 and HOP_TEST_RANK=wide. No promotion or expansion. Use the shared Python ranking path and JS eligibility predicates. Keep sourced metadata in data files. Never move search exceptions into data.
+
+Run night/test/relevance.py for paired Chrome metrics and stage traces. Keep reports local. The frozen 30, keyword probes, vague prompts and previous exact labels are exposed regressions. Reserve fresh cases for independent evaluation. See [M8](PROGRESS.md#milestone-8).

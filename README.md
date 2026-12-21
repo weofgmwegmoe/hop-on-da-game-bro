@@ -81,3 +81,28 @@ On Windows, open night/Start-Local.cmd. Steam and Gemini are optional via night/
 The optional FronkonGames tag pack stays local and is not included here. Use Genres > Import local tags to add it for the current session. See night/TAGS.md.
 
 From night, run npm test and node test/search-bench.mjs. This initial snapshot imports the verified Tag Fix build. The original SteamIntel class repository remains separate; retain its contributors and see night/THIRD_PARTY_NOTICES.md.
+
+### M8 search verification
+
+Normal startup still selects 10k. The 50k experiment uses 500 candidates per channel, equal reciprocal rank fusion with k = 60 and a capped log-volume prior. Both paths run the browser's filter code through a local Node process. The service receives cleaned terms and structured limits. The browser retains final control of eligibility, explicit sorting and fallback.
+
+With the existing local pilots, Chrome and Playwright resolvable by Node, run from `night` in PowerShell. Use Node 24 and the existing Python 3.12 environment. Keep the printed query traces local.
+
+```powershell
+npm test
+$python = 'semantic\.venv\m2\Scripts\python.exe'
+& $python -B test/hybrid.py
+& $python -B test/relevance.py
+node test/semantic.mjs
+$env:HOP_LOCAL_SMOKE='1'
+$env:HOP_TEST_50K='1'
+$env:HOP_TEST_RANK='wide'
+try {
+  & $python -B test/staged.py
+  node test/semantic.mjs
+} finally {
+  Remove-Item Env:HOP_LOCAL_SMOKE, Env:HOP_TEST_50K, Env:HOP_TEST_RANK
+}
+```
+
+On 30 frozen queries, Chrome scored 27.78% Recall@20 and 17.85% NDCG@10 at 10k, versus 28.89% and 24.39% at 50k wide. Recall remains below the historical 32.22%. The separate legacy `node test/search-bench.mjs` reports two unresolved mood failures. See [stage losses, actual results and limits](PROGRESS.md#milestone-8). Keep 50k smoke-only. No expansion authorized.

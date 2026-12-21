@@ -1,3 +1,4 @@
+import metadata from './catalog-data.json' with {type:'json'}
 import {themeMask,checkCatalog} from './catalog.js'
 import {validLibrary,maxGames,maxPlayers,maxGroups,maxNickname,maxRoomName,roomHours,gameLimitText} from './limits.js'
 import {contentAllowed} from './content-policy.js'
@@ -9,7 +10,7 @@ import {readTags,mergeTags} from './tag-db.js'
 import {tagIndex} from './tag-index.js'
 import {visualFor,visualRequest} from './visuals.js'
 import {capabilities,connections} from './connections.js'
-import {usesLocalTags,contentRequest,storyPlan,validOrder,correction,carryFilters,refine,parseLocal,search,safePrompt,aliases,similarityTarget} from './search.js'
+import {semanticInput,usesLocalTags,contentRequest,storyPlan,validOrder,correction,carryFilters,refine,parseLocal,search,safePrompt,aliases,similarityTarget} from './search.js'
 import {groupPricing,roomPlan,compare,rank,modes,sample,sources,libraryPage,uncheckedGames,picksForView,crewPoll,firstChoices,reviewFor,reviewedIds,bestReviewed,reviewMinimum} from './match.js'
 import {declaredFull,evidenceMap,decode,encode,sourceNames,parseList,encodeList,addList,listChange,installedIds,listBytes} from './lists.js'
 import {sky} from './sky.js'
@@ -80,7 +81,7 @@ function remoteCover(id){
  const hash=discovery?.rows.get(id)?.[5]
  return 'https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/'+id+'/'+(hash?hash+'/':'')+'header.jpg'
 }
-const artIds=[440, 550, 570, 620, 730, 4000, 105600, 108600, 219150, 230410, 238960, 239140, 252490, 264710, 271590, 292030, 322330, 359550, 381210, 413150, 413410, 431240, 438100, 548430, 553850, 578080, 632360, 739630, 892970, 945360, 960090, 1086940, 1091500, 1172470, 1174180, 1240440, 1245620, 1593500, 1623730, 1966720]
+const artIds=metadata.artIds
 function art(m){
  const img=artIds.includes(m.id)?'art/'+m.id+'.jpg':remoteCover(m.id)
  const title=esc(m.name)
@@ -261,7 +262,7 @@ function crewHint(){
 }
 function refreshAsk(){
  $('#askSubject').textContent=soloAsk()?'games':demo?'the sample crew':'your crew'
- $('#crewQuestion').placeholder=soloAsk()?'Try horror, Portal 2 or co-op for 4':'What can we play under $15?'
+ $('#crewQuestion').placeholder=soloAsk()?'Try a title, genre or co-op for 4':'What can we play under $15?'
  $('#crewHint').textContent=crewHint()
  $('#quick').innerHTML=prompts().map((t,i)=>btn('quick:'+i,t,'chip')).join('')+
   (demo||crew.some(p=>p.ids.length)?btn('sampleScope',useSample?'Use full catalog':demo?'Try sample crew':'Ask my crew','chip'):'')
@@ -425,12 +426,7 @@ async function genrePicker(){
  render()
 }
 // Solo display only. Steam developer notices by AppID, reviewed 2026-12-20.
-const contentNotes=new Map([
- [1086940,'Possible nudity or sexual material'],
- [1091500,'Strong language, graphic violence, nudity and sexual material'],
- [1888930,'Graphic violence, suicide and torture themes, strong language and sexual references'],
- [2461850,'Graphic combat, strong language and partial nudity']
-])
+const contentNotes=new Map(metadata.contentNotes)
 async function unpackFile(file){
  const r=await fetch(file)
  if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error('Missing '+file)
@@ -530,14 +526,15 @@ function pilotPicks(a,options){
 async function localHybrid(a){
  const {query,without}=a.constraints,f=parseLocal(query)
  if(!/^(localhost|127\.0\.0\.1)$/.test(location.hostname)||!safePrompt(query)||f.bad||f.missing||f.owned||
-    correction(query)!==query||similarityTarget(query)||visualRequest(query)||usesLocalTags(catalogIndex,query)||
+    correction(query,{games,tags,index:catalogIndex,discovery})!==query||similarityTarget(query)||visualRequest(query)||usesLocalTags(catalogIndex,query)||
     /^(?:\d+|title |appid |["“])|[%+€£¥]|\b(?:crew|our|owned|library|total|reviews?|positive|steam deck|cross[ -]?play|voice chat|on sale|live price|current price|early access|eur|gbp|cad|aud|jpy)\b/i.test(query))return
- const players=query.match(/\b(?:for (\d+)|(\d+)[ -]players?)\b/i)
+ const {terms,players}=semanticInput(query,f)
+ if(!terms)return
  try{
   const response=await fetch('/api/semantic',{method:'POST',credentials:'omit',redirect:'error',
    headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(3500),
-   body:JSON.stringify({query,without,...categories(a,query),budget:f.budget,inclusive:f.inclusive,exclude:f.exclude,
-    players:players?Number(players[1]||players[2]):null})})
+   body:JSON.stringify({query:terms,without,...categories(a,query),budget:f.budget,inclusive:f.inclusive,exclude:f.exclude,
+    players})})
   if(!response.ok)throw Error()
   const {size,ids,lexical,vector}=await response.json()
   if(![10000,50000].includes(size)||typeof lexical!=='boolean'||typeof vector!=='boolean'||!Array.isArray(ids)||ids.length>200||new Set(ids).size!==ids.length||ids.some(id=>!games.has(id)))throw Error()
@@ -549,7 +546,7 @@ async function localHybrid(a){
 const pageSize=10
 function showAnswer(a,reuse=false){
  if(!reuse){
-  const options={descriptions,includeAdult:includeAdult.checked,rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
+  const options={descriptions,discovery,includeAdult:includeAdult.checked,rerank:a.rerank,priority:a.priority,index:catalogIndex,crew,games,tags,browse:true,scope:a.scope,selected:a.selected,omit:a.omit}
   let result=a.feed?feedResult(a.feed):discover(a.constraints?.query??a.raw,options,discovery,a.intent)
   a.defaultSort=a.feed==='popular'?'popular':'match'
   if(result.unknown?.length){result.picks=result.unknown;result.showUnknown=true}
@@ -657,7 +654,7 @@ function showAnswer(a,reuse=false){
  }
  if(a.result.visual){
   const target=a.result.similar?'the reference game':'the full set of style cues'
-  coverage='<p class="sm">Editorial style match against '+target+'. Points count shared visual cues. Open a game for sources or try “like Silent Hill 2 visually”.</p>'+coverage
+  coverage='<p class="sm">Editorial style match against '+target+'. Points count shared visual cues. Open a game for sources or compare another title.</p>'+coverage
  }
  const tools=line('<strong id="resultCount" tabindex="-1">'+progress+'</strong>',picks.length>1&&!a.order&&a.reason!=='waiting'?btn('mixResults','Shuffle'):'')
  const source=a.result.source||(a.scope==='solo'&&a.intent?'Gemini interpreted filters · Local catalog':a.intent?(a.cached?'Saved Gemini filters · Crew results':'Gemini filters · Crew results'):(a.reason?localLabels[a.reason]+' · ':'')+'Local search')
@@ -758,7 +755,7 @@ async function ask(raw,localOnly=false){
   }
   return
  }
- const optIn=assistant&&!usesLocalTags(catalogIndex,raw)&&correction(raw)===raw&&!localOnly&&!visualRequest(raw)&&!similarityTarget(raw)&&aiOn&&caps.gemini&&!disk&&!state.selected.length&&!raw.includes("+")
+ const optIn=assistant&&!usesLocalTags(catalogIndex,raw)&&correction(raw,{games,tags,index:catalogIndex,discovery})===raw&&!localOnly&&!visualRequest(raw)&&!similarityTarget(raw)&&aiOn&&caps.gemini&&!disk&&!state.selected.length&&!raw.includes("+")
  if(optIn&&(!safePrompt(raw)||crew.some(p=>p.name.length>1&&raw.toLowerCase().split(/[^a-z0-9]+/).includes(p.name.toLowerCase()))))state.reason='private'
  if(optIn&&!state.reason&&!parseLocal(raw).bad){
   state.reason='waiting'

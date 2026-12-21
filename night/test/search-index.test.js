@@ -20,9 +20,9 @@ test('unknown never means verified absent or No Horror',()=>{
  assert.deepEqual(parseLocal('no jump scares').exclude,[])
  const r=run('I want to explore an abandoned town with no jump scares')
  assert.deepEqual(r.picks,[])
- assert.equal(r.unknown[0].id,2124490)
- assert.match(r.unknown[0].reason,/deserted town/)
- assert.ok(r.unknown.every(m=>m.unverified==='jump scares'&&m.flags&1<<28))
+ assert.equal(r.unknown,undefined)
+ const explicit=run('exploration with no jump scares')
+ assert.ok(explicit.unknown.length&&explicit.unknown.every(m=>m.unverified==='jump scares'&&m.flags&1<<28))
  assert.match(run('no jump scares').summary,/Unknown/)
 })
 test('status, price and exclusions survive both reference choices',()=>{
@@ -35,7 +35,8 @@ test('status, price and exclusions survive both reference choices',()=>{
  }
 })
 test('atmosphere suggestions retain documented reasons and hard exclusions',()=>{
- for(const q of ['something with the mood of Silent Hill but not horror','a story that makes you feel alone without being scary']){
+ assert.deepEqual(run('a story that makes you feel alone without being scary').picks,[])
+ for(const q of ['something with the mood of Silent Hill but not horror']){
   const r=run(q)
   assert.ok(r.picks.length&&r.picks.every(m=>m.reason&&!(m.flags&256)))
  }

@@ -1,6 +1,2 @@
-export const reviewSnapshot=[
- [1966720,400161,12463,412624,'2026-12-19T03:43:12.802Z'],
- [739630,652217,37505,689722,'2026-12-19T03:43:14.542Z'],
- [548430,299684,8316,308000,'2026-12-19T03:43:16.137Z'],
- [550,809780,20110,829890,'2026-12-19T03:43:17.931Z']
-]
+import metadata from './catalog-data.json' with {type:'json'}
+export const reviewSnapshot=metadata.reviewSnapshot

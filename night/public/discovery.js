@@ -1,5 +1,5 @@
 import {adultTag,softwareTag} from './content-policy.js'
-import {catalogGame,search,contentRequest,parseLocal} from './search.js'
+import {catalogGame,search,contentRequest,parseLocal,aliases,storyPattern} from './search.js'
 import {reviewFor} from './match.js'
 import {lookup} from './title-index.js'
 import {themeMask} from './catalog.js'
@@ -85,9 +85,9 @@ const style=['Cinematic','Beautiful','Realistic','Stylized','Pixel Graphics','Ha
 const story=['Story Rich','Narrative','Choices Matter']
 const phrases=[
  [/\b(?:(?:good|great|beautiful|amazing|stunning|gorgeous|impressive|high quality|nice|best|cool) )?(?:visuals|graphics|art direction|art style)\b/g,style],
- [/\b(?:story[ -]driven|story rich|storytelling|stories|storyline|story|plot|narrative)\b/g,story],
- [/\b(?:chill|cozy|cosy|unwind|relaxing)\b/g,['Relaxing','Cozy']],
- [/\b(?:spooky|scary|creepy|frightening)\b/g,['Horror','Psychological Horror']]
+ [new RegExp(storyPattern,'g'),story],
+ ...[['Relaxing','Cozy'],['Horror','Psychological Horror']].map(labels=>
+  [new RegExp('\\b(?:'+aliases[labels[0]]+')\\b','g'),labels])
 ]
 const fillers=/\b(?:i|i'm|want|would|love|looking|look|can|you|me|my|to|play|please|recommend|suggest|find|show|give|some|something|a|an|the|games?|that|has|have|is|with|and|also|really|very|good|great|amazing|best|fun|strong|immersive|nice|tonight|for me)\b/g
 export function discover(raw,options,db,intent){

@@ -199,3 +199,97 @@ Decimal file sizes were 96.65 MB for the active candidate, 114.34 MB for SQLite 
 ### Exact Milestone 8 prompt
 
 > Project Hop On Da Game Bro. Start with git status, git pull --ff-only, AGENTS.md and PROGRESS.md. Branch codex/m8-relevance from verified codex/m7-staged-50k. Keep the default 10k service and existing 50k smoke candidate read-only. Do not build, re-embed, change indexes, deploy, merge or run 215k. Stay offline and at $0 with the existing Python 3.12 m2 environment and dependencies. Diagnose 10k versus 50k losses by separating lexical and vector candidate coverage, filter attrition, fusion, review weighting and final JS promotion. Profile constrained sorting and overlapping requests. Use separate development prompts for general fixes. Never tune on frozen queries or holdouts, hardcode games or special-case queries. Preserve the frozen fixture, binaries, visual design, JS fallback and filters, explicit Sort, Crew, invitations, ranked voting, accounts and opt-in artwork and 18+ behavior. Prepare the M6 blinded evaluation and report missing judgments explicitly. Run one paired verification pass with npm test, staged.py, Chrome benchmarks, concurrency, fallback, parity, hard filters, resource measurements and git diff --check. Record actual top fives and empties, compare against M5 and M7, and apply the M6 gates. Update AGENTS.md, PROGRESS.md and README.md. Commit and push verified changes only to the M8 branch, excluding local data. Stop before any expansion.
+
+## Milestone 8
+
+**Hold expansion.** Started from remote-verified codex/m7-staged-50k at fdbe2c0. Reused the local 6215759 tracing harness and adapted its retrieval experiment to retain k = 60. Both databases stayed read-only. No build, embedding run, index change, promotion, deployment or 215k run.
+
+### Paired Chrome measurements
+
+Each row uses the same 30 frozen queries, first DOM update latency, nearest-rank P95 and top 20 across two pages. One pass per arm. M7 rows replay the original browser and ranker with tracing instrumentation. The last three rows use the same cleaned production parser. These are exposed, non-exhaustive binary judgments. A zero-hit list may still contain useful unjudged games.
+
+| Browser and pilot | Recall@20 | NDCG@10 | Empty | Mean ms | P95 ms | Violations |
+|---|---:|---:|---:|---:|---:|---:|
+| M7 replay 10k | 32.22% | 21.41% | 3.33% | 111.08 | 308.40 | 0 |
+| M7 replay 50k | 13.33% | 7.01% | 3.33% | 199.05 | 587.50 | 0 |
+| M8 default 10k | 27.78% | 17.85% | 6.67% | 110.63 | 385.40 | 0 |
+| M8 control 50k | 11.11% | 4.67% | 3.33% | 195.19 | 526.30 | 0 |
+| M8 wide 50k | 28.89% | 24.39% | 3.33% | 186.25 | 495.20 | 0 |
+
+All arms asked for clarification on “Something scary to play with three friends”. M8 10k also returned nothing for “Give me goosebumps”. Wide recovered 15.56 recall points and 17.38 NDCG points over historical 50k. It trails historical 10k by 3.33 recall points. Removing shortcuts and aligning query parsing changed the baseline. Faster wide timings in this pass do not establish a speedup.
+
+### Exact stage accounting
+
+Counts are query–AppID pairs among 89 judgments over 75 unique games. L and V overlap. Raw counts are above-floor hits in fetched lists. Unconstrained lists stop at the retrieval depth. Constrained lists scan the pilot. Hard counts rejections actually visited. Cut combines weak peaks and depth truncation in the original traces. All M8 cut losses were depth and zero were weak peaks. No additional judged hits were lost to text exclusions. Offline replay asserted the full ordered service response for every captured request.
+
+| Arm | L | V | Union | Neither | L kept | V kept | Hard | Cut | Eligible union | RRF top 20 | Review top 20 | Chrome top 20 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| M7 10k | 27 | 32 | 42 | 47 | 21 | 23 | 5 | 3 | 34 | 12 | 25 | 29 |
+| M7 50k | 15 | 14 | 25 | 64 | 12 | 8 | 2 | 5 | 18 | 2 | 10 | 12 |
+| M8 10k | 27 | 32 | 42 | 47 | 21 | 22 | 6 | 3 | 33 | 13 | 25 | 25 |
+| M8 50k control | 15 | 16 | 27 | 62 | 12 | 9 | 3 | 5 | 19 | 3 | 11 | 10 |
+| M8 50k wide | 27 | 33 | 43 | 46 | 21 | 26 | 6 | 3 | 34 | 4 | 26 | 26 |
+
+| Arm | Fusion lost / gained | Review lost / gained | JS lost / gained |
+|---|---:|---:|---:|
+| M7 10k | 22 / 0 | 0 / 13 | 1 / 5 |
+| M7 50k | 16 / 0 | 0 / 8 | 0 / 2 |
+| M8 10k | 20 / 0 | 0 / 12 | 1 / 1 |
+| M8 50k control | 16 / 0 | 0 / 8 | 1 / 0 |
+| M8 50k wide | 30 / 0 | 0 / 22 | 1 / 1 |
+
+The original 50k candidate lost 17 raw pairs and 16 eligible pairs net versus 10k. Fixed depth let more competing matches displace relevant games before fusion. RRF alone placed 12 judged hits in the top 20 at 10k and only two at 50k. Review weighting restored fewer hits and JS contributed two fewer net hits. These sequential counts share candidates and depend on earlier stages.
+
+M8 wide raises channel depth from 100 to 500. It keeps exact cosine, relevance floors, equal shares and RRF k = 60. The eligible union is ranked before truncation. Review volume multiplies the score by (1 + min(5, log10(1 + reviews)))², bounded at 36×. Missing counts receive no boost. This can favor mainstream games. Wider retrieval recovered 15 eligible pairs over control. Only one extra hit reached the unboosted top 20. With the prior, 15 more reached the service top 20. Chrome retained all 25 default hits and added one. JS dropped one service hit for the ambiguous party size and added one via local results on the crop-growing prompt.
+
+### Actual 50k wide top fives
+
+The first seven rows are keyword checks. All 35 slots had recorded reviews, with at least 100 reviews and majority-positive sentiment for at least three games per keyword. Two slots had more negatives than positives. The following eight are separate vague prompts. Neither set enters the frozen metrics.
+
+| Prompt | Chrome top five in order |
+|---|---|
+| zombie | Survival Zombies The Inverted Evolution · Run!ZombieFood! · Zombie Panic! Source · Resident Evil 4 · Zombie Army 4: Dead War |
+| vampire | Vampire: The Masquerade - Bloodlines · Vampire: The Masquerade - Bloodhunt · Vampires' Melody · DARK · Castlevania: Lords of Shadow 2 |
+| dinosaur | ARK: Survival Ascended · Dinosaur Forest · ARK: Survival Evolved · Jurassic World Evolution 2 · Mesozoica |
+| pirate | Sea of Thieves: 2025 Edition · Like a Dragon: Pirate Yakuza in Hawaii · ATLAS · LEGO® Pirates of the Caribbean: The Video Game · ONE PIECE: PIRATE WARRIORS 4 |
+| cooking | Overcooked! 2 · Overcooked · PlateUp! · Kebab Chefs! - Restaurant Simulator · Overcooked! All You Can Eat |
+| detective | The Case of the Golden Idol · Detective Grimoire · Unheard - Voices of Crime · Perfect Crime · Master Detective Archives: RAIN CODE Plus |
+| platform | The Pedestrian · 1 Screen Platformer · Find You · Octahedron: Transfixed Edition · Environmental Station Alpha |
+| something that makes me forget what time it is | The Silent Age · Quantum Break · Forgetful Dictator · Forgotten, Not Lost - A Kinetic Novel · Time Idle RPG |
+| rainy sunday afternoon vibes | VRChat · News Tower · Progressbar95 · Raindrops · They Can't Stop All Of Us |
+| me and the boys screaming in a dark hallway | Bulb Boy · Life Gallery · INSIDE · Harthorn · Sally Face - Episode One |
+| sad but somehow makes me feel better | Cats are Liquid - A Better Place · Orcs Must Die! Unchained · Only Climb: Better Together · Nihilumbra · The Case of the Golden Idol |
+| turn my brain off and click things | Tap Tap Infinity · Serena · Escape Lala - Retro Point and Click Adventure · The Next BIG Thing · Big Brain Wolf |
+| feels like exploring an abandoned mall at 2am | Empty |
+| a game that hits like a movie with tough choices | Empty |
+| give me goosebumps without cheap jumpscares | Liquidators · FROSTBITE: Deadly Climate · Higurashi When They Cry Hou - Ch.2 Watanagashi · Higurashi When They Cry Hou - Ch.4 Himatsubushi · 弹幕音乐绘 ～风雷幻奏曲～ / Barrage Musical  ~A Fantasy of Tempest~ |
+
+### Failures and checks
+
+These 15 frozen prompts had no judged hit in the wide top 20, including the single empty result.
+
+- I want a game with beautiful graphics and a great story
+- Give me goosebumps
+- A game that will make me cry
+- I want to sneak past guards without killing anyone
+- A brain teaser
+- Something scary to play with three friends
+- I want to feel like a cowboy riding through the wilderness
+- I want to be terrified of what is hiding in the dark
+- Something where dying makes me stronger for the next run
+- I want to explore a ruined world and fight enormous bosses
+- I want a good story under $30
+- Something cozy under $15
+- A scary game under $15
+- Let me explore the ruins of a lost civilization
+- Something that feels like playing a movie
+
+- Static grep and the executable source guard found no legacy title, ID or mood shortcuts in public JS or semantic Python and JS. The guard checks known literals and ID patterns. It cannot prove generalization. Catalog facts, mode limits, competitive overrides, visual evidence, sample data, reviews and artwork IDs live in catalog-data.json. Synthetic unseen titles and tags test one-edit matching and initials.
+- JS owns query stripping, flags, exclusions, recorded content, player evidence, mention matching and price checks. Python runs the JS predicates through a local Node child and shares one ranking implementation between offline and HTTP use. The browser still applies picker, saved library and Sort. JS spelling suggestions require confirmation. Story comparison now requires explicit indexed traits.
+- npm test passed 115/115. Updated legacy assertions that required canned mood answers, title-specific boosts or a genre refusal. Preserved the frozen fixture. The unchanged standalone search-bench.mjs failed 2 of 28, “I want to explore an abandoned town with no jump scares” and “a story that makes you feel alone without being scary”. The former conversational story shortcut and automatic mood mappings are no longer guaranteed.
+- hybrid.py and staged.py passed. Five synchronized HTTP calls returned 200 in 251.95, 236.30, 269.04, 263.90 and 264.11 ms. Browser and Python bridge agreed on 50,006 rows × four adult/software combinations. Zero hard-filter violations. 50k contained all 75 references and 50,000 unique indexed rows. Both Chrome smoke runs passed timeout recovery, stopped-service fallback, price, exclusion, co-op, saved-only, explicit Sort, adult reset and art opt-in checks. Private launcher startup passed with a dummy binding and no provider request. git diff --check passed.
+- M6 remains incomplete. No sealed judgments or independent reviewer sheets were evaluated. Repeated cold and warm four-client measurements and aggregate memory including the JS child remain outstanding. Keep the candidate smoke-only.
+
+### Exact Milestone 9 prompt
+
+> Project Hop On Da Game Bro. Start with git status, git pull --ff-only, AGENTS.md and PROGRESS.md. Branch codex/m9-blind-eval from verified codex/m8-dehardcode-relevance. Keep 10k default, 50k wide smoke-only and both databases read-only. Lock ranking and follow the zero-tolerance anti-hardcoding standard. Use existing offline Python 3.12 m2 and Node dependencies at $0. Validate M6 paired Chrome collection, randomized blinded pools, two-reviewer adjudication, coverage and family bootstrap scoring with synthetic data. Inventory missing private inputs and judgments. Never invent grades, expose holdouts or tune on them. Measure cold and warm solo and four-client latency, including the JS eligibility process. Report unresolved M8 failures separately. Preserve frozen fixtures, JS fallback, filters, Sort, accounts, Crew, invitations, voting and opt-ins. Run M8 regression checks and git diff --check. Update AGENTS.md, PROGRESS.md and README.md. Commit and push verified changes only to codex/m9-blind-eval, excluding local data. No build, re-embedding, index changes, promotion, deployment, merge, expansion or 215k run.

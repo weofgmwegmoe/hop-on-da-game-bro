@@ -1,12 +1,9 @@
 """Read-only loopback pilot, owned by start-local.mjs."""
 import json
 import os
-import re
 import sys
 import threading
-from collections import defaultdict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from math import log10
 
 if sys.version_info[:2] != (3, 12):
     raise SystemExit("Python 3.12 required")
@@ -14,19 +11,7 @@ if sys.version_info[:2] != (3, 12):
 os.environ.update(HF_HUB_OFFLINE="1", HF_HUB_DISABLE_TELEMETRY="1", LANCEDB_DISABLE_TELEMETRY="1")
 import lancedb
 from build import DB, SIZE, STAGED, STAGED_SIZE, encoder
-from search import Filters, Search, clean_query, rules
-
-
-def forms(word):
-    stems = {word}
-    if len(word) > 3 and re.search(r"[^sui]s$", word):
-        stems.add(word[:-1])
-    if re.search(r"(?:ch|sh|ss|x|z)es$", word):
-        stems.add(word[:-2])
-    if re.search(r"[^aeiou]ies$", word):
-        stems.add(word[:-3] + "y")
-    return stems | {stem + suffix for stem in stems for suffix in ("s", "es")} | {
-        stem[:-1] + "ies" for stem in stems if stem.endswith("y")}
+from search import Filters, Search, rules
 
 
 class Pilot(Search):
@@ -39,56 +24,25 @@ class Pilot(Search):
         super().__init__(table, encoder(), fits, aliases)
         if len(self.rows) != size or table.count_rows() != size:
             raise ValueError("Unexpected pilot size")
-        self.text = {r["appid"]: r["text"] for r in table.to_arrow().select(
-            ["appid", "text"]).to_pylist()}
 
-    def rank(self, data):
+    def rank(self, data, *, trace=None):
         query = data["query"]
         if not isinstance(query, str) or not 0 < len(query) <= 160:
             raise ValueError()
         filters = Filters(data.get("budget"), data.get("inclusive", False),
                           tuple(data.get("exclude", [])), data.get("players"),
-                          data.get("adult") is True, data.get("software") is True)
+                          data.get("adult") is True, data.get("software") is True, data.get("terms", query))
         if any(tag not in self.aliases for tag in filters.exclude):
             raise ValueError()
-        lexical, vector = self.candidates(query, "hybrid", filters)
-        # Rank the whole gated union before the browser applies picker and
-        # library constraints. Only smoke runs can select comparison profiles.
-        vibe = len(clean_query(query, filters, self.aliases).split()) >= 2
-        weight = 0.5
-        experiment = os.getenv("HOP_TEST_RANK") if os.getenv("HOP_LOCAL_SMOKE") == "1" else None
-        if experiment in ("base", "light", "none"):
-            weight = 0.4 if vibe else 0.6
-        elif experiment in ("40", "50", "60"):
-            weight = int(experiment) / 100
-        scores = defaultdict(float)
-        for ids, share in ((lexical, weight), (vector, 1 - weight)):
-            for rank, i in enumerate(ids, 1):
-                scores[i] += share / (60 + rank)
+        wide = (self.size == STAGED_SIZE and os.getenv("HOP_LOCAL_SMOKE") == "1"
+                and os.getenv("HOP_TEST_RANK") == "wide")
         blocked = data.get("without", [])
         if not isinstance(blocked, list) or any(not isinstance(t, str) or not t for t in blocked):
             raise ValueError()
-        for i in list(scores):
-            if blocked:
-                words = self.text[i].lower()
-                tokens = re.findall(r"[^\W_]+", words)
-                recorded = set(tokens) | {a + b for a, b in zip(tokens, tokens[1:])}
-                if any(forms(t) & recorded for t in blocked):
-                    del scores[i]
-                    continue
-            # Log volume saturates at 10k reviews. Discount weak evidence
-            # only on prose, never promote a hit below the retrieval floors.
-            if experiment == "none":
-                continue
-            count = self.rows[i]["reviews"] or 0
-            if experiment == "light":
-                scores[i] *= 1 + min(4, log10(1 + count)) * 0.05
-                continue
-            scores[i] *= 1 + min(4, log10(1 + count)) * (0.10 if vibe else 0.05)
-            if vibe and count < 10:
-                scores[i] *= 0.65
-        return {"size": self.size, "ids": sorted(scores, key=lambda i: (-scores[i], i)),
-                "lexical": bool(lexical), "vector": bool(vector)}
+        channels = {}
+        ids = self.search(query, "hybrid", filters, wide=wide, blocked=blocked,
+                          limit=200, trace=trace, channels=channels)
+        return {"size": self.size, "ids": ids, **channels}
 
 
 class Handler(BaseHTTPRequestHandler):

@@ -38,7 +38,7 @@ try{
  const config=JSON.parse(readFileSync('wrangler.jsonc','utf8'))
  const paths=[
   'worker.js','logic.js','gemini.js',
-  'public/catalog.js','public/limits.js','public/lists.js','public/match.js',
+  'public/content-policy.js','public/catalog.js','public/limits.js','public/lists.js','public/match.js',
   'public/review-data.js','public/title-index.js','public/search.js','public/visuals.js','public/voting.js'
  ]
  const entry=`import worker,{Night} from './worker.js'
@@ -51,7 +51,11 @@ try{
  server=new Miniflare(convertV4MiniflareOptions({
   host,port,name:config.name,compatibilityDate:config.compatibility_date,
   modules:[{type:'ESModule',path:'private-entry.js',contents:entry},
-   ...paths.map(path=>({type:'ESModule',path}))],
+   // Miniflare's explicit module list accepts JS, not JSON modules.
+   {type:'ESModule',path:'public/catalog-data.json',
+    contents:'export default '+JSON.stringify(JSON.parse(readFileSync('public/catalog-data.json','utf8')))},
+   ...paths.map(path=>({type:'ESModule',path,
+    contents:readFileSync(path,'utf8').replace("from './catalog-data.json' with {type:'json'}","from './catalog-data.json'")}))],
   bindings,assets:{directory:'./public',binding:'ASSETS',routerConfig:{has_user_worker:true}},
   durableObjects:{NIGHTS:{className:'Night',useSQLite:true}},
   resourcePersistencePath:'.wrangler/state/v3',cf:false,telemetry:{enabled:false},

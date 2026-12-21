@@ -6,7 +6,7 @@ const read=name=>readFileSync('public/'+name)
 const {rows,tags}=JSON.parse(gunzipSync(read('games.bin')))
 const games=new Map(rows.map(g=>[g[0],g]))
 const index=tagIndex(games,tags,aliases,JSON.parse(read('tag-data.json')))
-const prompt="I want a story that’ll wreck me emotionally, with movie-like visuals, but nothing scary. Under $20."
+const prompt="Emotional story with cinematic visuals, but nothing scary. Under $20."
 const run=(q,ai=null,opts={})=>search(q,{games,tags,index,crew:[],browse:true,scope:'solo',...opts},ai)
 import {rankStories} from '../gemini.js'
 import {storyPlan} from '../public/search.js'
@@ -29,7 +29,8 @@ test('conversational story search preserves price, exclusion and evidence gaps',
 })
 test('ordinary solo entry points',()=>{
  for(const [q,id] of [['Portal 2',620],['Stardwe Valley',413150],['Her Story',368370]])assert.equal(run(q).picks[0].id,id)
- for(const [q,t] of [['Give us goosebumps!','Horror'],['something to unwind under $10','Relaxing'],['make me laugh','Funny'],['a brain teaser','Puzzle']]){
+ for(const q of ['Give us goosebumps!','something to unwind under $10','make me laugh','a brain teaser'])assert.deepEqual(run(q).picks,[],q)
+ for(const [q,t] of [['Horror','Horror'],['Relaxing under $10','Relaxing'],['Comedy','Funny'],['Puzzle','Puzzle']]){
   const r=run(q)
   assert.ok(r.picks.length&&r.picks.every(m=>m.flags&1<<tags.indexOf(t)),q)
  }

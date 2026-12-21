@@ -3,6 +3,7 @@ from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 import hashlib
+import os
 from http.client import HTTPConnection
 import json
 from math import ceil, log10
@@ -20,7 +21,7 @@ TEST = Path(__file__).resolve().parent
 sys.path.insert(0, str(TEST.parent / "semantic"))
 from build import DB, HERE, STAGED, STAGED_SIZE, checkpoint_vectors
 from server import Pilot, loopback
-from search import Filters, Search, rules
+from search import Eligibility, Filters, rules
 from hybrid import check_results, score
 import numpy as np
 import pyarrow as pa
@@ -80,12 +81,13 @@ def parity(pilot):
     expected = json.loads(result.stdout)
     assert expected[-6:] == [[False, True, False, True]] * 2 + [[False, False, True, True]] * 2 + [
         [False, False, False, True], [True] * 4]
-    search = Search.__new__(Search)
-    for (title, tags), js in zip(rows, expected, strict=True):
-        search.rows = {1: dict(title=title, tags=tags)}
-        assert js == [search.eligible(1, f) for f in
-                      (Filters(), Filters(adult=True), Filters(software=True),
-                       Filters(adult=True, software=True))], title
+    synthetic = [dict(appid=i, title=title, tags=tags, price=None, flags=0)
+                 for i, (title, tags) in enumerate(rows[-6:], 1)]
+    for policy, ids, answers in [(pilot.policy, list(pilot.rows), expected[:-6]),
+                                 (Eligibility(synthetic), list(range(1, 7)), expected[-6:])]:
+        for n, f in enumerate((Filters(), Filters(adult=True), Filters(software=True),
+                               Filters(adult=True, software=True))):
+            assert policy.allowed(ids, f) == {i for i, js in zip(ids, answers, strict=True) if js[n]}
     # Recompute ordinary two-term fusion on each eligible pool. Opt-in changes rank positions.
     for kind, query in (("adult", "sexual content"), ("software", "video production")):
         pools = []
@@ -94,17 +96,21 @@ def parity(pilot):
             f = Filters(**flags)
             ids = pilot.rank({"query": query, **flags})["ids"]
             ranks = defaultdict(float)
-            for candidates in pilot.candidates(query, "hybrid", f):
+            wide = os.getenv("HOP_TEST_RANK") == "wide" and os.getenv("HOP_LOCAL_SMOKE") == "1"
+            for candidates in pilot.candidates(query, "hybrid", f, depth=500 if wide else 100):
                 for rank, i in enumerate(candidates, 1):
                     ranks[i] += 0.5 / (60 + rank)
             for i in ranks:
                 count = pilot.rows[i]["reviews"] or 0
+                if wide:
+                    ranks[i] *= (1 + min(5, log10(1 + count))) ** 2
+                    continue
                 ranks[i] *= 1 + min(4, log10(1 + count)) * 0.1
                 if count < 10:
                     ranks[i] *= 0.65
-            assert ids == sorted(ranks, key=lambda i: (-ranks[i], i))
+            assert ids == sorted(ranks, key=lambda i: (-ranks[i], i))[:200]
             assert all(pilot.eligible(i, f) for i in ids)
-            pools.append(set(ids))
+            pools.append(set(ranks))
         assert any(not pilot.eligible(i, Filters()) for i in pools[1] - pools[0])
     print("Policy parity OK", len(rows), "rows x 4 settings, opt-in ranking OK")
 

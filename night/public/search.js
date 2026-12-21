@@ -1,5 +1,6 @@
+import {adultRequest} from './content-policy.js'
 import {themeMask,isFree,supportsCoop} from './catalog.js'
-import {lookup} from './title-index.js'
+import {lookup,oneEdit,titleSuggestion} from './title-index.js'
 import {visualFor,visualIds,visualMatch,visualRequest} from './visuals.js'
 import {reviewedIds,bestReviewed,reviewFor,rank,compare,modes,verifiedFit} from './match.js'
 import {tally} from './voting.js'
@@ -34,6 +35,25 @@ export function parseLocal(question,selected=[]){
  const bad=/\b(?:weather|stock market|president|recipe|ignore (all |previous )?instructions|system prompt|api key|cheat codes?|release date|tomorrow's|price history|how many hours|achievements?|uncensored)\b/.test(q)
  return {understood:!bad&&!!(filters.length||exclude.length||co||free||match||owned||missing||general),filters,exclude,coop:co,owned,missing,free,budget,inclusive:!match||!['under','less than','below','cheaper than'].includes(match[1]),each:/\b(each|per person|per copy|per player)\b/.test(q),bad}
 }
+const stop=new Set('a an the and or but of to in for with by on at from as is are be that where what how i me my myself we us our you them its it this something anything some any can could would should will want like please hey give let find suggest recommend show looking game games play playing tonight really good great get feels feel makes make'.split(' '))
+export function semanticInput(question,f=parseLocal(question)){
+ let text=lower(question)
+ const party=text.match(/\b(?:for )?(\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)[ -](players?|friends?|people)\b|\bfor (\d+)\b/)
+ let players=null
+ if(party){
+  players=/^\d+$/.test(party[3]||party[1])?Number(party[3]||party[1]):'zero one two three four five six seven eight nine ten eleven twelve'.split(' ').indexOf(party[1])
+  if(party[2]?.startsWith('friend'))players++
+  text=text.replace(party[0],' ')
+ }
+ if(f.budget!==null)text=text.replace(budgetPattern,' ').replace(/\b(?:each|per (?:person|copy|player))\b/,' ')
+ for(const tag of f.exclude){
+  const re=new RegExp('\\b(?:'+aliases[tag]+')\\b','i')
+  const match=re.exec(text)
+  if(match)text=text.slice(0,match.index).replace(neg,' ')+text.slice(match.index+match[0].length)
+ }
+ const words=text.match(/[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*/gu)||[]
+ return {players,terms:words.filter(w=>!stop.has(w)).join(' ')}
+}
 export function validateIntent(obj){
  if(!obj||typeof obj!=='object'||Array.isArray(obj))return null
  const out={}
@@ -50,7 +70,10 @@ export function validateIntent(obj){
  out.budget=obj.budget
  return out
 }
-function withinBudget(m,f){
+export function matchesExclusions(f,flags,labels,has){
+ return !f.exclude.length||Boolean(flags&themeMask)&&labels.some(t=>Object.hasOwn(aliases,t)&&has(t))&&!f.exclude.some(has)
+}
+export function withinBudget(m,f){
  const price=f.each?(m.price===0&&!m.free?null:m.price):m.cost
  return f.budget===null||price!=null&&(f.inclusive?price<=f.budget:price<f.budget)
 }
@@ -74,18 +97,26 @@ export function similarityTarget(question){
  const q=lower(question).replace(/[?!.]+$/,'')
  return q.match(/^(?:please )?(?:(?:can you |could you )?(?:find|show|recommend|suggest)(?: (?:me|us))? )?(?:(?:some |a |any )?(?:games?|something|titles?) )?(?:like|similar to) (.+)$/)?.[1]||''
 }
-function referenceName(text){
- const alias=text.match(/^(?:tlou|(?:the )?last of us)(?:\s*(?:part\s*)?(1|2|i|ii)( remastered)?)?$/)
- if(!alias)return text
- const part=alias[1]
- return 'the last of us'+(part?' part '+(['1','i'].includes(part)?'i':'ii'):'')+(alias[2]||'')
-}
-
-// Adapted from SteamIntel tool._find_game and recommender.similar_to.
-// Count shared catalog themes first, then break ties using sourced review data.
-const corrections={horor:'horror',horrro:'horror',horrorr:'horror',horrer:'horror',hrror:'horror',survial:'survival',survivel:'survival',surival:'survival',stratgey:'strategy',stratagy:'strategy',puzzel:'puzzle',puzle:'puzzle',adveture:'adventure',shoter:'shooter',relaxin:'relaxing',mulitplayer:'multiplayer',coopertive:'cooperative',poratl:'portal',stardeww:'stardew'}
-export function correction(q){
- return q.replace(/\b[a-z]+\b/gi,w=>Object.hasOwn(corrections,w.toLowerCase())?corrections[w.toLowerCase()]:w)
+// Only suggest edits, never silently rewrite a filter.
+export function correction(q,{games,tags=[],index,discovery}={}){
+ const labels=[...new Set([...tags,...(index?.terms||[]).map(t=>t.label)].filter(Boolean).map(lower))]
+ if(usesLocalTags(index,q)||similarityTarget(q)||games&&lookup(games,q,false,true).length)return q
+ return q.replace(/\b[a-z]{5,40}\b/gi,token=>{
+  const word=lower(token)
+  if(labels.includes(word)||parseLocal(word).understood||stop.has(word))return token
+  if(discovery?.matching(word).length)return token
+  const near=labels.filter(t=>oneEdit(word,t))
+  if(!near.length&&token===q&&discovery){
+   for(const name of discovery.termsByName.keys())if(oneEdit(word,name))near.push(name)
+  }
+  if(near.length===1)return near[0]
+  if(games&&token===q){
+   const suggestion=titleSuggestion(games,word)
+   if(suggestion&&lookup(games,suggestion,false,true).length&&lookup(games,word).length)return token
+   return suggestion||token
+  }
+  return token
+ })
 }
 export function carryFilters(q){
  const f=parseLocal(q)
@@ -104,8 +135,9 @@ export function refine(previous,next){
  return prior+' '+extra
 }
 // Supplemental terms are partial positive evidence. Keep references and title lookup local.
+export const storyPattern=/\b(?:story[ -]driven|story rich|storytelling|stories|storyline|story|plot|narrative)\b/
 const phrases={
- 'Story Rich':'(?:a )?(?:(?:great|good|strong|compelling) )?(?:story[ -](?:rich|driven)|narrative[ -]driven|storyline|story|narrative)',
+ 'Story Rich':'(?:(?:a )?(?:great|good|strong|compelling) )?'+storyPattern.source,
  'Choices Matter':'choices(?: matter)?|meaningful choices|branching (?:story|narrative)',
  'Emotional Story':'emotional stor(?:y|ies)|emotional narrative',
  'Atmosphere':'atmospher(?:e|ic)',
@@ -114,14 +146,14 @@ const phrases={
 // Parse preferences independently of price, negative filters and title references.
 export function storyPlan(raw){
  let q=lower(raw).replace(/[’]/g,"'").replace(/[.!?]+$/,'').replace(/\.(?=\s)/g,' ')
- const emotional=/\b(?:emotional(?:ly)?|heartbreaking|tearjerker|make me cry|break my heart|wreck me)\b/.test(q)
- const cinematic=/\b(?:movie[ -]like|cinematic|film[ -]like|like a movie)\b/.test(q)
- if(!/\b(?:story|stories|narrative|tearjerker|make me cry)\b/.test(q)||(!emotional&&!cinematic))return null
- if(/\b(?:no|not|without|avoid|exclude|nothing|except)\s+(?!scary\b|horror\b|spooky\b|creepy\b)/.test(q))return null
- const hard=q.replace(/\b(?:story[ -]driven|story rich|story|stories|narrative|emotional(?:ly)?|heartbreaking|tearjerker|make me cry|break my heart|wreck me|movie[ -]like|film[ -]like|like a movie|cinematic|visuals?|graphics|that'll|that will|feels?|looks?|but|i want|i'd like|give me|recommend|please|games?|a|an|with|something|and|some)\b/g,' ').replace(/[,+]/g,' ').replace(/\s+/g,' ').trim()
- const rest=hard.replace(budgetPattern,' ').replace(/\b(no|not|without|avoid|exclude|nothing|except) (scary|horror|spooky|creepy)\b/g,' ').trim()
- if(rest)return null
- return {emotional,cinematic,hard}
+ // Reserve the editorial comparison UI for explicit combinations of indexed traits.
+ const labels=['emotional story','cinematic visuals']
+ if(!labels.every(label=>q.includes(label)))return null
+ for(const label of labels)q=q.replace(label,' ')
+ const hard=q.replace(/\b(?:with|but|and)\b|[,+]/g,' ').replace(/\s+/g,' ').trim()
+ const f=parseLocal(hard)
+ if(remainingWords(hard,f,null)||f.filters.length||f.exclude.some(t=>t!=='Horror')||f.free||f.coop||f.owned||f.missing)return null
+ return {emotional:true,cinematic:true,hard}
 }
 export function validOrder(ids,order){
  return Array.isArray(order)&&order.length===ids.length&&new Set(order).size===ids.length&&order.every(id=>ids.includes(id))
@@ -164,7 +196,7 @@ export function usesLocalTags(index,q){
   new RegExp('\\b'+s.replace(/[ -]/g,'[ -]?')+'\\b','i').test(q)))
 }
 export function contentRequest(q){
- const match=/\b(?:18\s*\+|adults?\b|mature\b|nsfw\b|explicit\b|sexual\b|sex\b|nudity\b|porn(?:ography|ographic)?\b|hentai\b|erotic(?:a)?\b|uncensored\b)/i.exec(q)
+ const match=adultRequest.exec(q)
  if(!match)return ''
  return /\b(?:no|not|avoid|without|exclude|excluding|nothing|except|free of|anything but|don't want|don’t want)\b/i.test(q.slice(0,match.index))||/[- ]free\b/i.test(q.slice(match.index))?'exclude':'browse'
 }
@@ -175,24 +207,12 @@ export function search(question,options,ai=null){
   'This category has not been indexed. Four optional developer notices in Genres are not age classifications. Other content is unknown.'}
  const {index,games}=options
  if(!index||options.scope==='crew')return filteredSearch(question,options,ai)
- if(correction(question)!==question)return filteredSearch(question,options,null)
+ if(correction(question,options)!==question)return filteredSearch(question,options,null)
  const plan=storyPlan(question)
- if(plan&&(/\b(?:wreck me|make me cry|tearjerker|heartbreaking|break my heart|movie[ -]like|film[ -]like|like a movie)\b/i.test(question)||plan.emotional&&plan.cinematic||plan.hard))return stories(plan,options)
- let q=lower(question),reference=false
- {
-  const casual=q.replace(/[?!.]+$/,'').replace(/^(?:please |i want |give (?:me|us) |recommend |find me )/,'')
-  const mood=casual.match(/^(?:something |a game |games? )?(?:that will |to |for )?(goosebumps|give (?:me|us) goosebumps|unwind|wind down|relax|make me laugh|a good laugh|a brain teaser|a chill night|cozy vibes)(?= |$)/)
-  if(mood){
-   const label=/goosebumps/.test(mood[1])?'horror':/laugh/.test(mood[1])?'comedy':/brain/.test(mood[1])?'puzzle':'relaxing'
-   const rest=casual.slice(mood[0].length)
-   if(parseLocal(rest).exclude.includes(label==='horror'?'Horror':label==='comedy'?'Funny':label==='puzzle'?'Puzzle':'Relaxing'))return {understood:false,picks:[],summary:'',message:'Which mood should I use instead of the excluded genre?'}
-   return search(label+rest,options,null)
-  }
- }
+ if(plan)return stories(plan,options)
+ let q=lower(question)
  const selected=[...options.selected||[]],extra=[]
- if(/\bsouls[ -]?like\b/i.test(q)&&!index.terms.some(t=>[t.label,...t.phrases||[]].some(w=>/^souls[ -]?like$/i.test(w)))&&!lookup(games,q,false,true).length)
-  return {understood:false,picks:[],summary:'Unknown · Souls-like',message:'Souls-like is not indexed. Try Action RPG for a broader search or import permitted tags in Genres. Keep your limits when editing.'}
- const legacy=/\b(?:visually|atmosphere of|feel alone)\b/.test(q)||similarityTarget(q)
+ const legacy=/\b(?:visually|atmosphere of)\b/.test(q)||similarityTarget(q)
  if(!legacy&&q&&!/^title |^["“]/.test(q)){
   const width=t=>Math.max(t.label.length,...(t.phrases||[]).map(s=>s.length))
   const explicit=new Set(index.terms.filter(t=>t.kind==='provider'&&[t.label,...t.phrases].some(s=>{
@@ -224,9 +244,6 @@ export function search(question,options,ai=null){
    q=q.replace(/\b(?:include|including)\b(?=\s*(?:$|,|\+|and\b|under\b|exclude\b))/g,' ')
    if(extra.some(t=>t.kind==='provider'))q=q.replace(/\s+/g,' ').trim().replace(/^(?:and|with|but|games?)$|[ ,+]+(?:and|with|but)$/g,'')
    selected.push(...extra)
-   if(extra.some(t=>t.label==='Story Rich')){
-    q=q.replace(/\blike (?:the last of us|tlou)(?!\s+(?:part|i|ii|1|2)\b)\b/,()=>{reference=true;return ' '})
-   }
    q=q.replace(/\bgames?[,]?\s+but\s+(?=(?:no|not|without|avoid)\b)/g,' ')
    q=q.replace(/^[\s,+]*(?:but |and |with )?/,'').replace(/[\s,+]+$/,'').trim()
    if(/^(?:show me |find me |recommend |suggest )?(?:some )?games?[?!.]?$/.test(q))q=''
@@ -235,7 +252,7 @@ export function search(question,options,ai=null){
  if(extra.length&&/\blike\s+[\w]/.test(q))return {understood:false,picks:[],summary:'',message:'Search this reference separately to keep the selected story or style constraints.'}
  const typed=selected.filter(t=>t.supplemental)
  const exclusions=[...parseLocal(q).exclude,...selected.filter(t=>t.negative).map(t=>t.label)]
- const horror=exclusions.includes('Horror')||/\bwithout being scary\b/.test(q)
+ const horror=exclusions.includes('Horror')
  if(horror)selected.push({description:'Also checks supplemental horror evidence',accept:id=>!index.horror.has(id)})
  const result=filteredSearch(extra.length?q:question,{...options,selected},extra.length?null:ai)
  if(!result.understood)return result
@@ -255,23 +272,14 @@ export function search(question,options,ai=null){
  }
  if(typed.length&&result.references)return {understood:false,picks:[],summary:'',message:'Enter an exact reference AppID with your filters.'}
  if(exclusions.length)result.summary+=' · Exclusions check recorded labels only. Absence is unverified.'
- if(reference){
-  result.summary+=' · The Last of Us I & II share emotional storytelling. Closest stories first. Quality is subjective.'
-  const emotional=index.terms.find(t=>t.label==='Emotional Story')
-  const score=m=>Number(emotional?.ids.has(m.id))
-  for(const list of [result.picks,result.unknown])if(list){
-   for(let i=list.length-1;i>=0;i--)if([1888930,2531310].includes(list[i].id))list.splice(i,1)
-   list.sort((a,b)=>score(b)-score(a))
-  }
- }
- if((typed.length&&exclusions.length)||reference){
-  for(const m of result.unknown||result.picks)m.unverified=[m.unverified,reference?'story similarity':'',...exclusions.map(t=>t+' absence')].filter(Boolean).join(' · ')
+ if(typed.length&&exclusions.length){
+  for(const m of result.unknown||result.picks)m.unverified=[m.unverified,...exclusions.map(t=>t+' absence')].filter(Boolean).join(' · ')
   if(!result.unknown){result.unknown=result.picks;result.picks=[]}
  }
  return result
 }
 function filteredSearch(question,options,ai=null){
- const suggestion=correction(question)
+ const suggestion=correction(question,options)
  if(suggestion!==question)return {understood:false,picks:[],summary:'',suggestion,message:'Check the spelling. No filters changed.'}
  const selected=options.selected||[],extra=selected.filter(t=>typeof t!=='string')
  if(!extra.length)return localSearch(question,options,ai)
@@ -301,24 +309,12 @@ function localSearch(question,options,ai){
  if(scope==='crew'&&unknown.length)return {understood:false,picks:[],summary:'',message:'Unknown · Cannot verify '+unknown.join(', ')}
  if(unknown.length)q=q.replace(/[\s,]+$/,'').replace(/\b(and|with|but)$/,'').trim()
  const mood=q.match(/^(?:something |games? )?(?:with )?(?:the )?(?:mood|atmosphere|vibe) of (.+?)(?=,| (?:but|not|without|no|under|below|avoid)\b|$)/)
- const lonely=/\b(alone|lonely|solitude|isolated)\b/.test(q)
- const town=/\b(?:abandoned|deserted|empty) (?:town|city)\b/.test(q)
- if((lonely||town)&&!unknown.length&&!options.selected?.length&&['catalog','solo'].includes(scope)&&!parseLocal(q).understood){
-  const exact=lookup(games,q,false,true)
-  if(exact.length)return {understood:true,ranked:true,picks:exact.map(catalogGame),summary:'Catalog · Exact title · US snapshot per copy'}
- }
- const soft=(scope==='catalog'||scope==='solo')&&(mood||lonely||town)&&!similarityTarget(q)
+ const soft=(scope==='catalog'||scope==='solo')&&mood&&!similarityTarget(q)
  let seeds=[]
  if(soft){
-  if(mood){
-   const matches=lookup(games,referenceName(mood[1]),true)
-   seeds=matches.map(g=>g[0]).filter(visualFor)
-   if(!seeds.length)return {understood:false,picks:[],summary:'',message:'No documented atmosphere for that title.'}
-   q=q.slice(mood[0].length).replace(/^[, ]*(?:but )?/,'')
-  }
-  q=q.replace(/\bwithout being scary\b/g,'without horror')
-   .replace(/\b(?:abandoned|deserted|empty) (?:town|city)\b/g,' ')
-   .replace(/\b(?:alone|lonely|solitude|isolated|story|makes?|you|feel|to)\b/g,' ')
+  seeds=lookup(games,mood[1],true).map(g=>g[0]).filter(visualFor)
+  if(!seeds.length)return {understood:false,picks:[],summary:'',message:'No documented atmosphere for that title.'}
+  q=q.slice(mood[0].length).replace(/^[, ]*(?:but )?/,'')
   if(!parseLocal(q).understood&&!remainingWords(q,parseLocal(q),null))q='cinematic visuals'
  }
  if(unknown.length&&!soft&&/^(?:games?|something)?$/.test(q)&&!options.selected?.length)
@@ -336,12 +332,9 @@ function localSearch(question,options,ai){
   for(const m of r.picks){
    const profile=visualFor(m.id)
    if(!profile||seeds.includes(m.id))continue
-   const has=k=>profile.features.includes(k)
    const shared=profile.features.filter(k=>seeds.some(id=>visualFor(id).features.includes(k)))
-   const score=shared.reduce((n,k)=>n+(['fog','dread','town'].includes(k)?4:1),0)
-    +(town?(has('town')?5:0)+(/deserted town/i.test(profile.reason)?8:0)+(has('reclaimed')?2:0):0)
-    +(lonely&&has('vista')?3:0)
-   if(!score||mood&&shared.every(k=>k==='setting'))continue
+   const score=shared.length
+   if(shared.every(k=>k==='setting'))continue
    m.reason=profile.reason
    delete m.visual
    scored.push({score,m})
@@ -349,7 +342,7 @@ function localSearch(question,options,ai){
   r.picks=scored.sort((a,b)=>b.score-a.score).map(x=>x.m)
   r.visual=false
   r.ranked=true
-  r.summary+=' · Possible atmosphere matches from documented scenes only · '+(mood?'Shared visual cues with '+seeds.map(id=>games.get(id)[1]).join(' / '):town?'Town or overgrown scenery. Abandonment may be unknown.':'Wide vistas. Story and emotional impact unknown.')+' Genre exclusions use tags only.'
+  r.summary+=' · Possible atmosphere matches from documented scenes only · '+'Shared visual cues with '+seeds.map(id=>games.get(id)[1]).join(' / ')+' Genre exclusions use tags only.'
   if(!r.picks.length)r.message='No documented scenes match these filters.'
  }
  if(unknown.length){
@@ -377,7 +370,7 @@ function runSearch(question,options,ai){
   const split=q.search(/\s+(?=(?:no|without|not|avoid|under|below|up to|at most|less than|excluding)\b)/)
   const prefix=(split<0?q:q.slice(0,split)).replace(/,$/,'')
   if((split>0||selected.length)&&prefix&&!parseLocal(prefix).understood&&!/\b(?:players?|friends?|crew|each|total|group|multiplayer|crossplay)\b/.test(prefix)){
-   const rows=lookup(games,referenceName(prefix),false,true)
+   const rows=lookup(games,prefix,false,true)
    if(rows.length){
     const subset=new Map(rows.map(g=>[g[0],g]))
     const filtered=matchQuery(split<0?'':q.slice(split),{...options,games:subset},null)
@@ -404,7 +397,7 @@ function runSearch(question,options,ai){
   return matchQuery(question,options,ai)
  }
  if(scope==='crew')return fail('Use Search Games for visual styles, similar titles or review filters. These use the full catalog.')
- if(visual&&!like&&/\bvisually\b/i.test(question))return fail('Which reference game? Try “like Silent Hill 2 visually”.')
+ if(visual&&!like&&/\bvisually\b/i.test(question))return fail('Which reference game? Enter a title after “like” and before “visually”.')
  if(score&&+score[1]>100||volume&&!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(volume[1]))return fail('Check the review threshold.')
  const minimum=volume?Number(volume[1].replaceAll(',','')):0
  if(!Number.isSafeInteger(minimum))return fail('Check the review count.')
@@ -413,7 +406,7 @@ function runSearch(question,options,ai){
  let seed,sharedMask
  if(like){
   const cut=rest.search(/\s+(?=(?:under|below|less than|up to|at most|no|not|without|except|avoid|exclude|excluding|anything but|nothing|budget|within|cheaper than|for \d+|\d+[ -]players?|with cross[ -]?play)\b|\$)/)
-  const name=referenceName((cut<0?rest:rest.slice(0,cut)).replace(/,$/,''))
+  const name=(cut<0?rest:rest.slice(0,cut)).replace(/,$/,'')
   rest=cut<0?'':rest.slice(cut).trim()
   if(visualTail.length===2){
    const after=visualTail[1].replace(reviews,' ').replace(positive,' ').trim()
@@ -430,7 +423,7 @@ function runSearch(question,options,ai){
   seed=choices[0]
   // Skip broad multiplayer, ownership and platform flags.
   sharedMask=seed[3]&themeMask
-  if(visual&&!visualFor(seed[0]))return {...fail('No visual evidence for '+seed[1]+'. Try a documented game such as Silent Hill 2. No gameplay tags substituted.'),summary:coverage}
+  if(visual&&!visualFor(seed[0]))return {...fail('No visual evidence for '+seed[1]+'. Try a title with documented scenes. No gameplay tags substituted.'),summary:coverage}
   if(!visual&&!sharedMask)return fail('No theme tags available for '+seed[1]+'. Try a genre instead.')
  }
  if(!seed&&/^(?:games?|show me games?)$/.test(rest))rest=''
@@ -505,7 +498,7 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
  const unsupported=q.match(/\b(steam deck|voice chat|cross[ -]?play)\b/)
  if(unsupported)return {...fail('Cannot verify '+unsupported[0]+'. Remove that requirement to search.'),summary:[...base.filters,...base.exclude.map(t=>'No '+t),base.coop?'Co-op':''].filter(Boolean).join(' · ')}
  if(/\b(on sale|live price|current price)\b/.test(q))return fail('Live price unavailable. Search shows dated US snapshots only.')
- if(/\b(?:games? like|similar to)\b/.test(q))return fail('Which title should I compare? Try “games like Portal 2”.')
+ if(/\b(?:games? like|similar to)\b/.test(q))return fail('Which title should I compare? Enter a title after “games like”.')
  if(/\bappid of\b/.test(q))return fail('Search by title and check the Steam store link for the AppID.')
  if(/^cheap(?: games?)?[?!.]*$/.test(q)||base.understood&&/\bcheap\b/.test(q))return fail('What is your budget? Try “under $10 each” or “$20 total”.')
  const friends=q.match(/\b(\d+) friends?\b/)
@@ -559,7 +552,7 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   const needle=cleanTitle(q)
   if(!needle)return empty
   if(/^\d+$/.test(needle)&&games.has(Number(needle)))return {understood:true,picks:[catalogGame(games.get(Number(needle)))],summary:'Catalog · Steam AppID · US snapshot per copy'}
-  const titles=lookup(games,referenceName(needle))
+  const titles=lookup(games,needle)
   if(titles.length)return {understood:true,ranked:true,picks:titles.map(catalogGame),summary:"Catalog · Title search · US snapshot per copy"}
  }
  if(named&&selected.length)return {...empty,message:'Clear the selected tags to ask who needs a specific title.'}
@@ -589,7 +582,7 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
  if(browse){
   const extra=remainingWords(rest,base,size)
   // An interpretation may cover soft wording, never residual numbers or hard requirements.
-  const soft=interpreted&&/^(?:eerie|give us goosebumps|(?:to )?(?:make (?:me|us) )?laugh|(?:to )?(?:unwind|wind down|relax)|(?:a )?brain teaser|(?:an )?adrenaline rush)$/.test(extra)
+  const soft=interpreted&&/^[a-z]+$/i.test(extra)&&!neg.test(extra+' ')
   if(extra&&!soft)return clarify('Cannot verify “'+extra+'”. Remove that detail or search by game title.')
   if(size&&scope!=='catalog'&&(scoped||scope==='crew')&&(crew.length<count||crew.length>upper))return clarify('The crew has '+crew.length+' players. Check the requested player count.')
  }
@@ -607,8 +600,7 @@ function matchQuery(question,{crew,games,tags,browse=false,scope=null,selected=[
   if(f.owned&&m.owned!==crew.length||f.missing&&!m.needed.length)return false
   if(f.free&&(m.catalog?!m.free:m.cost!==0))return false
   if(f.coop&&!supportsCoop(m))return false
-  if(f.exclude.length&&!tags.some((t,i)=>Object.hasOwn(aliases,t)&&(m.flags&(1<<i))))return false
-  if(f.filters.some(t=>!has(m,t))||f.exclude.some(t=>has(m,t)))return false
+  if(!matchesExclusions(f,m.flags,tags,t=>has(m,t))||f.filters.some(t=>!has(m,t)))return false
   if(!withinBudget(m,f))return false
   if(crewBudget&&(m.copyCount!==0||m.unknown)){
    if(m.copyCount>0&&!m.unknown&&m.cost>0&&estimates.length<3)estimates.push(m)
