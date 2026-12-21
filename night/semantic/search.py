@@ -2,6 +2,7 @@
 from collections import defaultdict
 from dataclasses import asdict, dataclass, field, replace
 from math import log10
+from typing import Callable
 from time import perf_counter
 import json
 from threading import Lock
@@ -12,11 +13,30 @@ from build import HERE
 
 
 MODES = ("lexical", "vector", "hybrid")
-DEPTH = 100
 MIN_BM25 = 0.5  # Common tags such as multiplayer have low inverse document frequency.
 MIN_PEAK = 0.62  # Reject weak neighborhoods before applying any popularity bonus.
 MIN_COSINE = 0.56
-LEXICAL_WEIGHT = 0.5
+
+
+def review_boost(score, count, prose):
+    boost = score * (1 + min(4, log10(1 + count)) * (0.10 if prose else 0.05))
+    return boost * 0.65 if prose and count < 10 else boost
+
+
+def wide_boost(score, count, prose):
+    return score * (1 + min(5, log10(1 + count))) ** 2
+
+
+@dataclass(frozen=True)
+class Ranking:
+    depth: int
+    offset: int
+    weight: float
+    boost: Callable[[float, int, bool], float]
+
+
+DEFAULT = Ranking(depth=100, offset=60, weight=0.5, boost=review_boost)
+WIDE = Ranking(depth=500, offset=150, weight=0.5, boost=wide_boost)
 
 
 @dataclass(frozen=True)
@@ -68,12 +88,14 @@ def clean_query(question, filters, aliases):
     return rules([question])[0][0].terms
 
 
-def fuse(lexical, semantic, rows, lexical_weight=LEXICAL_WEIGHT, *, wide=False,
+def fuse(lexical, semantic, rows, lexical_weight=None, *, profile=DEFAULT,
          prose=False, blocked=(), limit=20, trace=None):
+    if lexical_weight is None:
+        lexical_weight = profile.weight
     scores = defaultdict(float)
     for ids, weight in ((lexical, lexical_weight), (semantic, 1 - lexical_weight)):
         for rank, appid in enumerate(ids, 1):
-            scores[appid] += weight / (60 + rank)
+            scores[appid] += weight / (profile.offset + rank)
     for i in blocked:
         scores.pop(i, None)
 
@@ -83,15 +105,7 @@ def fuse(lexical, semantic, rows, lexical_weight=LEXICAL_WEIGHT, *, wide=False,
     if trace is not None:
         trace.update(lexical=lexical, vector=semantic, eligible=list(scores), fusion=ordered()[:20])
     for i in scores:
-        count = rows[i]["reviews"] or 0
-        volume = log10(1 + count)
-        if wide:
-            # Only boost retrieved, eligible hits. Saturate at 100k reviews.
-            scores[i] *= (1 + min(5, volume)) ** 2
-        else:
-            scores[i] *= 1 + min(4, volume) * (0.10 if prose else 0.05)
-            if prose and count < 10:
-                scores[i] *= 0.65
+        scores[i] = profile.boost(scores[i], rows[i]["reviews"] or 0, prose)
     return ordered()[:limit]
 
 
@@ -144,7 +158,7 @@ class Search:
             return i in self.default_ids
         return i in self.policy.allowed([i], f)
 
-    def candidates(self, question, mode, filters, *, depth=DEPTH, trace=None):
+    def candidates(self, question, mode, filters, *, depth=DEFAULT.depth, trace=None):
         if mode not in MODES:
             raise ValueError(mode)
         terms = clean_query(question, filters, self.aliases)
@@ -156,7 +170,7 @@ class Search:
             # Exhaust constrained lists so filtering never starves the requested depth.
             start = perf_counter()
             source = query.select(["appid", field]).limit(len(self.rows) if constrained else depth)
-            if depth > DEPTH:
+            if depth > DEFAULT.depth:
                 import numpy as np
                 batch = source.to_arrow()
                 fetched = perf_counter()
@@ -206,16 +220,16 @@ class Search:
             semantic = ranked(query, "_distance", lambda d: 1 - d, MIN_COSINE, MIN_PEAK)
         return lexical, semantic
 
-    def search(self, question, mode, filters=Filters(), *, wide=False, blocked=(), limit=20,
+    def search(self, question, mode, filters=Filters(), *, profile=DEFAULT, blocked=(), limit=20,
                trace=None, channels=None):
         if filters.terms is None:
             filters = replace(filters, terms=clean_query(question, filters, self.aliases))
         lexical, semantic = self.candidates(question, mode, filters,
-                                            depth=500 if wide else DEPTH, trace=trace)
+                                            depth=profile.depth, trace=trace)
         terms = filters.terms
         if channels is not None:
             channels.update(lexical=bool(lexical), vector=bool(semantic))
         if blocked:
             blocked = self.policy.request(ids=list(set(lexical + semantic)), without=blocked)
-        return fuse(lexical, semantic, self.rows, wide=wide, prose=len(terms.split()) >= 2,
+        return fuse(lexical, semantic, self.rows, profile=profile, prose=len(terms.split()) >= 2,
                     blocked=blocked, limit=limit, trace=trace)
