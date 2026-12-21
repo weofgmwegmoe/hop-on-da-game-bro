@@ -148,3 +148,16 @@ test('catalog rewordings preserve party size, evidence and ignored words',()=>{
   assert.equal(run(q).picks.length,0,q)
  }
 })
+
+test('saved-only similarity ranks inside the library before taking the top 20',()=>{
+ const query='games like Lethal Company'
+ const options={games,tags,index,browse:true,scope:'catalog',crew:[]}
+ const first=discover(query,options,db).picks
+ assert.equal(first.length,20)
+ const shown=new Set(first.map(m=>m.id))
+ const remaining=new Set([...db.reviews.keys()].filter(id=>!shown.has(id)))
+ const next=discover(query,{...options,saved:remaining},db).picks
+ assert.ok(next.length&&next.every(m=>remaining.has(m.id)))
+ const saved=new Set([next[0].id])
+ assert.deepEqual(discover(query,{...options,saved},db).picks.map(m=>m.id),[...saved])
+})
