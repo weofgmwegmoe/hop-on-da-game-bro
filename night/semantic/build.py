@@ -3,20 +3,65 @@ r"""Build the local pilot. From night/semantic in PowerShell run
     .\.venv\Scripts\python -m pip install -r requirements.txt
     .\.venv\Scripts\python build.py
 Requires the local public/descriptions.bin produced by Import-Descriptions.cmd.
+
+For M2 use Python 3.12 with requirements.txt and fastembed==0.10.0.
+Cache the model once with python -c "from build import encoder; encoder(download=True)"
+Then python build.py --vectors reads the existing pilot offline.
 """
 import gzip
 import hashlib
 import json
+import sys
 from pathlib import Path
 from time import perf_counter
 
 import lancedb
-from lancedb.index import BTree, FTS
+from lancedb.index import BTree, FTS, IvfFlat
 import pyarrow as pa
 
 HERE = Path(__file__).resolve().parent
 DB = HERE / "pilot.lancedb"
 SIZE = 10_000
+PARTITIONS = 64
+MODEL = "BAAI/bge-small-en-v1.5"
+
+
+def encoder(download=False):
+    import os
+    if not download:
+        os.environ["HF_HUB_OFFLINE"] = "1"
+    from fastembed import TextEmbedding
+    return TextEmbedding(model_name=MODEL, cache_dir=str(HERE / ".venv" / "models"),
+                         threads=8, local_files_only=not download)
+
+
+def build_vectors(model):
+    import numpy as np
+
+    db = lancedb.connect(str(DB))
+    data = db.open_table("games").to_arrow().sort_by("appid")
+    texts = data["text"].to_pylist()  # M1 joins title, tags and optional description.
+    if len(texts) != SIZE or not all(texts):
+        raise ValueError("Expected 10,000 nonempty pilot documents")
+    # Batch similar lengths to reduce CPU padding, then restore AppID order.
+    start = perf_counter()
+    order = sorted(range(SIZE), key=lambda i: len(texts[i]))
+    vectors = np.empty((SIZE, 384), dtype=np.float32)
+    for i, vector in zip(order, model.embed([texts[i] for i in order], batch_size=32), strict=True):
+        vectors[i] = vector
+    elapsed = perf_counter() - start
+    if not np.allclose(np.linalg.norm(vectors, axis=1), 1, atol=1e-4):
+        raise ValueError("Invalid BGE embeddings")
+    print(f"Embedding {elapsed:.2f}s, raw vectors {vectors.nbytes:,} bytes", flush=True)
+    column = pa.FixedSizeListArray.from_arrays(pa.array(vectors.ravel()), vectors.shape[1])
+    table = db.create_table("hybrid", data.append_column("vector", column), mode="overwrite")
+    table.create_index("text", config=FTS())
+    table.create_index("vector", config=IvfFlat(distance_type="cosine", num_partitions=PARTITIONS))
+    for index in table.list_indices():
+        stats = table.index_stats(index.name)
+        if stats.num_indexed_rows != SIZE or stats.num_unindexed_rows:
+            raise ValueError(f"Incomplete index {stats}")
+    return table
 
 
 def load(name):
@@ -136,4 +181,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--vectors"]:
+        build_vectors(encoder())
+    elif len(sys.argv) == 1:
+        main()
+    else:
+        raise SystemExit("Usage: python build.py [--vectors]")
